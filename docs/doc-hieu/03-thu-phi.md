@@ -58,3 +58,21 @@ Ví dụ, hộ còn nợ 100.000 đồng và hai quầy cùng ghi nhận hai kho
 Ứng dụng gửi lại cùng một khóa khi thử lại một lần nộp tiền. Nếu dịch vụ tìm thấy phiếu đã lưu với khóa đó cho cùng hộ và đợt thu, nó trả lại phiếu cũ và giữ nguyên công nợ. Nếu khóa đã gắn với hộ hoặc đợt khác, dịch vụ báo lỗi xung đột.
 
 Ví dụ, kế toán gửi yêu cầu thu 70.000 đồng nhưng mất kết nối sau khi máy chủ đã lưu phiếu. Khi gửi lại yêu cầu với cùng `Idempotency-Key`, kế toán nhận đúng phiếu ban đầu và số tiền chỉ được ghi nhận một lần.
+
+## 4. ORM và repository Thu phí
+
+- `models.py` ánh xạ các bảng Thu phí sang model SQLAlchemy và khai báo khóa ngoại, khóa chính, ràng buộc duy nhất.
+- `fee_period_repos.py` đọc và lưu danh mục khoản thu, bảng giá, đợt thu và bảng giá áp dụng cho từng khoản trong đợt.
+- `debt_receipt_repos.py` đọc và cập nhật công nợ, phiếu thu và các dòng chi tiết. Repository công nợ có truy vấn khóa dòng phục vụ thu tiền và hủy phiếu.
+- `mappers.py` chuyển dữ liệu từ các model ORM sang đối tượng nghiệp vụ như `FeeType`, `HouseholdDebt` và `Receipt`.
+
+### Quan hệ giữa khoản thu, đợt thu, công nợ và phiếu thu
+
+| Bảng | Quan hệ |
+| --- | --- |
+| `KHOAN_THU` | Định nghĩa khoản phí. Một khoản có thể được chọn ở nhiều đợt, và một đợt có thể chọn nhiều khoản. Bảng nối `DOT_THU_KHOAN_THU` dùng cặp `(dot_thu_id, khoan_thu_id)` làm khóa chính và lưu đơn giá cùng bảng giá tại thời điểm lập đợt. |
+| `DOT_THU` | Đại diện một đợt thu. Một đợt có thể có nhiều dòng công nợ và nhiều phiếu thu. Hai bảng này đều có khóa ngoại `dot_thu_id`. |
+| `CONG_NO_HO_KHAU` | Ghi số phải nộp, số đã nộp và trạng thái. Mỗi dòng thuộc một đợt, một hộ khẩu và một khoản thu. Ràng buộc duy nhất trên `(dot_thu_id, ho_khau_id, khoan_thu_id)` ngăn tạo trùng công nợ cho cùng tổ hợp. |
+| `PHIEU_THU` | Ghi nhận một lần nộp của một hộ trong một đợt. Một phiếu có thể có nhiều dòng trong `CHI_TIET_PHIEU_THU`. Mỗi dòng trỏ đến khoản thu và, nếu trả công nợ, trỏ thêm đến dòng công nợ qua `cong_no_id`. Một công nợ có thể được thanh toán qua nhiều phiếu. Dòng tự nguyện để trống `cong_no_id`. |
+
+Ví dụ, đợt tháng 12 chọn khoản phí quản lý và phát sinh công nợ 300.000 đồng cho một hộ. Khi hộ nộp 100.000 đồng, hệ thống tạo một phiếu và một dòng chi tiết trỏ đến công nợ đó. Công nợ ghi đã nộp 100.000 đồng, còn 200.000 đồng. Nếu hộ nộp phần còn lại ở lần sau, một phiếu mới sẽ có dòng chi tiết trỏ đến cùng công nợ.
