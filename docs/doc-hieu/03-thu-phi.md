@@ -41,3 +41,20 @@ Ví dụ, đợt thu chọn hai khoản bắt buộc và một khoản tự nguy
 ### Khóa sổ nghĩa là gì?
 
 Khóa sổ chuyển trạng thái đợt thu từ `DANG_THU` sang `DA_KHOA` và ghi lại thao tác trong nhật ký. Đợt đã khóa vẫn xem được chi tiết. Công nợ của đợt đã khóa không được thu thêm, và hệ thống chặn hủy trực tiếp phiếu thu nếu phải hoàn lại tiền đã phân bổ vào công nợ thuộc đợt đó. Nếu khóa lại một đợt đã khóa, dịch vụ trả về lỗi xung đột.
+
+## 3. Use case thu tiền và hủy phiếu
+
+- `payment_receipts.py` xử lý tra cứu công nợ, lập phiếu thu và hủy phiếu. Khi lập phiếu, dịch vụ lưu phiếu và các dòng phân bổ, cập nhật công nợ rồi ghi nhật ký trong cùng một giao dịch. Khi hủy, dịch vụ trừ số tiền đã phân bổ khỏi số đã nộp trên từng dòng công nợ, tính lại trạng thái và đánh dấu phiếu `DA_HUY`. Dòng đóng góp tự nguyện không có công nợ để cập nhật.
+- `use_cases.py` cung cấp đầu mối cho các tuyến API. Các phương thức lập và hủy phiếu chuyển tiếp sang `PaymentReceiptService`.
+
+### Vì sao khóa dòng bằng FOR UPDATE?
+
+Hai giao dịch thu tiền có thể cùng đọc một số dư cũ và cùng phân bổ vào một dòng công nợ. Trước khi tính số tiền phân bổ, dịch vụ khóa các dòng công nợ của hộ bằng `FOR UPDATE`. Giao dịch khác muốn khóa những dòng đó phải chờ giao dịch trước kết thúc. Khi hủy phiếu, hệ thống cũng khóa những dòng công nợ có liên quan trước khi cập nhật.
+
+Ví dụ, hộ còn nợ 100.000 đồng và hai quầy cùng ghi nhận hai khoản nộp 70.000 đồng vào cùng công nợ. Giao dịch thứ nhất ghi nhận 70.000 đồng, còn nợ 30.000 đồng. Giao dịch thứ hai chờ lấy khóa, đọc số dư mới và bị từ chối vì 70.000 đồng vượt số còn nợ.
+
+### Vì sao dùng Idempotency-Key?
+
+Ứng dụng gửi lại cùng một khóa khi thử lại một lần nộp tiền. Nếu dịch vụ tìm thấy phiếu đã lưu với khóa đó cho cùng hộ và đợt thu, nó trả lại phiếu cũ và giữ nguyên công nợ. Nếu khóa đã gắn với hộ hoặc đợt khác, dịch vụ báo lỗi xung đột.
+
+Ví dụ, kế toán gửi yêu cầu thu 70.000 đồng nhưng mất kết nối sau khi máy chủ đã lưu phiếu. Khi gửi lại yêu cầu với cùng `Idempotency-Key`, kế toán nhận đúng phiếu ban đầu và số tiền chỉ được ghi nhận một lần.
