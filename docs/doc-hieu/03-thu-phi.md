@@ -76,3 +76,24 @@ Ví dụ, kế toán gửi yêu cầu thu 70.000 đồng nhưng mất kết nố
 | `PHIEU_THU` | Ghi nhận một lần nộp của một hộ trong một đợt. Một phiếu có thể có nhiều dòng trong `CHI_TIET_PHIEU_THU`. Mỗi dòng trỏ đến khoản thu và, nếu trả công nợ, trỏ thêm đến dòng công nợ qua `cong_no_id`. Một công nợ có thể được thanh toán qua nhiều phiếu. Dòng tự nguyện để trống `cong_no_id`. |
 
 Ví dụ, đợt tháng 12 chọn khoản phí quản lý và phát sinh công nợ 300.000 đồng cho một hộ. Khi hộ nộp 100.000 đồng, hệ thống tạo một phiếu và một dòng chi tiết trỏ đến công nợ đó. Công nợ ghi đã nộp 100.000 đồng, còn 200.000 đồng. Nếu hộ nộp phần còn lại ở lần sau, một phiếu mới sẽ có dòng chi tiết trỏ đến cùng công nợ.
+
+## 5. API khoản thu, đợt thu, công nợ và phiếu thu
+
+`router.py` gắn các tuyến Thu phí dưới tiền tố `/api/v1`. `fees_periods_router.py` xử lý khoản thu và đợt thu. `debts_receipts_router.py` xử lý công nợ và phiếu thu. `schemas.py` định nghĩa dữ liệu đầu vào, dữ liệu trả về và cách khởi tạo các use case.
+
+Tất cả API trong bảng yêu cầu đăng nhập và gọi `require_permission` để kiểm tra quyền qua PyCasbin theo phương thức HTTP và đường dẫn. Cột quyền ghi vai trò được cấp theo chính sách mặc định trong `backend/app/seed.py`.
+
+| Phương thức | Đường dẫn | Chức năng | Quyền mặc định |
+| --- | --- | --- | --- |
+| GET | `/api/v1/khoan-thu` | Liệt kê khoản thu và bảng giá. Có thể lọc theo `is_active`. | `KE_TOAN` |
+| POST | `/api/v1/khoan-thu` | Tạo khoản thu bắt buộc hoặc tự nguyện, kèm cấu hình bảng giá nếu có. | `KE_TOAN` |
+| PATCH | `/api/v1/khoan-thu/{khoan_thu_id}` | Cập nhật thông tin, đơn giá, bảng giá hoặc trạng thái sử dụng. | `KE_TOAN` |
+| GET | `/api/v1/dot-thu` | Liệt kê các đợt thu. | `KE_TOAN` |
+| POST | `/api/v1/dot-thu` | Tạo đợt thu, lưu đơn giá áp dụng và sinh công nợ cho các khoản bắt buộc. | `KE_TOAN` |
+| GET | `/api/v1/dot-thu/{dot_thu_id}` | Xem chi tiết đợt, bảng giá đã lưu và công nợ từng hộ. | `KE_TOAN` |
+| POST | `/api/v1/dot-thu/{dot_thu_id}/khoa` | Khóa sổ đợt thu. | `KE_TOAN` |
+| GET | `/api/v1/cong-no/ho-khau/{ho_khau_id}` | Tra cứu công nợ hiện tại, nợ cũ và khoản tự nguyện. Có thể chọn đợt qua `dot_thu_id`. | `KE_TOAN` |
+| GET | `/api/v1/phieu-thu` | Liệt kê và phân trang phiếu thu. Có thể lọc theo hộ, đợt và trạng thái. | `KE_TOAN` |
+| POST | `/api/v1/phieu-thu` | Lập phiếu thu đủ hoặc một phần và ghi nhận khoản tự nguyện. Hỗ trợ `Idempotency-Key`. | `KE_TOAN` |
+| GET | `/api/v1/phieu-thu/{phieu_thu_id}` | Xem thông tin phiếu và các dòng phân bổ để hiển thị hoặc in. | `KE_TOAN` |
+| POST | `/api/v1/phieu-thu/{phieu_thu_id}/huy` | Hủy phiếu kèm lý do và cập nhật lại công nợ đã được phân bổ. | `KE_TOAN` |
