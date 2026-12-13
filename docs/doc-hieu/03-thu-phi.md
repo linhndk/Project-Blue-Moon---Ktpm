@@ -97,3 +97,20 @@ Tất cả API trong bảng yêu cầu đăng nhập và gọi `require_permissi
 | POST | `/api/v1/phieu-thu` | Lập phiếu thu đủ hoặc một phần và ghi nhận khoản tự nguyện. Hỗ trợ `Idempotency-Key`. | `KE_TOAN` |
 | GET | `/api/v1/phieu-thu/{phieu_thu_id}` | Xem thông tin phiếu và các dòng phân bổ để hiển thị hoặc in. | `KE_TOAN` |
 | POST | `/api/v1/phieu-thu/{phieu_thu_id}/huy` | Hủy phiếu kèm lý do và cập nhật lại công nợ đã được phân bổ. | `KE_TOAN` |
+
+## 6. Giao diện Thu phí và danh mục khoản thu
+
+Trang Thu phí trong `BillingPage.tsx` có bốn tab:
+
+| Tab | Chức năng |
+| --- | --- |
+| Khoản thu & Bảng giá | Xem danh mục, tạo khoản thu, sửa giá và bật hoặc ngưng sử dụng. Đây là tab mở mặc định. |
+| Đợt thu & Công nợ | Xem hoặc tạo đợt thu, xem công nợ từng hộ và khóa sổ. Có thể chuyển sang tab thu tiền với hộ và đợt đã chọn. |
+| Thu tiền & Phiếu thu | Ghi nhận tiền nộp, tra cứu phiếu và mở bản in phiếu thu. |
+| Phương tiện & Chỉ số | Quản lý phương tiện và chỉ số dịch vụ dùng để tính phí. |
+
+### Tab Khoản thu & Bảng giá dùng để làm gì?
+
+`FeesCatalogTab.tsx` hiển thị tên, loại, cách tính, đơn giá mặc định, số mức giá và trạng thái sử dụng của từng khoản. Nút **Tạo khoản thu mới** mở biểu mẫu chọn loại bắt buộc hoặc tự nguyện, cách tính và cấu hình giá. Nút **Sửa giá** mở khoản thu đã chọn để cập nhật tên, đơn giá, đơn vị và bảng giá. Công tắc **Sử dụng** bật hoặc ngưng khoản thu.
+
+`billingTypes.ts` định nghĩa cấu trúc dữ liệu, gồm `KhoanThuItem` và `PriceTier`. `useBillingData.ts` dùng React Query để tải danh mục bằng `GET /khoan-thu`, tạo bằng `POST /khoan-thu` và chỉnh sửa hoặc đổi trạng thái bằng `PATCH /khoan-thu/{id}`. Sau khi ghi thành công, hook yêu cầu tải lại danh mục.
