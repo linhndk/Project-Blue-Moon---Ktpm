@@ -200,3 +200,23 @@ Hàm `test_sprint4_vehicles_meters_outbox_stats_and_exports_e2e` chạy với Po
    - Quá tải công nghệ (Over-engineering) → giữ kiến trúc gọn ở Sprint 0 (Outbox PostgreSQL, không Redis/Celery/Vault).
    - Thay đổi nghiệp vụ giữa chừng & thành viên bận lịch thi → Scrum 2 tuần/sprint, mỗi story `<= 5 SP`.
    - Rủi ro lộ PII (CCCD, email theo NĐ 13/2023/NĐ-CP) → PyCasbin, AES-256-GCM + HMAC-SHA256, Docker Secrets, fail-safe masking, TLS 1.3, Log Scrubber và sao lưu mã hóa.
+
+---
+
+## 11. Tổng kết phần Tạm trú/vắng, Báo cáo & Triển khai
+
+**Phần của em gồm (32 file):**
+- **Tạm trú/Tạm vắng (`UC06`, `UC15` – 5 file):** `temp_residence.py`, `temp_residence_router.py` (4 API) và 3 file giao diện `TempResidencePage.tsx`, `TempResidenceModals.tsx`, `useTempResidenceData.ts`; dùng bảng `TAM_TRU_TAM_VANG` (liên kết `NHAN_KHAU`, `CAN_HO`).
+- **Báo cáo, Thống kê & Nhắc nợ (`UC13`, `UC14`, `UC16` – 12 file):** toàn bộ module `reporting/` (domain `entities.py`, `exporters.py`, `outbox_policy.py`; application `ports.py`, `use_cases.py`; adapters `router.py`, `models.py`, `pg_repos.py`, `smtp_adapter.py`, `document_exporters.py`) + 2 file `DashboardPage.tsx`, `useDashboardData.ts`; dùng bảng `LICH_SU_NHAC_NO`.
+- **Hạ tầng Triển khai & Giám sát (13 file):** `docker-compose.yml` (8 container, 3 mạng, 6 secrets), `infra/nginx/*`, stack LGTM (`infra/loki/`, `infra/promtail/`, `infra/prometheus/`, `infra/grafana/`), 3 script (`init_dev_secrets.sh`, `backup_db.sh`, `restore_db.sh`).
+- **Kiểm thử & Tài liệu (2 file):** `backend/tests/integration/test_sprint4_e2e.py` và `docs/D01_Thong_tin_chung_du_an.docx`.
+
+**Luồng chính:**
+1. **Tạm trú/vắng:** Tổ trưởng đăng ký khách tạm trú (có thể đồng thời tạo nhân khẩu `TAM_TRU` cho người thuê dài hạn) hoặc cư dân tạm vắng (tự đổi trạng thái `NHAN_KHAU` sang `TAM_VANG` và tự khôi phục `THUONG_TRU` khi kết thúc/hủy).
+2. **Nhắc nợ & Báo cáo:** Kế toán kích hoạt nhắc nợ → kiểm tra đợt chưa khóa (`BR08`) & hạn mức 300 thư/ngày → ghi `LICH_SU_NHAC_NO` (`DANG_CHO`) + audit trong 1 transaction → `BackgroundTasks` gửi qua SMTP với rate-limit 2 thư/giây và cập nhật `THANH_CONG`/`LOI_GUI`. Thống kê & xuất báo cáo Excel/PDF đọc dữ liệu tổng hợp qua Port, áp dụng `safe_excel_text` chống chèn công thức và che CCCD.
+3. **Triển khai & Vận hành:** `nginx` làm cổng vào duy nhất điều hướng `/` (React SPA), `/api/` (FastAPI), `/grafana/` (Dashboard + Discord Alerting), CSDL `db` nằm hoàn toàn trong mạng `data_net` cô lập và được sao lưu mã hóa `age` lúc 02:00 hằng ngày.
+
+**3 điều học được:**
+1. **Outbox Pattern trên CSDL quan hệ thay thế tốt hàng đợi phức tạp:** Ghi trạng thái `DANG_CHO` vào `LICH_SU_NHAC_NO` cùng transaction với nghiệp vụ rồi gửi nền qua `BackgroundTasks` giúp hệ thống vừa không mất dấu gửi thư vừa giữ hạ tầng gọn nhẹ (không cần Redis/Celery).
+2. **An toàn vận hành đi từ thiết kế mạng và tệp xuất:** Cô lập PostgreSQL trong `data_net` (`internal: true`), chạy Nginx/API non-root `read_only`, đọc mật khẩu từ `/run/secrets/*`, mã hóa backup bằng `age` và khử công thức Excel (`safe_excel_text`) tạo nhiều lớp phòng thủ thực tế.
+3. **Observability đồng bộ giữa Metrics và Logs:** Prometheus đo tốc độ/độ trễ/kết nối DB, Loki gom JSON log đã che PII, Grafana gom cả hai để vừa theo dõi dashboard thời gian thực vừa bắn cảnh báo Discord ngay khi dịch vụ gặp lỗi.
