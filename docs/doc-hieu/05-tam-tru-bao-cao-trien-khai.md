@@ -19,3 +19,18 @@
 3. **Tra cứu & Thống kê (`GET /api/v1/tam-tru-vang`, `GET /api/v1/thong-ke/dan-cu`):**
    - Tra cứu phân trang hỗ trợ tìm theo từ khóa `q`, lọc `loai`, `trang_thai`, và `expiring_days` (0–90 ngày); chỉ `TO_TRUONG` được giải mã đủ 12 số CCCD khách, các vai trò khác nhận chuỗi che `********1234`.
    - `get_demographics_stats` tổng hợp dân cư theo trạng thái, giới tính, 4 nhóm tuổi (`0-5`, `6-17`, `18-59`, `60+`), số căn hộ đang ở, hộ khẩu hiệu lực, hồ sơ tạm trú/tạm vắng hiệu lực và hồ sơ sắp hết hạn trong 7 ngày.
+
+---
+
+## 2. Giao diện Tạm trú / Tạm vắng (`TempResidencePage.tsx`, `TempResidenceModals.tsx`, `useTempResidenceData.ts`)
+
+**Trả lời câu hỏi:** *Mô tả màn hình tạm trú / tạm vắng.*
+
+- **Trang chính (`TempResidencePage.tsx`):**
+  - Tiêu đề *"Quản lý Tạm trú & Tạm vắng"* kèm nút **Đăng ký mới**.
+  - Thanh tìm kiếm & bộ lọc: ô tìm theo tên khách, căn hộ hoặc 4 số cuối CCCD; bộ lọc **Loại hồ sơ** (`Tạm trú` / `Tạm vắng`); bộ lọc **Trạng thái** (`Hiệu lực` / `Hết hạn` / `Đã hủy`); công tắc **Sắp hết hạn (≤ 7 ngày)** (`expiring_days=7`).
+  - Bảng dữ liệu (10 dòng/trang) gồm 8 cột: **Loại** (Tag xanh `Tạm trú` / cam `Tạm vắng`), **Căn hộ**, **Họ tên**, **CCCD**, **Thời hạn** (`dd/MM/yyyy – dd/MM/yyyy`), **Lý do**, **Trạng thái**, và **Thao tác** (khi đang `Hiệu lực` hiện 2 nút: **Gia hạn** và **Kết thúc** kèm hộp thoại xác nhận `Popconfirm`).
+- **Hộp thoại (`TempResidenceModals.tsx`):**
+  - **Modal Đăng ký Tạm trú / Tạm vắng:** chọn radio `TAM_TRU` hoặc `TAM_VANG`. Nếu chọn `TAM_TRU` hiện ô chọn Căn hộ, Họ tên, CCCD 12 số, checkbox *"Người thuê dài hạn (tính vào danh sách nhân khẩu cư trú)"* (tick vào sẽ mở thêm ô Ngày sinh & Giới tính). Nếu chọn `TAM_VANG` hiện danh sách cư dân `THUONG_TRU`. Cả hai đều có `RangePicker` *Từ ngày – Đến ngày* (`DD/MM/YYYY`) và ô *Lý do*.
+  - **Modal Gia hạn hồ sơ:** điền sẵn *Đến ngày mới* và *Lý do cập nhật*, gọi `PATCH /tam-tru-vang/{id}`.
+- **Hook dữ liệu (`useTempResidenceData.ts`):** dùng TanStack Query (`useQuery` lấy danh sách `/tam-tru-vang`, danh sách `/can-ho`, cư dân `/nhan-khau?trang_thai=THUONG_TRU`) và `useMutation` (`createMut`, `updateMut`), khi thành công tự làm mới cả cache `tam-tru-vang`, `nhan-khau` và `resident-demographics`.
