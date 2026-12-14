@@ -1,26 +1,6 @@
-Tài liệu đọc hiểu – nguồn: oneshot1080/BlueMoon-FMS
-
-# Project Blue Moon
-
-Bài tập nhóm môn **Nhập môn Công nghệ phần mềm** – đọc hiểu dự án tham khảo **BlueMoon-FMS** (hệ thống quản lý thu phí và dân cư chung cư BlueMoon) và hoàn thiện các mục trong checklist của nhóm.
-
-- Nguồn mã đọc hiểu: repo tham khảo `oneshot1080/BlueMoon-FMS` (commit `958ef52`). Nhóm **không viết lại code**: 190 file của repo tham khảo được chia cho 5 người, mỗi file chỉ thuộc đúng một người, sao chép **nguyên vẹn, cùng đường dẫn** để đọc và ghi chú.
-- Các tài liệu trong `docs/` và `slides/` do nhóm viết thêm (được phép dùng AI để viết nháp, nhưng có đọc lại và sửa cho khớp dự án).
-- Dữ liệu trong tài liệu (họ tên, CCCD, email) đều là **dữ liệu giả**.
-
-## Phân công
-
-| Người | Phần việc | Số file phải đọc & commit | Tài liệu được giao đọc |
-|---|---|---|---|
-| Người 1 – Nguyễn Văn Lưu | Nền tảng, Đăng nhập & Phân quyền | 55 | D05 Thiết kế kiến trúc |
-| Người 2 – Nguyễn Đào Khánh Linh | Dân cư (Căn hộ, Hộ khẩu, Nhân khẩu) | 41 | D02 Đặc tả yêu cầu (SRS) |
-| Người 3 – Huỳnh Thanh Tuấn | Thu phí (Khoản thu, Đợt thu, Phiếu thu) | 32 | D03 Quy trình & Kế hoạch |
-| Người 4 – Trần Bảo Khanh | Phương tiện, Chỉ số, Import Excel & Kiểm thử | 30 | D04 Vận hành dự án |
-| Người 5 – Đỗ Tuấn Anh | Tạm trú/vắng, Báo cáo & Triển khai | 32 | D01 Thông tin chung |
-
 ## Nội dung – Phần 1: Nền tảng, Đăng nhập & Phân quyền (Người 1)
 
-#### Mã nguồn đã đọc (giữ nguyên từ repo tham khảo)
+### Mã nguồn đã đọc (giữ nguyên từ repo tham khảo)
 
 | Nhóm | Đường dẫn |
 |---|---|
@@ -34,7 +14,7 @@ Bài tập nhóm môn **Nhập môn Công nghệ phần mềm** – đọc hiể
 | Trang Đăng nhập & Quản trị | `frontend/src/features/auth/`, `frontend/src/features/admin/` |
 | Tài liệu kiến trúc D05 | `docs/D05_Thiet_ke_kien_truc.docx` |
 
-#### Tài liệu nhóm viết
+### Tài liệu nhóm viết
 
 | Mục checklist | File |
 |---|---|
@@ -59,7 +39,7 @@ Bài tập nhóm môn **Nhập môn Công nghệ phần mềm** – đọc hiể
 
 ## Nội dung – Phần 2: Dân cư (Người 2)
 
-#### Mã nguồn đã đọc (giữ nguyên từ repo tham khảo)
+### Mã nguồn đã đọc (giữ nguyên từ repo tham khảo)
 | Nhóm | Đường dẫn |
 |---|---|
 | Domain dân cư | `backend/app/modules/residence/domain/` |
@@ -71,7 +51,7 @@ Bài tập nhóm môn **Nhập môn Công nghệ phần mềm** – đọc hiể
 | Test | `backend/tests/unit/test_residence_*.py`, `backend/tests/integration/test_sprint1_e2e.py` |
 | Tài liệu yêu cầu D02 | `docs/D02_Dac_ta_yeu_cau_SRS.docx` |
 
-#### Tài liệu nhóm viết
+### Tài liệu nhóm viết
 | Mục checklist | File |
 |---|---|
 | Ghi chú đọc hiểu + tổng kết | [docs/doc-hieu/02-dan-cu.md](docs/doc-hieu/02-dan-cu.md) |
