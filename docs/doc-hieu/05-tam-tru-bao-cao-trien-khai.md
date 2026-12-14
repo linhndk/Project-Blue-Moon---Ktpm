@@ -138,3 +138,22 @@
    - Panel 2 (**API Latency p95**): độ trễ phân vị thứ 95 theo giây (`bluemoon_http_request_duration_seconds_bucket`).
    - Panel 3 (**PostgreSQL Active Connections**): số kết nối đang hoạt động vào CSDL `bluemoon_fms` (`pg_stat_activity_count`).
    - Panel 4 (**API Structured JSON Logs**): luồng log JSON từ Loki của container `bluemoon_api` (đã qua bộ lọc che PII/CCCD/JWT).
+
+---
+
+## 8. Scripts Secrets, Sao lưu & Phục hồi (`scripts/init_dev_secrets.sh`, `backup_db.sh`, `restore_db.sh`)
+
+**Trả lời câu hỏi:** *Sao lưu chạy lúc nào, giữ bao nhiêu bản? Phục hồi làm thế nào?*
+
+1. **Tạo Secrets (`scripts/init_dev_secrets.sh`):**
+   - Khởi tạo thư mục `./secrets` (`chmod 700`), sinh 6 tệp bí mật (`chmod 600`, không commit lên Git): `cccd_enc_key`, `cccd_hmac_key`, `jwt_secret` (32 byte random base64), `db_password`, `grafana_admin_password` (24 ký tự ngẫu nhiên), và `smtp_password`.
+2. **Sao lưu (`scripts/backup_db.sh`):**
+   - **Thời gian chạy:** thiết kế chạy tự động qua `cron` lúc **02:00 hằng ngày** trên VPS Production (`NFR06`).
+   - **Quy trình:** dùng `docker exec bluemoon_db pg_dump -Fc` → nén `gzip -9` → mã hóa bất đối xứng bằng `age -r "$AGE_RECIPIENT"` thành tệp `bluemoon_YYYYMMDD_HHMMSS.dump.gz.age` (`chmod 600`).
+   - **Lưu trữ:** giữ các bản trong **`30` ngày** (`BACKUP_RETENTION_DAYS=30`); các tệp cũ hơn 30 ngày tự động bị xóa bằng `find ... -mtime +30 -delete`.
+3. **Phục hồi (`scripts/restore_db.sh`):**
+   - Truyền đường dẫn tệp `.dump.gz.age` và private key `AGE_IDENTITY`.
+   - Quy trình 3 bước:
+     1. Giải mã `age -d -i "$AGE_IDENTITY"` → giải nén `gzip -dc` → chạy `pg_restore --clean --if-exists --no-owner --no-privileges` vào container `bluemoon_db`.
+     2. Kiểm tra số lượng bảng trong schema `public` phải `>= 20` (19 bảng nghiệp vụ + `alembic_version`, hoặc `CAU_HINH_HE_THONG`).
+     3. Truy vấn kiểm tra nhanh số bản ghi trong `"TAI_KHOAN"` và `"CASBIN_RULE"`.
