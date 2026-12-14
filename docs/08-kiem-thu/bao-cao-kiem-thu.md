@@ -96,3 +96,7 @@ Phạm vi UC08, UC09, UC10, UC19. Dữ liệu dùng là mẫu cục bộ. Kết 
 Kết quả giao diện gồm 24 ca kiểm tra trên trình duyệt và 1 ca phân quyền xác nhận qua API. 17 unit test và 1 test E2E đều đạt. Chưa nghiệm thu trên môi trường triển khai.
 
 [Chi tiết kết quả và ảnh thử](ket-qua/03-thu-phi.md)
+
+### Số liệu chuyển Người 4 tổng hợp
+
+Có **3 file test chuyên biệt Thu phí**, gồm 2 file đơn vị và 1 file E2E. Phần đọc hiểu còn có **4 file test chung**. Bộ ca Người 3 thiết kế gồm **10 ca chức năng, 25 ca giao diện và 5 tình huống tích hợp**. Tổng là **40 ca**, không cộng lại số hàm pytest vì chúng đã bao phủ các ca tương ứng trong bảng.
