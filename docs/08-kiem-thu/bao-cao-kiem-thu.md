@@ -34,3 +34,28 @@ Ghi chú: 8 ca chức năng được tính là "đã chạy" vì có 2 hàm unit
 
 ### 2.5 Kết luận
 Các quy tắc cốt lõi của phần Dân cư (BR01, BR02, BR05, định dạng CCCD, sinh mã hộ) đã có test tự động và **đều đạt**. Cần chạy bổ sung test integration với PostgreSQL và 30 ca UI trước khi kết luận phần này đạt toàn bộ.
+
+---
+
+## Phần 1 – Nền tảng, Đăng nhập & Phân quyền (Người 1)
+
+### 1.1 Phạm vi
+`backend/app/shared/**`, `backend/app/config/`, `backend/app/main.py`, `backend/app/bootstrap.py`, `backend/app/seed.py`, module `identity` (UC01 đăng nhập, UC02 đổi mật khẩu/đăng xuất), module `audit` (UC18 nhật ký truy cập), 19 bảng của `alembic/versions/0001_initial_19_tables.py` + bảng `CAU_HINH_HE_THONG`; giao diện `frontend/src/features/auth/` (trang Đăng nhập) và `frontend/src/features/admin/` (4 tab Quản trị).
+
+### 1.2 Tổng hợp test case
+
+| Loại | File | Số ca | Đã chạy | Đạt | Lỗi | Chưa chạy |
+|---|---|---|---|---|---|---|
+| Chức năng | `functional-testcases-01-nen-tang-dang-nhap.md` | 16 | 16 | 16 | 0 | 0 |
+| Giao diện | `ui-testcases-01-nen-tang-dang-nhap.md` | 40 | 0 | 0 | 0 | 40 |
+| Tích hợp | `integration-testcases-01-nen-tang-dang-nhap.md` | 10 | 9 | 9 | 0 | 1 |
+| **Tổng** | | **66** | **25** | **25** | **0** | **41** |
+
+### 1.3 Nhận xét
+
+- **25/66 ca đã chạy và đạt, 0 lỗi**: 16/16 ca chức năng và 9/9 ca tích hợp của luồng sprint 1. Hai nhóm này chạy trên **bản sao đầy đủ mã nguồn của repo tham khảo** (`uv run pytest`, Python 3.12.13, pytest 9.2.0, PostgreSQL trong Docker) vì repo nhóm mới có phần của Người 1 và Người 2. Lệnh và kết quả thật: `31 passed` cho toàn bộ unit test, `20 passed` cho 20 hàm liên quan phần 1, `1 passed` cho `test_sprint1_e2e.py`. Chi tiết: `ket-qua/01-nen-tang-dang-nhap.md`.
+- **40 ca giao diện chưa chạy** và 1 ca tích hợp (IT-N1-10) chưa có test tự động. Giao diện chưa dựng được vì repo nhóm thiếu `features/billing`, `features/dashboard` và API thiếu module `billing`/`reporting` mà `app/main.py` có `include_router`; IT-N1-10 cần bổ sung test cho `change_password`.
+- 16 ca chức năng ánh xạ **1-1** với 16 hàm pytest thật trong 6 tệp: `test_residence_and_identity.py` (2 hàm phần identity), `test_security_hardening.py` (2), `test_system_settings.py` (3), `test_money_and_pii.py` (3), `test_architecture_boundaries.py` (5), `test_health_api.py` (1).
+- 40 ca giao diện trải trên 5 màn hình (Đăng nhập 9, khung Quản trị + Nhật ký 8, Tài khoản nội bộ 10, Phân quyền 6, Cài đặt 7), mỗi màn hình đều có nhóm ca "mở trang / nhập đúng / nhập sai hoặc để trống / sửa / vai trò khác không được phép".
+- 10 ca tích hợp dựa trên `test_sprint1_e2e.py`: 9 ca đã có trong hàm test, 1 ca đề xuất bổ sung (đổi mật khẩu thu hồi mọi phiên).
+- Đọc code phát hiện 7 điểm cần cải thiện, đáng chú ý: giao diện thêm quy tắc trùng vẫn báo thành công dù server trả `added = false`; ADMIN có thể tự khóa/ tự hạ vai trò của chính mình; tab Nhật ký chưa có phân trang và bộ lọc dù API hỗ trợ; chưa có test tự động cho `change_password`.
