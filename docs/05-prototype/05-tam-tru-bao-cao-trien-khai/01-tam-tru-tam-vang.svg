@@ -1,0 +1,57 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='700' viewBox='0 0 1200 700' font-family='Segoe UI, Arial, sans-serif'>
+<rect width='1200' height='700' fill='#f5f6f8'/>
+<rect x='0' y='0' width='1200' height='56' fill='#1e3a8a'/>
+<text x='24' y='35' font-size='20' fill='#ffffff' font-weight='700'>BlueMoon-FMS</text>
+<text x='1176' y='35' font-size='13' fill='#dbeafe' text-anchor='end'>Nguyễn Văn A (TO_TRUONG)  ▾  Đăng xuất</text>
+<rect x='0' y='56' width='220' height='644' fill='#ffffff' stroke='#e5e7eb'/>
+<text x='28' y='98' font-size='14' fill='#374151'>Tổng quan</text>
+<text x='28' y='142' font-size='14' fill='#374151'>Hộ khẩu &amp; Căn hộ</text>
+<rect x='8' y='162' width='204' height='38' rx='4' fill='#e0e7ff'/>
+<text x='28' y='186' font-size='14' fill='#1e3a8a' font-weight='700'>Tạm trú / Tạm vắng</text>
+<text x='244' y='96' font-size='22' fill='#111827' font-weight='700'>Quản lý Tạm trú &amp; Tạm vắng</text>
+<rect x='1030' y='74' width='144' height='34' rx='4' fill='#1e3a8a'/>
+<text x='1102' y='96' font-size='13' fill='#ffffff' text-anchor='middle'>+ Đăng ký mới</text>
+<rect x='244' y='128' width='320' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='254' y='149' font-size='12' fill='#9ca3af'>Tìm theo tên khách, căn hộ hoặc 4 số cuối CCCD...</text>
+<rect x='576' y='128' width='150' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='586' y='149' font-size='12' fill='#6b7280'>Loại hồ sơ  ▾</text>
+<rect x='738' y='128' width='150' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='748' y='149' font-size='12' fill='#6b7280'>Trạng thái  ▾</text>
+<rect x='904' y='134' width='36' height='20' rx='10' fill='#cbd5e1'/>
+<circle cx='914' cy='144' r='8' fill='#ffffff'/>
+<text x='948' y='149' font-size='13' fill='#1f2937'>Sắp hết hạn (≤ 7 ngày)</text>
+<rect x='244' y='180' width='930' height='230' rx='4' fill='#ffffff' stroke='#c9ced6'/>
+<rect x='244' y='180' width='930' height='36' rx='4' fill='#eef2f7' stroke='#c9ced6'/>
+<text x='256' y='203' font-size='13' fill='#111827' font-weight='700'>Loại</text>
+<text x='350' y='203' font-size='13' fill='#111827' font-weight='700'>Căn hộ</text>
+<text x='430' y='203' font-size='13' fill='#111827' font-weight='700'>Họ tên</text>
+<text x='575' y='203' font-size='13' fill='#111827' font-weight='700'>CCCD</text>
+<text x='695' y='203' font-size='13' fill='#111827' font-weight='700'>Thời hạn</text>
+<text x='855' y='203' font-size='13' fill='#111827' font-weight='700'>Lý do</text>
+<text x='965' y='203' font-size='13' fill='#111827' font-weight='700'>Trạng thái</text>
+<text x='1060' y='203' font-size='13' fill='#111827' font-weight='700'>Thao tác</text>
+<rect x='254' y='226' width='68' height='22' rx='3' fill='#dbeafe' stroke='#93c5fd'/>
+<text x='288' y='241' font-size='12' fill='#1e40af' text-anchor='middle'>Tạm trú</text>
+<text x='350' y='241' font-size='13' fill='#1f2937'>A-101</text>
+<text x='430' y='241' font-size='13' fill='#1f2937'>Nguyễn Văn Khách</text>
+<text x='575' y='241' font-size='13' fill='#1f2937'>001095007788</text>
+<text x='695' y='241' font-size='12' fill='#1f2937'>01/11/2026 – 01/05/2027</text>
+<text x='855' y='241' font-size='12' fill='#1f2937'>Thuê căn hộ</text>
+<rect x='965' y='226' width='66' height='22' rx='3' fill='#dcfce7' stroke='#86efac'/>
+<text x='998' y='241' font-size='12' fill='#166534' text-anchor='middle'>Hiệu lực</text>
+<rect x='1054' y='224' width='56' height='24' rx='3' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='1082' y='240' font-size='11' fill='#1f2937' text-anchor='middle'>Gia hạn</text>
+<rect x='1114' y='224' width='54' height='24' rx='3' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='1141' y='240' font-size='11' fill='#1f2937' text-anchor='middle'>Kết thúc</text>
+<line x1='244' y1='258' x2='1174' y2='258' stroke='#e5e7eb'/>
+<rect x='254' y='270' width='68' height='22' rx='3' fill='#ffedd5' stroke='#fdba74'/>
+<text x='288' y='285' font-size='12' fill='#9a3412' text-anchor='middle'>Tạm vắng</text>
+<text x='350' y='285' font-size='13' fill='#1f2937'>A-102</text>
+<text x='430' y='285' font-size='13' fill='#1f2937'>Trần Thị Mai</text>
+<text x='575' y='285' font-size='13' fill='#1f2937'>001092003344</text>
+<text x='695' y='285' font-size='12' fill='#1f2937'>10/11/2026 – 20/11/2026</text>
+<text x='855' y='285' font-size='12' fill='#1f2937'>Công tác</text>
+<rect x='965' y='270' width='66' height='22' rx='3' fill='#ffedd5' stroke='#fdba74'/>
+<text x='998' y='285' font-size='12' fill='#9a3412' text-anchor='middle'>Hết hạn</text>
+<text x='1060' y='285' font-size='13' fill='#6b7280'>—</text>
+</svg>
