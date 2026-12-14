@@ -85,3 +85,18 @@ Cấu hình ruff: `target-version = "py312"`, `line-length = 100`, `select = ["E
 Điểm đáng chú ý: mọi FK dùng `ON DELETE RESTRICT`; `fk_ho_khau_chu_ho` (HO_KHAU → NHAN_KHAU) được tạo **sau** bảng `NHAN_KHAU` với `deferrable=True, initially="DEFERRED"` vì hộ và chủ hộ sinh ra cùng một transaction. `downgrade()` drop theo thứ tự ngược lại.
 
 **`0002_system_settings_table.py`** (`down_revision = "0001_initial_19_tables"`) thêm bảng thứ 20 `CAU_HINH_HE_THONG` (`key` PK, `value`, `description`, `updated_at`) để ADMIN sửa cấu hình vận hành/thương hiệu/SMTP ngay trên web thay vì sửa `.env`.
+
+---
+
+## 4. Lớp dùng chung – domain thuần
+
+| File | Nội dung |
+|---|---|
+| `exceptions.py` | `DomainException(message, status_code=400)` là gốc; 5 lớp con mang sẵn mã HTTP: `ValidationError` 422, `UnauthorizedError` 401, `ForbiddenError` 403, `NotFoundError` 404, `ConflictError` 409. Nhờ vậy `domain/` không cần biết FastAPI mà `main.py` vẫn ánh xạ được sang JSON `{"detail": ...}` |
+| `money.py` | Value object `Money(amount: int)` bất biến (`frozen=True, order=True`), có `from_decimal()` làm tròn `ROUND_HALF_UP`, `__add__`, `__sub__` (trừ ra âm thì báo lỗi), `multiply()` |
+| `pii_masker.py` | `mask_cccd()`, `mask_cccd_from_last4()`, `scrub_pii_text()`, `sanitize_audit_payload()` |
+| `upload_rules.py` | Quy tắc kiểm tra tệp Excel: `MAX_XLSX_UPLOAD_BYTES` 10 MiB, `MAX_XLSX_UNCOMPRESSED_BYTES` 50 MiB, `MAX_XLSX_ROWS` 20 000, `FORMULA_PREFIXES` = `= + - @ \t \r`; hàm `validate_xlsx_upload_metadata()`, `validate_xlsx_upload_bytes()` (kiểm tra magic bytes `PK`), `assert_no_formula_cell()` (chặn công thức và CWE-1236) |
+
+**Vì sao tiền lưu số nguyên?** VNĐ không có phần lẻ, nếu dùng `float`/`double` thì sai số nhị phân (0.1 + 0.2 ≠ 0.3) sẽ làm lệch tiền khi cộng dồn nhiều phiếu. Vì vậy: cột CSDL là `NUMERIC(14,0)`, value object `Money` chỉ nhận `int` (chặn cả `bool` và số âm), mọi phép nhân tỉ lệ đều đi qua `from_decimal()` với `ROUND_HALF_UP` → sai lệch luôn bằng 0 VNĐ.
+
+**CCCD được che như thế nào?** Nguyên tắc *fail-safe*: mặc định che, chỉ mở khi có lý do. `mask_cccd("001080012345")` → `********2345` (giữ 4 số cuối, các ký tự khác thay bằng `*`; chuỗi ≤ 4 ký tự thì che hết). `mask_cccd_from_last4(last4)` dựng lại `********1234` **từ cột `so_cccd_last4` mà không cần giải mã**. Bên cạnh đó `scrub_pii_text()` dùng regex thay mọi cụm 12 chữ số thành `[REDACTED_CCCD]` và mọi JWT `Bearer ...` thành `[REDACTED_JWT]`, còn `sanitize_audit_payload()` đệ quy mọi dict/list trước khi ghi JSONB: khóa chứa `so_cccd`, `password`, `token`, `jwt` bị thay bằng giá trị đã che hoặc `[REDACTED]`.
