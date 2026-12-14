@@ -49,3 +49,7 @@ Mục tiêu Sprint 2 theo D03 là hoàn thiện dữ liệu dân cư và mẫu E
 | PBI-20 | Người 4 | Chuẩn hóa dữ liệu đầu kỳ và theo dõi nhập nợ đầu kỳ. | Chuẩn hóa mẫu thuộc Sprint 2. Chức năng nhập nợ thuộc phạm vi Người 4. |
 
 Theo Product Backlog, Người 3 phụ trách PBI-08 (5 SP), PBI-09 (8 SP), PBI-10 (8 SP) và PBI-19 (3 SP) ở Sprint 3, tổng **24 SP**. Bốn PBI có chức năng tương ứng trong mã nguồn. [Product Backlog](../02-backlog/product-backlog.md) · [Ghi chú Thu phí](../doc-hieu/03-thu-phi.md)
+
+### Kiểm tra trạng thái Sprint 2 theo phạm vi Thu phí
+
+Không có PBI Thu phí để đánh dấu trong Sprint 2. Dữ liệu cư dân và mẫu nhập đầu kỳ là đầu vào. Các PBI-08, PBI-09, PBI-10 và PBI-19 của Người 3 bắt đầu ở Sprint 3.
