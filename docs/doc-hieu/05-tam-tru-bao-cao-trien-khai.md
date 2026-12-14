@@ -99,3 +99,24 @@
    - 4 thẻ KPI: **Tổng phải thu (toàn kỳ)**, **Tổng đã thu**, **Công nợ còn lại** (định dạng `formatVND`), **Tỷ lệ thu hoàn thành** (`collection_rate_pct%`).
    - 2 bảng chi tiết: **Tình hình thu phí theo Đợt** (Đợt thu, Phải thu, Đã thu, Còn lại) và **Hộ còn nợ nhiều nhất** (Căn hộ, Còn nợ).
 4. **Cảnh báo chung:** mọi vai trò đều kiểm tra `GET /health`; nếu mất kết nối máy chủ thì hiện `Alert` cảnh báo.
+
+---
+
+## 6. Triển khai Docker Compose & Nginx (`docker-compose.yml`, `infra/nginx/`)
+
+**Trả lời câu hỏi:** *Hệ thống gồm 8 container nào, mỗi cái làm gì? nginx để làm gì?*
+
+1. **8 container trong `docker-compose.yml`** (tổng giới hạn RAM ~2,6 GB, chia 3 mạng Docker `edge_net`, `internal_net`, `data_net` với `data_net` cô lập `internal: true`):
+   1. `bluemoon_nginx` (`128m`, mạng `edge_net` + `internal_net`): reverse proxy và phục vụ giao diện React SPA đã build, là container **duy nhất** mở cổng ra ngoài (`80:8080`, `443:8443`).
+   2. `bluemoon_api` (`640m`, mạng `internal_net` + `data_net`): backend FastAPI chạy từ `backend/Dockerfile`, đọc 5 Docker Secrets (`/run/secrets/*`), `read_only: true`, `cap_drop: ALL`.
+   3. `bluemoon_db` (`768m`, mạng `data_net` cô lập): PostgreSQL 16 Alpine lưu dữ liệu vào volume `pg_data`, đọc `POSTGRES_PASSWORD_FILE`.
+   4. `bluemoon_loki` (`384m`, mạng `internal_net`): lưu trữ log tập trung (giữ log `720h` = 30 ngày).
+   5. `bluemoon_promtail` (`64m`, mạng `internal_net`): thu thập log từ Docker socket của `bluemoon_api` và `bluemoon_nginx` đẩy vào Loki.
+   6. `bluemoon_prometheus` (`320m`, mạng `internal_net`): thu thập metric từ API và PostgreSQL mỗi 15 giây (lưu `15d`).
+   7. `bluemoon_pg_exporter` (`48m`, mạng `internal_net` + `data_net`): xuất chỉ số kết nối/trạng thái của PostgreSQL sang định dạng Prometheus (`:9187`).
+   8. `bluemoon_grafana` (`256m`, mạng `internal_net`): hiển thị dashboard giám sát & cảnh báo qua `/grafana/`.
+
+2. **Vai trò của `nginx` (`infra/nginx/Dockerfile`, `infra/nginx/nginx.conf`):**
+   - **Build & phục vụ tĩnh SPA:** build frontend React (`npm run build` ở stage `node:22-alpine`) rồi copy vào `nginxinc/nginx-unprivileged:1.31-alpine` (chạy non-root UID 101, port 8080/8443), fallback `try_files $uri $uri/ /index.html` cho React Router.
+   - **Reverse Proxy:** điều hướng `/api/` sang `http://api:8000` (giới hạn upload `client_max_body_size 15m`), `/grafana/` và WebSocket `/grafana/api/live/ws` sang `http://grafana:3000` (chặn `/grafana/metrics` trả `403`).
+   - **Bảo mật & chống brute-force:** giới hạn tốc độ đăng nhập `login_limit` (`10r/m`, `burst=5`), chèn các security header (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy`) và tắt `server_tokens`.
