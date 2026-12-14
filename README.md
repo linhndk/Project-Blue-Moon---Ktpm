@@ -73,6 +73,43 @@
 | Tổng hợp API / giao diện | [docs/11-tong-hop/api-02-dan-cu.md](docs/11-tong-hop/api-02-dan-cu.md), [docs/11-tong-hop/ui-02-dan-cu.md](docs/11-tong-hop/ui-02-dan-cu.md) |
 | Slide (3 trang) | [slides/02-dan-cu.md](slides/02-dan-cu.md) |
 
+## Nội dung – Phần 5: Tạm trú/vắng, Báo cáo & Triển khai (Người 5 – Đỗ Tuấn Anh)
+
+### Mã nguồn đã đọc (giữ nguyên từ repo tham khảo)
+
+| Nhóm | Đường dẫn |
+|---|---|
+| Tạm trú / tạm vắng (backend) | `backend/app/modules/residence/adapters/inbound/temp_residence_router.py`, `backend/app/modules/residence/application/temp_residence.py` |
+| Trang Tạm trú / tạm vắng (frontend) | `frontend/src/features/residence/TempResidencePage.tsx`, `TempResidenceModals.tsx`, `useTempResidenceData.ts` |
+| Module Báo cáo & Nhắc nợ Outbox | `backend/app/modules/reporting/` (`domain/`, `application/`, `adapters/`) |
+| Trang Tổng quan (Dashboard) | `frontend/src/features/dashboard/DashboardPage.tsx`, `useDashboardData.ts` |
+| Triển khai Docker & Nginx | `docker-compose.yml`, `infra/nginx/Dockerfile`, `infra/nginx/nginx.conf` |
+| Giám sát LGTM (Prometheus, Grafana, Loki) | `infra/grafana/provisioning/`, `infra/loki/`, `infra/prometheus/`, `infra/promtail/` |
+| Script Secrets, Sao lưu & Phục hồi | `scripts/init_dev_secrets.sh`, `scripts/backup_db.sh`, `scripts/restore_db.sh` |
+| Kiểm thử tích hợp Sprint 4 | `backend/tests/integration/test_sprint4_e2e.py` |
+| Tài liệu thông tin chung D01 | `docs/D01_Thong_tin_chung_du_an.docx` |
+
+### Tài liệu phần 5 viết thêm
+
+| Mục checklist | File |
+|---|---|
+| Ghi chú đọc hiểu + tổng kết | [docs/doc-hieu/05-tam-tru-bao-cao-trien-khai.md](docs/doc-hieu/05-tam-tru-bao-cao-trien-khai.md) |
+| User Stories (10) | [docs/04-user-stories/05-tam-tru-bao-cao-trien-khai.md](docs/04-user-stories/05-tam-tru-bao-cao-trien-khai.md) |
+| Prototype / wireframe (4 màn hình) | [docs/05-prototype/05-tam-tru-bao-cao-trien-khai/](docs/05-prototype/05-tam-tru-bao-cao-trien-khai/README.md) |
+| Sơ đồ triển khai (Deployment) | [docs/06-uml/deployment.md](docs/06-uml/deployment.md) |
+| ERD (mục 3.6–3.7: `TAM_TRU_TAM_VANG`, `LICH_SU_NHAC_NO`) | [docs/07-database/erd.md](docs/07-database/erd.md) |
+| Test case chức năng (14) | [docs/08-kiem-thu/functional-testcases-05-tam-tru-bao-cao-trien-khai.md](docs/08-kiem-thu/functional-testcases-05-tam-tru-bao-cao-trien-khai.md) |
+| Test case giao diện (16) | [docs/08-kiem-thu/ui-testcases-05-tam-tru-bao-cao-trien-khai.md](docs/08-kiem-thu/ui-testcases-05-tam-tru-bao-cao-trien-khai.md) |
+| Test case tích hợp (4) | [docs/08-kiem-thu/integration-testcases-05-tam-tru-bao-cao-trien-khai.md](docs/08-kiem-thu/integration-testcases-05-tam-tru-bao-cao-trien-khai.md) |
+| Kết quả kiểm thử (mục 5) | [docs/08-kiem-thu/ket-qua/05-tam-tru-bao-cao-trien-khai.md](docs/08-kiem-thu/ket-qua/05-tam-tru-bao-cao-trien-khai.md) |
+| Báo cáo kiểm thử (mục 5) | [docs/08-kiem-thu/bao-cao-kiem-thu.md](docs/08-kiem-thu/bao-cao-kiem-thu.md) |
+| Regression checklist (mục 5) | [docs/08-kiem-thu/regression-checklist.md](docs/08-kiem-thu/regression-checklist.md) |
+| Design pattern Observer / Outbox | [docs/09-design-pattern/observer-outbox.md](docs/09-design-pattern/observer-outbox.md) |
+| Hướng dẫn & Môi trường triển khai | [docs/10-trien-khai/huong-dan-trien-khai.md](docs/10-trien-khai/huong-dan-trien-khai.md), [docs/10-trien-khai/moi-truong.md](docs/10-trien-khai/moi-truong.md) |
+| Sprint 1 / Sprint 2 (mục 5) | [docs/03-sprint/sprint-1-backlog.md](docs/03-sprint/sprint-1-backlog.md), [docs/03-sprint/sprint-2-backlog.md](docs/03-sprint/sprint-2-backlog.md) |
+| Tổng hợp API / giao diện | [docs/11-tong-hop/api-05-tam-tru-bao-cao-trien-khai.md](docs/11-tong-hop/api-05-tam-tru-bao-cao-trien-khai.md), [docs/11-tong-hop/ui-05-tam-tru-bao-cao-trien-khai.md](docs/11-tong-hop/ui-05-tam-tru-bao-cao-trien-khai.md) |
+| Slide (3 trang) | [slides/05-tam-tru-bao-cao-trien-khai.md](slides/05-tam-tru-bao-cao-trien-khai.md) |
+
 ## Chạy test phần Dân cư
 
 ```bash
