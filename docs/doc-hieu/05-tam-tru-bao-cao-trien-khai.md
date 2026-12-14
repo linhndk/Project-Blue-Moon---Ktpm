@@ -120,3 +120,21 @@
    - **Build & phục vụ tĩnh SPA:** build frontend React (`npm run build` ở stage `node:22-alpine`) rồi copy vào `nginxinc/nginx-unprivileged:1.31-alpine` (chạy non-root UID 101, port 8080/8443), fallback `try_files $uri $uri/ /index.html` cho React Router.
    - **Reverse Proxy:** điều hướng `/api/` sang `http://api:8000` (giới hạn upload `client_max_body_size 15m`), `/grafana/` và WebSocket `/grafana/api/live/ws` sang `http://grafana:3000` (chặn `/grafana/metrics` trả `403`).
    - **Bảo mật & chống brute-force:** giới hạn tốc độ đăng nhập `login_limit` (`10r/m`, `burst=5`), chèn các security header (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy`) và tắt `server_tokens`.
+
+---
+
+## 7. Giám sát Hệ thống LGTM (`infra/prometheus/`, `infra/loki/`, `infra/promtail/`, `infra/grafana/`)
+
+**Trả lời câu hỏi:** *Giám sát hệ thống là gì? Grafana hiển thị những gì?*
+
+1. **Giám sát hệ thống (Observability – stack LGTM) là gì?**
+   - Là việc thu thập liên tục **chỉ số hiệu năng (Metrics)** từ Prometheus + `postgres_exporter` (15 giây/lần, lưu 15 ngày) và **nhật ký hoạt động (Logs)** từ Promtail + Loki (chỉ giữ log của `bluemoon_api` và `bluemoon_nginx`, lưu 30 ngày / `720h`) để phát hiện sự cố sớm, đo độ trễ và cảnh báo tự động mà không phải truy cập thủ công vào từng container.
+   - Cảnh báo dùng **Grafana Unified Alerting** (`alerting.yml`, kiểm tra mỗi 30 giây, `for: 1m`) gửi webhook sang **Discord** (`Discord Ops Alert`) với 2 luật SLA:
+     - `BlueMoon API Target Down`: `min(up{job="bluemoon_api"}) < 1` (API `/metrics` ngừng phản hồi ≥ 1 phút).
+     - `High HTTP 5xx Error Rate`: tốc độ lỗi `5xx` > `0.05` req/s trong 5 phút.
+
+2. **Grafana hiển thị những gì (`bluemoon_ops.json` – dashboard *"BlueMoon-FMS Operations & LGTM"*, làm mới 15 giây)?**
+   - Panel 1 (**API Request Rate**): số request/giây chia theo HTTP `status` (`bluemoon_http_requests_total`).
+   - Panel 2 (**API Latency p95**): độ trễ phân vị thứ 95 theo giây (`bluemoon_http_request_duration_seconds_bucket`).
+   - Panel 3 (**PostgreSQL Active Connections**): số kết nối đang hoạt động vào CSDL `bluemoon_fms` (`pg_stat_activity_count`).
+   - Panel 4 (**API Structured JSON Logs**): luồng log JSON từ Loki của container `bluemoon_api` (đã qua bộ lọc che PII/CCCD/JWT).
