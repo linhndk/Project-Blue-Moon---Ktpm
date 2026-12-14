@@ -141,3 +141,38 @@ Ba file có **5 test đơn vị** và **1 test tích hợp**. Bảng dưới đ�
 | `tests/unit/test_billing_domain.py` | `test_overpayment_and_locked_period_rejected` | Từ chối thu vào đợt đã khóa và từ chối số tiền vượt công nợ còn lại. |
 | `tests/unit/test_billing_use_cases_validation.py` | `test_fee_config_and_tier_validation` | Chấp nhận cấu hình và bậc giá hợp lệ. Từ chối khoản tự nguyện dùng cách tính cố định, khoản theo chỉ số thiếu loại dịch vụ và bậc giá có cận trên nhỏ hơn cận dưới. |
 | `tests/integration/test_sprint3_e2e.py` | `test_sprint3_billing_periods_snapshot_partial_idempotency_and_cancel_e2e` | Qua API, kiểm tra quyền của tổ trưởng, cấu hình khoản thu, tạo đợt và sinh công nợ. Đổi giá áp dụng cho đợt mới, còn công nợ đợt cũ giữ nguyên. Sau đó thu một phần kèm khoản tự nguyện, gửi lại cùng khóa để xác nhận phiếu không trùng, xem chi tiết in, hủy phiếu để hoàn lại công nợ và xác nhận đợt đã khóa từ chối phiếu mới. |
+
+## 9. Kiểm thử chung về sức khỏe API, tiền tệ, bảo mật và cài đặt
+
+| File | Nội dung kiểm tra |
+| --- | --- |
+| `test_health_api.py` | Kiểm tra API sức khỏe trả HTTP 200, trạng thái `ok` và mã yêu cầu `X-Request-ID`. Endpoint `/metrics` phải trả bộ đếm yêu cầu HTTP. |
+| `test_money_and_pii.py` | Kiểm tra cộng, trừ và làm tròn tiền theo đồng Việt Nam, đồng thời từ chối số tiền âm. File còn kiểm tra che số CCCD, lọc CCCD và JWT khỏi log, mã hóa và giải mã CCCD, cũng như kết quả HMAC nhất quán. |
+| `test_security_hardening.py` | Kiểm tra cách lấy IP khách, xác thực tệp XLSX và từ chối công thức hoặc khai báo XML không hợp lệ lúc nhập. File còn kiểm tra dữ liệu xuất Excel được ghi dưới dạng văn bản an toàn, PDF tạo được với ký tự đặc biệt và lỗi xác thực đầu vào không trả lại dữ liệu người dùng đã gửi. |
+| `test_system_settings.py` | Kiểm tra khởi tạo, đọc, cập nhật và xác thực cấu hình hệ thống, đồng thời yêu cầu mật khẩu quản trị ban đầu trong môi trường production. File cũng kiểm tra cấu hình nội dung email nhắc nợ và tùy chọn bật, tắt hoặc đổi dữ liệu mẫu trong biểu mẫu Excel. |
+
+## 10. Tài liệu D03 Quy trình & Kế hoạch
+
+D03 mô tả kế hoạch 14 tuần của dự án BlueMoon, từ 21/09/2026 đến 27/12/2026. Nhóm chọn **Agile Scrum**. Đại diện Ban quản trị làm Product Owner, dự án có năm thành viên và một thành viên kiêm quản lý dự án và Scrum Master. Công việc được theo dõi trên GitHub Projects. Nhóm lập kế hoạch đầu sprint, trình bày kết quả và họp cải tiến cuối sprint.
+
+### Các sprint
+
+| Giai đoạn | Nội dung chính |
+| --- | --- |
+| Sprint 0, 4 tuần | Khởi động, thống nhất phạm vi và chuẩn bị SRS cùng Product Backlog ban đầu. |
+| Sprint 1, 2 tuần | Xác thực, phân quyền, hộ khẩu và giám sát nền. |
+| Sprint 2, 2 tuần | Nhân khẩu, tạm trú/vắng, nhập Excel và chuẩn bị mẫu dữ liệu đầu kỳ. |
+| Sprint 3, 2 tuần | Khoản thu, bảng giá, đợt thu gộp, nộp nhiều lần, xử lý nợ cũ, hủy phiếu và in phiếu thu. Đây là giai đoạn có phần Thu phí của Người 3. |
+| Sprint 4, 2 tuần | Gửi xe, điện nước, nhắc nợ, báo cáo Excel/PDF và hoàn thiện dashboard Grafana. |
+
+Hai tuần cuối dành cho kiểm thử chấp nhận, chuyển đổi dữ liệu đầu kỳ và bàn giao.
+
+### Các mốc chính theo kế hoạch
+
+| Mốc | Ngày | Kết quả dự kiến |
+| --- | --- | --- |
+| M0 | 27/09/2026 | Duyệt Project Charter, chốt thành viên và đầu mối hạ tầng. |
+| M1 | 11/10/2026 | Duyệt SRS v1.0 và Product Backlog ưu tiên. |
+| M2 | 15/11/2026 | Nghiệm thu Sprint 2 với phân hệ dân cư và mẫu Excel làm sạch dữ liệu. |
+| M3 | 13/12/2026 | Hoàn thành tính năng bản v0.4 và đóng băng tính năng để chuyển sang UAT và chuyển đổi dữ liệu. |
+| M4 | 27/12/2026 | Bàn giao bản v1.0.0, đào tạo người dùng, ký nghiệm thu và bắt đầu bảo hành ba tháng. |
