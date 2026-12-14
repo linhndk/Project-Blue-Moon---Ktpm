@@ -1,0 +1,69 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='760' viewBox='0 0 1200 760' font-family='Segoe UI, Arial, sans-serif'>
+<rect width='1200' height='760' fill='#f5f6f8'/>
+<rect x='0' y='0' width='1200' height='56' rx='0' fill='#1e3a8a' stroke='#1e3a8a'/>
+<text x='24' y='35' font-size='20' fill='#ffffff' font-weight='700' text-anchor='start'>BlueMoon-FMS</text>
+<text x='1176' y='35' font-size='13' fill='#dbeafe' text-anchor='end'>Nguyễn Văn A (TO_TRUONG)  ▾  Đăng xuất</text>
+<rect x='0' y='56' width='220' height='704' rx='0' fill='#ffffff' stroke='#e5e7eb'/>
+<text x='28' y='98' font-size='14' fill='#374151' text-anchor='start'>Tổng quan</text>
+<rect x='8' y='118' width='204' height='38' rx='4' fill='#e0e7ff' stroke='#e0e7ff'/>
+<text x='28' y='142' font-size='14' fill='#1e3a8a' font-weight='700' text-anchor='start'>Hộ khẩu &amp; Căn hộ</text>
+<text x='28' y='186' font-size='14' fill='#374151' text-anchor='start'>Tạm trú / Tạm vắng</text>
+<text x='244' y='96' font-size='22' fill='#111827' font-weight='700' text-anchor='start'>Hộ khẩu &amp; Căn hộ</text>
+<rect x='230' y='56' width='970' height='704' rx='0' fill='#000000' fill-opacity='0.25' stroke='#000000'/>
+<rect x='560' y='56' width='640' height='704' rx='0' fill='#ffffff' stroke='#c9ced6'/>
+<text x='584' y='96' font-size='20' fill='#111827' font-weight='700' text-anchor='start'>Chi tiết Hộ khẩu HK-A101</text>
+<text x='1176' y='96' font-size='18' fill='#6b7280' text-anchor='end'>✕</text>
+<rect x='584' y='112' width='158' height='32' rx='4' fill='#1e3a8a' stroke='#1e3a8a'/>
+<text x='663.0' y='133' font-size='13' fill='#ffffff' text-anchor='middle'>+ Thêm nhân khẩu</text>
+<rect x='752' y='112' width='110' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='807.0' y='133' font-size='13' fill='#1f2937' text-anchor='middle'>Đổi chủ hộ</text>
+<rect x='872' y='112' width='86' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='915.0' y='133' font-size='13' fill='#1f2937' text-anchor='middle'>Tách hộ</text>
+<text x='584' y='180' font-size='13' fill='#6b7280' text-anchor='start'>Mã hộ</text>
+<text x='690' y='180' font-size='13' fill='#1f2937' text-anchor='start'>HK-A101</text>
+<text x='584' y='206' font-size='13' fill='#6b7280' text-anchor='start'>Căn hộ</text>
+<text x='690' y='206' font-size='13' fill='#1f2937' text-anchor='start'>A101 – Tầng 1 – 75.50 m²</text>
+<text x='584' y='232' font-size='13' fill='#6b7280' text-anchor='start'>Ngày lập</text>
+<text x='690' y='232' font-size='13' fill='#1f2937' text-anchor='start'>17/11/2026</text>
+<text x='584' y='258' font-size='13' fill='#6b7280' text-anchor='start'>Ghi chú</text>
+<text x='690' y='258' font-size='13' fill='#1f2937' text-anchor='start'>—</text>
+<text x='584' y='300' font-size='14' fill='#1e3a8a' font-weight='700' text-anchor='start'>Nhân khẩu (3)</text>
+<line x1='584' y1='308' x2='684' y2='308' stroke='#1e3a8a' stroke-width='3'/>
+<text x='720' y='300' font-size='14' fill='#6b7280' text-anchor='start'>Lịch sử biến động (2)</text>
+<rect x='584' y='322' width='575' height='138' rx='4' fill='#ffffff' stroke='#c9ced6'/>
+<rect x='584' y='322' width='575' height='36' rx='4' fill='#eef2f7' stroke='#c9ced6'/>
+<text x='594' y='345' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Họ tên</text>
+<text x='724' y='345' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Quan hệ</text>
+<text x='794' y='345' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Ngày sinh</text>
+<text x='889' y='345' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>CCCD</text>
+<text x='989' y='345' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Trạng thái</text>
+<text x='1109' y='345' font-size='13' fill='#111827' font-weight='700' text-anchor='start'></text>
+<line x1='584' y1='358' x2='1159' y2='358' stroke='#e5e7eb'/>
+<text x='594' y='380' font-size='13' fill='#1f2937' text-anchor='start'>Trần Văn Bình</text>
+<text x='724' y='380' font-size='13' fill='#1f2937' text-anchor='start'>Chủ hộ</text>
+<text x='794' y='380' font-size='13' fill='#1f2937' text-anchor='start'>12/03/1980</text>
+<text x='889' y='380' font-size='13' fill='#1f2937' text-anchor='start'>0010...2345</text>
+<rect x='987' y='366' width='91.0' height='20' rx='3' fill='#e8f5e9' stroke='#a5d6a7'/>
+<text x='995' y='380' font-size='12' fill='#14532d' text-anchor='start'>Thường trú</text>
+<text x='1109' y='380' font-size='13' fill='#1d4ed8' text-anchor='start'>Sửa</text>
+<line x1='584' y1='392' x2='1159' y2='392' stroke='#e5e7eb'/>
+<text x='594' y='414' font-size='13' fill='#1f2937' text-anchor='start'>Nguyễn Thị Lan</text>
+<text x='724' y='414' font-size='13' fill='#1f2937' text-anchor='start'>Vợ</text>
+<text x='794' y='414' font-size='13' fill='#1f2937' text-anchor='start'>05/07/1983</text>
+<text x='889' y='414' font-size='13' fill='#1f2937' text-anchor='start'>0011...4321</text>
+<rect x='987' y='400' width='91.0' height='20' rx='3' fill='#e8f5e9' stroke='#a5d6a7'/>
+<text x='995' y='414' font-size='12' fill='#14532d' text-anchor='start'>Thường trú</text>
+<text x='1109' y='414' font-size='13' fill='#1d4ed8' text-anchor='start'>Sửa</text>
+<line x1='584' y1='426' x2='1159' y2='426' stroke='#e5e7eb'/>
+<text x='594' y='448' font-size='13' fill='#1f2937' text-anchor='start'>Trần Minh Khôi</text>
+<text x='724' y='448' font-size='13' fill='#1f2937' text-anchor='start'>Con</text>
+<text x='794' y='448' font-size='13' fill='#1f2937' text-anchor='start'>20/09/2015</text>
+<text x='889' y='448' font-size='13' fill='#1f2937' text-anchor='start'>—</text>
+<rect x='987' y='434' width='91.0' height='20' rx='3' fill='#e8f5e9' stroke='#a5d6a7'/>
+<text x='995' y='448' font-size='12' fill='#14532d' text-anchor='start'>Thường trú</text>
+<text x='1109' y='448' font-size='13' fill='#1d4ed8' text-anchor='start'>Sửa</text>
+<text x='584' y='500' font-size='12' fill='#6b7280' text-anchor='start'>Tab Lịch sử biến động: Thời điểm | Loại (LAP_MOI, DOI_CHU_HO, TACH_HO) | Nội dung</text>
+<circle cx='596' cy='560' r='11' fill='#dc2626'/>
+<text x='596' y='565' font-size='12' fill='#ffffff' font-weight='700' text-anchor='middle'>1</text>
+<text x='614' y='565' font-size='12' fill='#b91c1c' text-anchor='start'>Kế toán mở được ngăn kéo này nhưng không thấy 3 nút thao tác.</text>
+</svg>
