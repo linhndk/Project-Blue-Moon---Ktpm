@@ -50,3 +50,7 @@ Mục tiêu Sprint 1 theo D03 là hoàn thành xác thực, RBAC, hộ khẩu v�
 | PBI-04 | Người 2 | Cung cấp dữ liệu căn hộ, diện tích và hộ khẩu hiệu lực để sinh công nợ. | Đã có trong mã nguồn |
 
 Các PBI Thu phí được theo dõi từ Sprint 3. [Product Backlog](../02-backlog/product-backlog.md)
+
+### Kiểm tra trạng thái Sprint 1 theo phạm vi Thu phí
+
+Không có PBI Thu phí để đánh dấu trong Sprint 1. PBI-03 và PBI-04 là phụ thuộc đã có trong mã nguồn, do Người 1 và Người 2 cập nhật trạng thái ở bảng chung.
