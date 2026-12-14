@@ -173,3 +173,30 @@ Hàm `test_sprint4_vehicles_meters_outbox_stats_and_exports_e2e` chạy với Po
 4. **UC20 – Công nợ tồn đầu kỳ:** import tệp `03_CongNo_TonDauKy.xlsx` (`dry_run=false`).
 5. **UC13 – Nhắc nợ Outbox:** gắn `_RecordingEmailSender` giả lập SMTP, gọi `POST /dot-thu/{id}/nhac-no` → kiểm tra `queued = 1`, `skipped_no_email = 0` (`A-1206` không phát sinh nợ), và `GET /dot-thu/{id}/nhac-no` trả trạng thái `THANH_CONG`.
 6. **UC14 & UC16 – Thống kê & Xuất báo cáo:** gọi `GET /thong-ke/thu-phi` (`total_due == 1.540.000 + 450.000`), xuất `/bao-cao/thu-phi.xlsx`, `/bao-cao/thu-phi.pdf` (kiểm tra header `%PDF-`), `/bao-cao/dan-cu.xlsx` (tài khoản `TO_TRUONG` thành công `200`, tài khoản `KE_TOAN` bị chặn `403` đúng phân tách nhiệm vụ SoD).
+
+---
+
+## 10. Tóm tắt tài liệu `D01_Thong_tin_chung_du_an.docx` (v1.2)
+
+**Trả lời câu hỏi:** *Tóm tắt D01: mục tiêu, phạm vi, các bên liên quan, rủi ro.*
+
+1. **Mục tiêu (`MT1`–`MT5`):**
+   - `MT1`: Số hóa 100% hộ cư trú và công nợ tồn đầu kỳ trước Go-live.
+   - `MT2`: Tự động tính công nợ, phân bổ nộp tiền sai lệch `0 VNĐ`; tạo đợt thu cho 500 hộ trong `<= 60 giây`.
+   - `MT3`: Minh bạch tài chính, tra cứu công nợ `<= 2 giây`, lưu nhật ký `NHAT_KY_TRUY_CAP` không thể sửa xóa.
+   - `MT4`: Giám sát thời gian thực qua Grafana (`/grafana/`), cảnh báo sự cố Discord `<= 1 phút`, sao lưu mã hóa hằng ngày.
+   - `MT5`: Hoàn thành đúng lộ trình 14 tuần (`21/09/2026 – 27/12/2026`) bàn giao `v1.0.0`.
+2. **Phạm vi (v1.0):**
+   - **Trong phạm vi:** Web nội bộ cho Ban Quản trị (`ADMIN`), Tổ trưởng dân phố (`TO_TRUONG`) và Kế toán (`KE_TOAN`), gồm quản lý căn hộ/hộ khẩu/nhân khẩu/tạm trú-vắng, khoản thu & đợt thu gộp (snapshot đơn giá), phiếu thu nhiều lần & hủy phiếu, thu hộ điện/nước/Internet từ Excel, nhắc nợ email tự động, thống kê & xuất Excel/PDF, audit log; triển khai Modular Hexagonal Monolith + PostgreSQL 16 + React 18 + Docker/Nginx/LGTM.
+   - **Ngoài phạm vi v1.0:** cổng thanh toán online (VietQR/VNPay), app/cổng tự tra cứu cho cư dân, phát hành hóa đơn điện tử thuế, tài khoản đăng nhập trực tiếp cho BQL vận hành.
+3. **Các bên liên quan chính:**
+   - **Ban quản trị chung cư (BQT):** nhà tài trợ / Product Owner, phê duyệt phạm vi, chi phí hạ tầng và nghiệm thu.
+   - **Tổ trưởng, tổ phó dân phố:** sử dụng phân hệ hộ khẩu, nhân khẩu, tạm trú/tạm vắng.
+   - **Kế toán, thủ quỹ BQT:** sử dụng phân hệ khoản thu, đợt thu, phiếu thu, nhắc nợ, báo cáo.
+   - **Ban quản lý vận hành (BQL):** cung cấp file Excel danh sách căn hộ, phương tiện, chỉ số điện/nước.
+   - **Cư dân**, **Công an phường** (nhận thống kê tạm trú/vắng gián tiếp), **Nhóm phát triển (5 thành viên)** và **Giảng viên hướng dẫn**.
+4. **Rủi ro & hướng xử lý chính:**
+   - Dữ liệu giấy/Excel cũ thiếu CCCD hoặc lệch công nợ tồn đầu kỳ → chuẩn hóa mẫu Excel và bắt buộc BQT chốt số dư trước Go-live.
+   - Quá tải công nghệ (Over-engineering) → giữ kiến trúc gọn ở Sprint 0 (Outbox PostgreSQL, không Redis/Celery/Vault).
+   - Thay đổi nghiệp vụ giữa chừng & thành viên bận lịch thi → Scrum 2 tuần/sprint, mỗi story `<= 5 SP`.
+   - Rủi ro lộ PII (CCCD, email theo NĐ 13/2023/NĐ-CP) → PyCasbin, AES-256-GCM + HMAC-SHA256, Docker Secrets, fail-safe masking, TLS 1.3, Log Scrubber và sao lưu mã hóa.
