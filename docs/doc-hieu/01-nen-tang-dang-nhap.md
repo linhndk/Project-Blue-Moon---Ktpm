@@ -202,3 +202,24 @@ Cấu hình ruff: `target-version = "py312"`, `line-length = 100`, `select = ["E
 **Casbin phân quyền thế nào?** `config/casbin_model.conf` định nghĩa `r = sub, obj, act`; `p = sub, obj, act`; `g = _, _` (gán user → vai trò); hiệu lực `some(where (p.eft == allow))`; matcher `m = g(r.sub, p.sub) && keyMatch2(r.obj, p.obj) && r.act == p.act`. Nghĩa là: lấy vai trò của user qua `g`, so khớp **đường dẫn** theo mẫu `keyMatch2` (nên `/ho-khau/*` khớp `/ho-khau/7`) và so khớp **phương thức** HTTP. `CasbinPolicyEngine` dùng `casbin_sqlalchemy_adapter.Adapter(engine, db_class=CasbinRuleORM)` nên policy nằm trong bảng `CASBIN_RULE` (đa worker vẫn nhất quán); mỗi lần `enforce()` nó so marker `(max(id), count)` – nếu bảng đổi thì `load_policy()` lại. `require_permission()` gọi `enforce(user_id=str(id), obj=request.url.path, act=request.method)` và trả **403** "Bạn không có quyền truy cập chức năng này theo chính sách PyCasbin." khi bị từ chối. Policy mặc định nằm trong `seed.py` (`DEFAULT_CASBIN_POLICIES`), ADMIN được cấp quyền theo từng route cụ thể (least privilege) chứ không dùng `/admin/*`; `sync_user_role()` xoá vai trò cũ rồi thêm `g(user_id, role)` mỗi khi đổi vai trò.
 
 **`adapters/outbound/`**: `models.py` (`TaiKhoanORM`, `PhienDangNhapORM`, `CasbinRuleORM`), `pg_repos.py` (`PostgresUserRepository`, `PostgresSessionRepository` – `get_by_jti`, `mark_revoked`, `touch_activity`, `revoke_all_for_user`), `security_adapters.py` (`Argon2PasswordHasher`, `PyJwtTokenService` HS256 với payload `sub`, `jti`, `iat`, `exp`), `casbin_service.py` (như trên).
+
+---
+
+## 10. Nhật ký truy cập (audit)
+
+**`adapters/outbound/models.py`**: `NhatKyTruyCapORM` ánh xạ bảng `NHAT_KY_TRUY_CAP` – `id` BIGSERIAL, `tai_khoan_id` (FK `TAI_KHOAN`, RESTRICT), `hanh_dong`, `doi_tuong`, `du_lieu_thay_doi` JSONB, `dia_chi_ip` INET, `thoi_diem` TIMESTAMPTZ.
+
+**`adapters/outbound/pg_audit.py`**: `PostgresAuditAdapter(AuditPort).record()` **không tự commit** – nó `add()` vào `uow.active_session` để nhật ký nằm trong cùng transaction với nghiệp vụ, và luôn chạy `sanitize_audit_payload()` trước khi lưu (CCCD/password/token bị che, chuỗi 12 số và JWT trong text bị thay bằng `[REDACTED_...]`). `query_audit_logs()` lọc theo `hanh_dong` (bằng đúng) và `doi_tuong` (ILIKE), sắp xếp `thoi_diem DESC, id DESC`, trả `(rows, total)` cho phân trang.
+
+**`adapters/inbound/router.py`**: `GET /api/v1/admin/audit-logs` (tag "Audit & Giám sát", `require_permission`) với query `hanh_dong`, `doi_tuong`, `page` ≥ 1, `page_size` 1–100, trả `{items, total, page, page_size}`.
+
+**Hệ thống ghi lại những hành động nào?** Bảng là **append-only**: chỉ có API đọc, không có API sửa/xoá. Các giá trị `hanh_dong` xuất hiện trong code: `LOGIN`, `LOGOUT`, `CREATE`, `UPDATE`, `CANCEL` (huỷ phiếu thu), `IMPORT` (nhập Excel), `UPSERT` (công nợ tồn đầu kỳ), `REMIND` (gửi nhắc nợ).
+
+| Nhóm | Ví dụ đối tượng `doi_tuong` đã ghi |
+|---|---|
+| Đăng nhập / phiên | `TAI_KHOAN:<uuid>` khi LOGIN; `PHIEN_DANG_NHAP:<jti>` khi LOGOUT |
+| Quản trị | `TAI_KHOAN:<uuid>` (tạo, sửa, đổi vai trò, đổi mật khẩu); `CASBIN_RULE` (thêm/gỡ policy); `CAU_HINH_HE_THONG` (đổi cấu hình, chỉ ghi danh sách `keys`) |
+| Dân cư | `CAN_HO:<id>`, `HO_KHAU:<id>`, `NHAN_KHAU:<id>` |
+| Thu phí | `KHOAN_THU:<id>`, `DOT_THU:<id>`, `PHIEU_THU:<id>`, `PHUONG_TIEN:<id>`, `CHI_SO_DICH_VU:<id>` |
+
+Nhờ vậy ADMIN trả lời được câu hỏi kiểm toán: *ai* (tài khoản), *làm gì* (hành động), *trên bản ghi nào* (đối tượng), *thay đổi gì* (JSONB đã che PII), *từ IP nào*, *lúc nào*.
