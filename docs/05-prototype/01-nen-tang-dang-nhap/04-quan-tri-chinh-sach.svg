@@ -1,0 +1,77 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='760' viewBox='0 0 1200 760' font-family='Segoe UI, Arial, sans-serif'>
+<rect width='1200' height='760' fill='#f5f6f8'/>
+<rect x='0' y='0' width='1200' height='56' rx='0' fill='#1e3a8a' stroke='#1e3a8a'/>
+<text x='24' y='35' font-size='20' fill='#ffffff' font-weight='700' text-anchor='start'>BlueMoon-FMS</text>
+<text x='1176' y='35' font-size='13' fill='#dbeafe' font-weight='400' text-anchor='end'>Nguyễn Văn Quản Trị (ADMIN)  ▾  Đăng xuất</text>
+<rect x='0' y='56' width='240' height='704' rx='0' fill='#ffffff' stroke='#e5e7eb'/>
+<text x='28' y='98' font-size='14' fill='#374151' font-weight='400' text-anchor='start'>Tổng quan</text>
+<rect x='8' y='142' width='224' height='38' rx='4' fill='#e0e7ff' stroke='#e0e7ff'/>
+<text x='28' y='166' font-size='14' fill='#1e3a8a' font-weight='700' text-anchor='start'>Quản trị Hệ thống</text>
+<text x='268' y='108' font-size='22' fill='#111827' font-weight='700' text-anchor='start'>Quản trị Hệ thống &amp; Phân quyền</text>
+<rect x='984' y='88' width='196' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='1082.0' y='109.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='middle'>Bảng điều khiển hệ thống</text>
+<text x='268' y='160' font-size='14' fill='#6b7280' font-weight='400' text-anchor='start'>Tài khoản nội bộ</text>
+<text x='435.20000000000005' y='160' font-size='14' fill='#1e3a8a' font-weight='700' text-anchor='start'>Phân quyền theo vai trò</text>
+<line x1='435.20000000000005' y1='171' x2='612.3000000000001' y2='171' stroke='#1e3a8a' stroke-width='3'/>
+<text x='656.3000000000001' y='160' font-size='14' fill='#6b7280' font-weight='400' text-anchor='start'>Nhật ký hoạt động</text>
+<text x='831.2' y='160' font-size='14' fill='#6b7280' font-weight='400' text-anchor='start'>Cài đặt hệ thống</text>
+<rect x='268' y='194' width='202' height='32' rx='4' fill='#1e3a8a' stroke='#1e3a8a'/>
+<text x='369.0' y='215.0' font-size='13' fill='#ffffff' font-weight='400' text-anchor='middle'>Thêm quy tắc phân quyền</text>
+<rect x='268' y='244' width='912' height='276' rx='4' fill='#ffffff' stroke='#c9ced6'/>
+<rect x='268' y='244' width='912' height='36' rx='4' fill='#eef2f7' stroke='#c9ced6'/>
+<text x='278' y='267' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Vai trò</text>
+<text x='470' y='267' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Đường dẫn API</text>
+<text x='760' y='267' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Phương thức</text>
+<text x='1040' y='267' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Xóa</text>
+<line x1='268' y1='280' x2='1180' y2='280' stroke='#e5e7eb'/>
+<rect x='278' y='290.0' width='103.80000000000001' height='20' rx='3' fill='#f3e8ff' stroke='#d8b4fe'/>
+<text x='286' y='304.0' font-size='12' fill='#6b21a8' font-weight='400' text-anchor='start'>Quản trị viên</text>
+<text x='470' y='305.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>/api/v1/admin/users</text>
+<text x='760' y='305.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>GET</text>
+<rect x='1040' y='288.0' width='30' height='24' rx='4' fill='#ffffff' stroke='#dc2626'/>
+<text x='1055.0' y='305.0' font-size='13' fill='#dc2626' font-weight='400' text-anchor='middle'>✕</text>
+<line x1='268' y1='320' x2='1180' y2='320' stroke='#e5e7eb'/>
+<rect x='278' y='330.0' width='103.80000000000001' height='20' rx='3' fill='#f3e8ff' stroke='#d8b4fe'/>
+<text x='286' y='344.0' font-size='12' fill='#6b21a8' font-weight='400' text-anchor='start'>Quản trị viên</text>
+<text x='470' y='345.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>/api/v1/admin/audit-logs</text>
+<text x='760' y='345.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>GET</text>
+<rect x='1040' y='328.0' width='30' height='24' rx='4' fill='#ffffff' stroke='#dc2626'/>
+<text x='1055.0' y='345.0' font-size='13' fill='#dc2626' font-weight='400' text-anchor='middle'>✕</text>
+<line x1='268' y1='360' x2='1180' y2='360' stroke='#e5e7eb'/>
+<rect x='278' y='370.0' width='130.2' height='20' rx='3' fill='#dbeafe' stroke='#93c5fd'/>
+<text x='286' y='384.0' font-size='12' fill='#1e3a8a' font-weight='400' text-anchor='start'>Tổ trưởng dân phố</text>
+<text x='470' y='385.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>/api/v1/ho-khau/*</text>
+<text x='760' y='385.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>POST</text>
+<rect x='1040' y='368.0' width='30' height='24' rx='4' fill='#ffffff' stroke='#dc2626'/>
+<text x='1055.0' y='385.0' font-size='13' fill='#dc2626' font-weight='400' text-anchor='middle'>✕</text>
+<line x1='268' y1='400' x2='1180' y2='400' stroke='#e5e7eb'/>
+<rect x='278' y='410.0' width='130.2' height='20' rx='3' fill='#dbeafe' stroke='#93c5fd'/>
+<text x='286' y='424.0' font-size='12' fill='#1e3a8a' font-weight='400' text-anchor='start'>Tổ trưởng dân phố</text>
+<text x='470' y='425.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>/api/v1/nhan-khau/*</text>
+<text x='760' y='425.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>PATCH</text>
+<rect x='1040' y='408.0' width='30' height='24' rx='4' fill='#ffffff' stroke='#dc2626'/>
+<text x='1055.0' y='425.0' font-size='13' fill='#dc2626' font-weight='400' text-anchor='middle'>✕</text>
+<line x1='268' y1='440' x2='1180' y2='440' stroke='#e5e7eb'/>
+<rect x='278' y='450.0' width='90.60000000000001' height='20' rx='3' fill='#dcfce7' stroke='#86efac'/>
+<text x='286' y='464.0' font-size='12' fill='#14532d' font-weight='400' text-anchor='start'>Kế toán BQT</text>
+<text x='470' y='465.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>/api/v1/phieu-thu</text>
+<text x='760' y='465.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>POST</text>
+<rect x='1040' y='448.0' width='30' height='24' rx='4' fill='#ffffff' stroke='#dc2626'/>
+<text x='1055.0' y='465.0' font-size='13' fill='#dc2626' font-weight='400' text-anchor='middle'>✕</text>
+<line x1='268' y1='480' x2='1180' y2='480' stroke='#e5e7eb'/>
+<rect x='278' y='490.0' width='90.60000000000001' height='20' rx='3' fill='#dcfce7' stroke='#86efac'/>
+<text x='286' y='504.0' font-size='12' fill='#14532d' font-weight='400' text-anchor='start'>Kế toán BQT</text>
+<text x='470' y='505.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>/api/v1/ho-khau/*</text>
+<text x='760' y='505.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>GET</text>
+<rect x='1040' y='488.0' width='30' height='24' rx='4' fill='#ffffff' stroke='#dc2626'/>
+<text x='1055.0' y='505.0' font-size='13' fill='#dc2626' font-weight='400' text-anchor='middle'>✕</text>
+<circle cx='280' cy='560' r='11' fill='#dc2626'/>
+<text x='280' y='565' font-size='12' fill='#ffffff' font-weight='700' text-anchor='middle'>1</text>
+<text x='298' y='565' font-size='12' fill='#b91c1c' font-weight='400' text-anchor='start'>Nút Thêm mở hộp thoại 3 ô: Vai trò, Đường dẫn API (ví dụ /api/v1/ho-khau/*), Phương thức GET/POST/PATCH/DELETE.</text>
+<circle cx='280' cy='588' r='11' fill='#dc2626'/>
+<text x='280' y='593' font-size='12' fill='#ffffff' font-weight='700' text-anchor='middle'>2</text>
+<text x='298' y='593' font-size='12' fill='#b91c1c' font-weight='400' text-anchor='start'>Nút X thực hiện DELETE /api/v1/admin/casbin-policies sau khi xác nhận "Xóa quy tắc này?".</text>
+<circle cx='280' cy='616' r='11' fill='#dc2626'/>
+<text x='280' y='621' font-size='12' fill='#ffffff' font-weight='700' text-anchor='middle'>3</text>
+<text x='298' y='621' font-size='12' fill='#b91c1c' font-weight='400' text-anchor='start'>Quyền kiểm tra bằng keyMatch2(path, rule) + g(user_id, vai_tro) trong casbin_model.conf, sai quyền trả HTTP 403.</text>
+</svg>
