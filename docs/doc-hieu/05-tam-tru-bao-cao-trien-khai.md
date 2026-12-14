@@ -34,3 +34,22 @@
   - **Modal Đăng ký Tạm trú / Tạm vắng:** chọn radio `TAM_TRU` hoặc `TAM_VANG`. Nếu chọn `TAM_TRU` hiện ô chọn Căn hộ, Họ tên, CCCD 12 số, checkbox *"Người thuê dài hạn (tính vào danh sách nhân khẩu cư trú)"* (tick vào sẽ mở thêm ô Ngày sinh & Giới tính). Nếu chọn `TAM_VANG` hiện danh sách cư dân `THUONG_TRU`. Cả hai đều có `RangePicker` *Từ ngày – Đến ngày* (`DD/MM/YYYY`) và ô *Lý do*.
   - **Modal Gia hạn hồ sơ:** điền sẵn *Đến ngày mới* và *Lý do cập nhật*, gọi `PATCH /tam-tru-vang/{id}`.
 - **Hook dữ liệu (`useTempResidenceData.ts`):** dùng TanStack Query (`useQuery` lấy danh sách `/tam-tru-vang`, danh sách `/can-ho`, cư dân `/nhan-khau?trang_thai=THUONG_TRU`) và `useMutation` (`createMut`, `updateMut`), khi thành công tự làm mới cả cache `tam-tru-vang`, `nhan-khau` và `resident-demographics`.
+
+---
+
+## 3. Domain & Use case Thống kê, Báo cáo & Nhắc nợ (`reporting/domain/`, `reporting/application/`)
+
+**Trả lời câu hỏi:** *Nhắc nợ qua email hoạt động thế nào (outbox, tối đa bao nhiêu thư/ngày)?*
+
+1. **Nguyên tắc Outbox trên PostgreSQL (`LICH_SU_NHAC_NO`):**
+   - Không dùng hàng đợi rời như Redis/Celery. Khi Kế toán bấm gửi nhắc nợ cho một đợt thu (`queue_debt_reminders`), hệ thống kiểm tra quy tắc **BR08** trong `build_reminder_outbox_plan`:
+     - Chặn đợt đã khóa sổ (`DA_KHOA` → `ConflictError`).
+     - Chỉ lấy các hộ có tổng công nợ còn lại `> 0`.
+     - Nếu hộ chưa có `email_lien_he` của chủ hộ → vẫn ghi 1 dòng vào `LICH_SU_NHAC_NO` với `trang_thai = 'KHONG_CO_EMAIL'` để lưu vết, không xếp lịch gửi.
+     - Nếu có email và còn hạn mức → ghi dòng `LICH_SU_NHAC_NO` với `trang_thai = 'DANG_CHO'` và nhật ký kiểm toán `REMIND` **trong cùng 1 ACID transaction** (`self._uow.commit()`).
+2. **Hạn mức & giới hạn tốc độ (Quota & Rate-limit):**
+   - **Tối đa `300` thư/ngày** (`ReportingConfig.daily_quota = 300`, có thể chỉnh qua `CAU_HINH_HE_THONG` khóa `smtp_daily_quota`): trước khi xếp lịch, `count_sent_since(24h trước)` đếm số bản ghi `DANG_CHO` và `THANH_CONG` trong 24 giờ qua; hết quota thì dừng xếp thêm.
+   - **Gửi nền sau khi commit (`process_outbox_jobs`):** chạy qua FastAPI `BackgroundTasks` với tốc độ mặc định **`2` thư/giây** (`rate_limit_per_sec = 2`, tức `await asyncio.sleep(0.5)` giữa các thư). Gửi thành công qua `EmailSenderPort` thì mở UoW mới cập nhật `THANH_CONG`, lỗi SMTP thì cập nhật `LOI_GUI`.
+3. **Các phần còn lại trong domain/application:**
+   - `exporters.py`: định nghĩa `BillingReportRow`, `ResidentReportRow` và hàm `safe_excel_text` thêm dấu `'` ở đầu ô bắt đầu bằng `= + - @ \t \r` để chống chèn công thức Excel (CWE-1236).
+   - `ports.py`: định nghĩa 5 Port (`BillingStatsQueryPort`, `ReminderPeriodQueryPort`, `ReminderOutboxPort`, `EmailSenderPort`, `DocumentExporterPort`).
