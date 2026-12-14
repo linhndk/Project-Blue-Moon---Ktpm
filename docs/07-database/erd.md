@@ -1,0 +1,256 @@
+# ERD – Toàn hệ thống 19 bảng BlueMoon-FMS
+
+> Người thực hiện: **Nguyễn Văn Lưu (Người 1) – Nền tảng, Đăng nhập & Phân quyền** · Nguồn: `backend/alembic/versions/0001_initial_19_tables.py` (19 bảng) và `0002_system_settings_table.py` (bảng cấu hình), đối chiếu với ORM `*/adapters/outbound/models.py`.
+> ERD của phần Dân cư (4 bảng) đã có ở [erd-02-dan-cu.md](erd-02-dan-cu.md) — file này là bản toàn hệ thống, trong đó **mục 3 mô tả chi tiết cột các bảng thuộc phần Người 1**.
+
+## 1. Sơ đồ ERD
+
+```mermaid
+erDiagram
+    TAI_KHOAN ||--o{ PHIEN_DANG_NHAP : "có phiên"
+    TAI_KHOAN ||--o{ NHAT_KY_TRUY_CAP : "sinh nhật ký"
+    TAI_KHOAN ||--o{ LICH_SU_HO_KHAU : "người thực hiện"
+    TAI_KHOAN ||--o{ PHIEU_THU : "người thu tiền"
+
+    CAN_HO ||--o{ HO_KHAU : "có hộ khẩu"
+    HO_KHAU ||--|{ NHAN_KHAU : "gồm nhân khẩu"
+    HO_KHAU |o--|| NHAN_KHAU : "chu_ho_id"
+    HO_KHAU ||--o{ LICH_SU_HO_KHAU : "ghi biến động"
+    CAN_HO ||--o{ TAM_TRU_TAM_VANG : "đăng ký tạm trú"
+    NHAN_KHAU |o--o{ TAM_TRU_TAM_VANG : "khách là nhân khẩu"
+    HO_KHAU ||--o{ PHUONG_TIEN : "sở hữu xe"
+    CAN_HO ||--o{ CHI_SO_DICH_VU : "chỉ số điện nước"
+
+    KHOAN_THU ||--o{ BANG_GIA_BAC_THANG : "có bảng giá"
+    KHOAN_THU ||--o{ DOT_THU_KHOAN_THU : "được chọn trong đợt"
+    DOT_THU ||--o{ DOT_THU_KHOAN_THU : "gồm khoản thu"
+    DOT_THU ||--o{ CONG_NO_HO_KHAU : "sinh công nợ"
+    HO_KHAU ||--o{ CONG_NO_HO_KHAU : "nợ theo hộ"
+    KHOAN_THU ||--o{ CONG_NO_HO_KHAU : "nợ theo khoản thu"
+    DOT_THU ||--o{ PHIEU_THU : "thu trong đợt"
+    HO_KHAU ||--o{ PHIEU_THU : "nộp theo hộ"
+    PHIEU_THU ||--|{ CHI_TIET_PHIEU_THU : "phân bổ"
+    CONG_NO_HO_KHAU |o--o{ CHI_TIET_PHIEU_THU : "được trả"
+    KHOAN_THU ||--o{ CHI_TIET_PHIEU_THU : "phân bổ theo khoản"
+    PHIEU_THU |o--o{ PHIEU_THU : "phieu_goc_id (hủy phiếu)"
+    DOT_THU ||--o{ LICH_SU_NHAC_NO : "nhắc nợ đợt"
+    HO_KHAU ||--o{ LICH_SU_NHAC_NO : "nhắc nợ hộ"
+
+    TAI_KHOAN {
+        uuid id PK
+        varchar email UK
+        varchar hashed_password
+        varchar ho_ten
+        varchar vai_tro
+        boolean is_active
+        smallint failed_attempts
+        timestamptz locked_until
+    }
+    PHIEN_DANG_NHAP {
+        uuid id PK
+        uuid tai_khoan_id FK
+        uuid jti UK
+        timestamptz last_activity_at
+        timestamptz expires_at
+        timestamptz revoked_at
+        inet ip_address
+    }
+    CASBIN_RULE {
+        integer id PK
+        varchar ptype
+        varchar v0
+        varchar v1
+        varchar v2
+        varchar v3
+        varchar v4
+        varchar v5
+    }
+    NHAT_KY_TRUY_CAP {
+        bigint id PK
+        uuid tai_khoan_id FK
+        varchar hanh_dong
+        varchar doi_tuong
+        jsonb du_lieu_thay_doi
+        inet dia_chi_ip
+        timestamptz thoi_diem
+    }
+    CAU_HINH_HE_THONG {
+        varchar key PK
+        varchar value
+        varchar description
+        timestamptz updated_at
+    }
+    CAN_HO {
+        integer id PK
+        varchar ma_can_ho UK
+        smallint tang
+        numeric dien_tich_m2
+        varchar trang_thai
+    }
+    HO_KHAU {
+        integer id PK
+        varchar ma_ho_khau UK
+        integer can_ho_id FK
+        integer chu_ho_id FK
+        date ngay_lap
+        varchar trang_thai
+        varchar ghi_chu
+    }
+    NHAN_KHAU {
+        integer id PK
+        integer ho_khau_id FK
+        varchar ho_ten
+        date ngay_sinh
+        varchar gioi_tinh
+        text so_cccd_enc
+        char so_cccd_hmac
+        char so_cccd_last4
+        varchar quan_he_chu_ho
+        varchar email_lien_he
+        varchar trang_thai
+    }
+    LICH_SU_HO_KHAU {
+        integer id PK
+        integer ho_khau_id FK
+        varchar loai_bien_dong
+        text noi_dung
+        uuid nguoi_thuc_hien_id FK
+        timestamptz thoi_diem
+    }
+    TAM_TRU_TAM_VANG {
+        integer id PK
+        integer nhan_khau_id FK
+        integer can_ho_id FK
+        varchar ho_ten_khach
+        text so_cccd_khach_enc
+        char so_cccd_khach_last4
+        varchar loai
+        date tu_ngay
+        date den_ngay
+        varchar ly_do
+        varchar trang_thai
+    }
+    PHUONG_TIEN {
+        integer id PK
+        integer ho_khau_id FK
+        varchar loai_xe
+        varchar bien_so
+        date ngay_bat_dau
+        varchar trang_thai
+    }
+    CHI_SO_DICH_VU {
+        integer id PK
+        integer can_ho_id FK
+        char ky_thang
+        varchar loai_dich_vu
+        integer chi_so_cu
+        integer chi_so_moi
+        varchar ghi_chu_goi
+    }
+    KHOAN_THU {
+        integer id PK
+        varchar ten_khoan_thu
+        varchar loai
+        varchar cach_tinh
+        varchar loai_dich_vu
+        numeric don_gia_mac_dinh
+        varchar don_vi
+        boolean is_active
+    }
+    BANG_GIA_BAC_THANG {
+        integer id PK
+        integer khoan_thu_id FK
+        varchar doi_tuong
+        integer bac_tu
+        integer bac_den
+        numeric don_gia
+    }
+    DOT_THU {
+        integer id PK
+        varchar ten_dot
+        char ky_thang
+        date ngay_bat_dau
+        date han_nop
+        varchar trang_thai
+    }
+    DOT_THU_KHOAN_THU {
+        integer dot_thu_id PK
+        integer khoan_thu_id PK
+        numeric don_gia_ap_dung
+        jsonb bang_gia_snapshot
+    }
+    CONG_NO_HO_KHAU {
+        integer id PK
+        integer dot_thu_id FK
+        integer ho_khau_id FK
+        integer khoan_thu_id FK
+        numeric so_tien_phai_nop
+        numeric so_tien_da_nop
+        varchar trang_thai
+    }
+    PHIEU_THU {
+        integer id PK
+        varchar ma_phieu_thu UK
+        integer dot_thu_id FK
+        integer ho_khau_id FK
+        numeric tong_tien_nop
+        varchar hinh_thuc_nop
+        timestamptz ngay_nop
+        uuid nguoi_thu_id FK
+        varchar trang_thai
+        varchar ly_do_huy
+        integer phieu_goc_id FK
+        varchar idempotency_key UK
+    }
+    CHI_TIET_PHIEU_THU {
+        integer id PK
+        integer phieu_thu_id FK
+        integer cong_no_id FK
+        integer khoan_thu_id FK
+        numeric so_tien_phan_bo
+    }
+    LICH_SU_NHAC_NO {
+        integer id PK
+        integer dot_thu_id FK
+        integer ho_khau_id FK
+        varchar email_nhan
+        numeric tong_no_nhac
+        varchar trang_thai
+        timestamptz thoi_diem_gui
+    }
+```
+
+*Ghi chú sơ đồ:* `CAU_HINH_HE_THONG` và `CASBIN_RULE` không có khóa ngoại nên đứng riêng. Quan hệ `PHIEU_THU |o--o{ PHIEU_THU` là tự tham chiếu qua `phieu_goc_id` (phiếu hủy trỏ về phiếu gốc). Bảng `alembic_version` do Alembic tự tạo, không tính trong 19 bảng nghiệp vụ.
+
+## 2. Mô tả 19 bảng
+
+| # | Bảng | Ý nghĩa | Cột chính |
+|---|---|---|---|
+| 1 | `TAI_KHOAN` | Tài khoản cán bộ nội bộ (ADMIN / TO_TRUONG / KE_TOAN) | `id`, `email` (UK), `hashed_password`, `ho_ten`, `vai_tro`, `is_active`, `failed_attempts`, `locked_until` |
+| 2 | `CAN_HO` | Căn hộ của chung cư | `id`, `ma_can_ho` (UK), `tang`, `dien_tich_m2`, `trang_thai` |
+| 3 | `HO_KHAU` | Hộ khẩu gắn với một căn hộ | `id`, `ma_ho_khau` (UK), `can_ho_id` (FK), `chu_ho_id` (FK, deferred), `ngay_lap`, `trang_thai`, `ghi_chu` |
+| 4 | `LICH_SU_HO_KHAU` | Lịch sử biến động hộ (lập / tách / đổi chủ / đóng) | `id`, `ho_khau_id` (FK), `loai_bien_dong`, `noi_dung`, `nguoi_thuc_hien_id` (FK), `thoi_diem` |
+| 5 | `NHAN_KHAU` | Nhân khẩu trong hộ | `id`, `ho_khau_id` (FK), `ho_ten`, `ngay_sinh`, `gioi_tinh`, `so_cccd_enc` / `so_cccd_hmac` / `so_cccd_last4`, `quan_he_chu_ho`, `email_lien_he`, `trang_thai` |
+| 6 | `TAM_TRU_TAM_VANG` | Đăng ký tạm trú / tạm vắng (khách có thể không là nhân khẩu) | `id`, `nhan_khau_id` (FK, null được), `can_ho_id` (FK), `ho_ten_khach`, `so_cccd_khach_enc`, `so_cccd_khach_last4`, `loai`, `tu_ngay`, `den_ngay`, `ly_do`, `trang_thai` |
+| 7 | `PHUONG_TIEN` | Xe đăng ký gửi theo hộ (cơ sở tính phí xe) | `id`, `ho_khau_id` (FK), `loai_xe`, `bien_so`, `ngay_bat_dau`, `trang_thai` |
+| 8 | `CHI_SO_DICH_VU` | Chỉ số điện / nước / internet theo căn hộ và kỳ | `id`, `can_ho_id` (FK), `ky_thang`, `loai_dich_vu`, `chi_so_cu`, `chi_so_moi`, `ghi_chu_goi` |
+| 9 | `KHOAN_THU` | Danh mục khoản thu và cách tính | `id`, `ten_khoan_thu`, `loai`, `cach_tinh`, `loai_dich_vu`, `don_gia_mac_dinh`, `don_vi`, `is_active` |
+| 10 | `BANG_GIA_BAC_THANG` | Bảng giá bậc thang / theo đối tượng của một khoản thu | `id`, `khoan_thu_id` (FK), `doi_tuong`, `bac_tu`, `bac_den`, `don_gia` |
+| 11 | `DOT_THU` | Đợt thu (kỳ thu phí) và hạn nộp | `id`, `ten_dot`, `ky_thang`, `ngay_bat_dau`, `han_nop`, `trang_thai` (`DANG_THU` / `DA_KHOA`) |
+| 12 | `DOT_THU_KHOAN_THU` | Khoản thu được chọn trong đợt + **bản chốt giá** | PK (`dot_thu_id`, `khoan_thu_id`), `don_gia_ap_dung`, `bang_gia_snapshot` (JSONB) |
+| 13 | `CONG_NO_HO_KHAU` | Công nợ của một hộ cho một khoản thu trong một đợt | `id`, `dot_thu_id` (FK), `ho_khau_id` (FK), `khoan_thu_id` (FK), `so_tien_phai_nop`, `so_tien_da_nop`, `trang_thai`; UNIQUE 3 cột |
+| 14 | `PHIEU_THU` | Phiếu thu tiền của một hộ | `id`, `ma_phieu_thu` (UK), `dot_thu_id` (FK), `ho_khau_id` (FK), `tong_tien_nop`, `hinh_thuc_nop`, `ngay_nop`, `nguoi_thu_id` (FK), `trang_thai`, `ly_do_huy`, `phieu_goc_id` (FK tự thân), `idempotency_key` (UK) |
+| 15 | `CHI_TIET_PHIEU_THU` | Phân bổ số tiền của phiếu cho từng công nợ / khoản thu | `id`, `phieu_thu_id` (FK), `cong_no_id` (FK, null được), `khoan_thu_id` (FK), `so_tien_phan_bo` |
+| 16 | `LICH_SU_NHAC_NO` | Outbox nhắc nợ qua email (trạng thái gửi) | `id`, `dot_thu_id` (FK), `ho_khau_id` (FK), `email_nhan`, `tong_no_nhac`, `trang_thai`, `thoi_diem_gui` |
+| 17 | `NHAT_KY_TRUY_CAP` | Nhật ký kiểm toán (append-only) | `id` (BIGINT), `tai_khoan_id` (FK), `hanh_dong`, `doi_tuong`, `du_lieu_thay_doi` (JSONB), `dia_chi_ip` (INET), `thoi_diem` |
+| 18 | `PHIEN_DANG_NHAP` | Phiên đăng nhập đang mở (để thu hồi JWT) | `id`, `tai_khoan_id` (FK), `jti` (UK), `last_activity_at`, `expires_at`, `revoked_at`, `ip_address` |
+| 19 | `CASBIN_RULE` | Rule phân quyền PyCasbin (vai trò → API + phương thức) | `id`, `ptype` (`p` / `g`), `v0`, `v1`, `v2`, `v3`, `v4`, `v5` |
+| + | `CAU_HINH_HE_THONG` | Cấu hình hệ thống chỉnh được từ giao diện (thêm ở migration `0002`) | `key` (PK), `value`, `description`, `updated_at` |
+
+## 3. Nhận xét thiết kế
+
+1. **Toàn bộ khóa ngoại dùng `ON DELETE RESTRICT`** và không có API xóa dữ liệu nghiệp vụ: nhật ký kiểm toán và dữ liệu dân cư không bao giờ mất dấu.
+2. **Ràng buộc nghiệp vụ đặt ở 2 lớp:** code báo lỗi dễ hiểu (409/422 kèm thông điệp tiếng Việt), CSDL chặn lần cuối bằng `CHECK` và **index duy nhất có điều kiện** (`uq_ho_khau_can_ho_hieu_luc`, `uq_nhan_khau_cccd_hmac_active`, `uq_phuong_tien_bien_so_active`).
+3. **Không lưu dữ liệu nhạy cảm dạng rõ:** mật khẩu Argon2, CCCD tách 3 cột (AES-GCM + HMAC + 4 số cuối), nhật ký kiểm toán che PII trước khi ghi.
+4. **Ảnh chụp giá** trong `DOT_THU_KHOAN_THU` (`don_gia_ap_dung`, `bang_gia_snapshot`) giúp sửa bảng giá về sau không làm sai công nợ và phiếu thu đã phát sinh.
+5. **Idempotency:** `PHIEU_THU.idempotency_key` UNIQUE chống tạo trùng phiếu khi người dùng bấm hai lần hoặc mạng chập chờn.
