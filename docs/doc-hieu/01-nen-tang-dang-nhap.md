@@ -151,3 +151,26 @@ Cấu hình ruff: `target-version = "py312"`, `line-length = 100`, `select = ["E
 `bootstrap.py` là **Composition Root**: `AppContainer` có các hàm `build_identity_use_cases()`, `build_residence_use_cases()`, `build_billing_use_cases()`, `build_reporting_use_cases()`, `build_email_sender()`, `update_system_settings_with_audit()`, `run_outbox_jobs()` – mỗi lần gọi tạo `SQLAlchemyUnitOfWork` mới và tiêm repository/adapter vào use case. `config/settings.py` chỉ chứa cấu hình không nhạy cảm (`session_idle_timeout_minutes=30`, `session_absolute_hours=12`, `login_max_failed_attempts=5`, `login_lockout_minutes=15`, đường dẫn `casbin_model_path`). `config/casbin_model.conf` khai báo mô hình RBAC (xem mục 9).
 
 **Tài khoản admin đầu tiên được tạo ra sao?** `seed_session()` tìm `TAI_KHOAN` theo `INITIAL_ADMIN_EMAIL` (mặc định `admin@bluemoon-fms.local`); nếu chưa có thì lấy mật khẩu theo thứ tự `INITIAL_ADMIN_PASSWORD` → secret `/run/secrets/initial_admin_password` → bắt buộc phải có nếu `APP_ENV=production` (dev dùng mặc định `BlueMoon@Admin2026!`), băm bằng Argon2, tạo user `vai_tro="ADMIN"`, `ho_ten="Quản trị viên Hệ thống"` và thêm dòng `g(user_id, ADMIN)` vào `CASBIN_RULE`. Sau đó seed xoá các policy cũ trong `DEPRECATED_CASBIN_POLICIES`, thêm những policy còn thiếu trong `DEFAULT_CASBIN_POLICIES`, gọi `seed_default_system_settings()` rồi `commit()` một lần.
+
+---
+
+## 8. Module identity – domain và use case
+
+**`domain/entities.py`**: 2 dataclass thuần – `UserAccount(id, email, hashed_password, ho_ten, vai_tro, is_active, failed_attempts, locked_until)` và `AuthSession(id, tai_khoan_id, jti, last_activity_at, expires_at, revoked_at, ip_address)`. Không có FastAPI/SQLAlchemy nên test được ngay bằng Python thường.
+
+**`domain/session_policy.py`** – 4 hàm quy tắc: `is_session_valid()` (từ chối nếu `revoked_at` khác NULL, nếu `now >= expires_at`, hoặc nếu `now - last_activity_at > idle_timeout`), `should_touch_activity()` (chỉ cập nhật `last_activity_at` khi lệch ≥ 120 giây, tránh ghi DB mỗi request), `check_login_lockout()` (còn hạn khóa → `ForbiddenError`), `validate_password_strength()` (≥ 8 ký tự, có chữ hoa + chữ thường + chữ số). `VALID_ROLES = {ADMIN, TO_TRUONG, KE_TOAN}`.
+
+**`application/ports.py`**: `PasswordHasherPort`, `TokenServicePort` (`create_access_token`, `decode_access_token` → `(user_id, jti)`), `PolicyEnginePort` (`enforce`, `sync_user_role`, `list_policies`, `add_policy`, `remove_policy`), `UserRepositoryPort`, `SessionRepositoryPort`.
+
+**`application/use_cases.py`** – `IdentityUseCases` với 10 nghiệp vụ: `authenticate_token`, `login`, `logout`, `change_password`, `list_users`, `create_user`, `update_user`, `list_policies`, `add_policy`, `remove_policy`. Cấu hình qua `IdentityPolicyConfig(max_failed_attempts=5, lockout_minutes=15, session_hours=12, idle_timeout_minutes=15)`; giá trị thực tế do `bootstrap.py` truyền từ `Settings` nên là **5 lần / 15 phút / 12 giờ / 30 phút**.
+
+**Khi nào tài khoản bị khóa?**
+
+| Tình huống | Kết quả |
+|---|---|
+| Sai mật khẩu `failed_attempts` chưa đủ 5 | `failed_attempts += 1`, trả 401 "Email hoặc mật khẩu không đúng." |
+| Sai đủ **5 lần** liên tiếp | `locked_until = now + 15 phút`; các lần sau trả **403** "Tài khoản tạm khóa 15 phút do đăng nhập sai quá 5 lần." |
+| `is_active = False` (ADMIN tắt công tắc) | 403 "Tài khoản đã bị khóa…", đồng thời thu hồi toàn bộ phiên |
+| Đăng nhập đúng | `failed_attempts = 0`, `locked_until = None` (mở khóa); ADMIN bật `is_active` cũng reset 2 cột này |
+
+**Phiên đăng nhập hết hạn sau bao lâu?** Hai mốc: **idle timeout 30 phút** – không thao tác quá 30 phút kể từ `last_activity_at` là hết; **thời hạn tuyệt đối 12 giờ** (`expires_at = now + 12h`, cũng là `exp` của JWT). Phiên bị thu hồi ngay (`revoked_at`) khi đăng xuất, đổi mật khẩu, bị khóa tài khoản hoặc bị đổi vai trò – vì vậy cùng một JWT có thể bị từ chối trước khi hết `exp`.
