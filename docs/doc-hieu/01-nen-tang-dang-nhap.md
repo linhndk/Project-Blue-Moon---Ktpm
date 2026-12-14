@@ -174,3 +174,31 @@ Cấu hình ruff: `target-version = "py312"`, `line-length = 100`, `select = ["E
 | Đăng nhập đúng | `failed_attempts = 0`, `locked_until = None` (mở khóa); ADMIN bật `is_active` cũng reset 2 cột này |
 
 **Phiên đăng nhập hết hạn sau bao lâu?** Hai mốc: **idle timeout 30 phút** – không thao tác quá 30 phút kể từ `last_activity_at` là hết; **thời hạn tuyệt đối 12 giờ** (`expires_at = now + 12h`, cũng là `exp` của JWT). Phiên bị thu hồi ngay (`revoked_at`) khi đăng xuất, đổi mật khẩu, bị khóa tài khoản hoặc bị đổi vai trò – vì vậy cùng một JWT có thể bị từ chối trước khi hết `exp`.
+
+---
+
+## 9. API đăng nhập, quản trị và phân quyền Casbin
+
+**`adapters/inbound/dependencies.py`**: `get_container()` (lấy/tạo `app.state.container`), `get_uow()`, `get_client_ip()` (ưu tiên `X-Real-IP` do Nginx đặt, rồi `X-Forwarded-For` phải nhất, cuối cùng `request.client.host`; phải parse được bằng `ipaddress`), `get_current_user()` (đọc Bearer token → `authenticate_token` → `AuthenticatedUser(id, email, ho_ten, vai_tro, jti)`), `require_permission()` (gọi Casbin).
+
+**`adapters/inbound/router.py`** – `APIRouter(prefix="/api/v1", tags=["Xác thực & Quản trị"])`, 13 endpoint:
+
+| # | Phương thức | Đường dẫn | Chức năng | Bảo vệ |
+|---|---|---|---|---|
+| 1 | POST | `/auth/jwt/login` | Đăng nhập email/mật khẩu, tạo phiên, cấp JWT (UC01) | công khai |
+| 2 | POST | `/auth/logout` | Thu hồi tức thì phiên hiện tại, 204 (UC02) | đăng nhập |
+| 3 | POST | `/auth/change-password` | Đổi mật khẩu, thu hồi mọi phiên đang mở, 204 (UC02) | đăng nhập |
+| 4 | GET | `/auth/me` | Thông tin + vai trò người đang đăng nhập | đăng nhập |
+| 5 | GET | `/admin/users` | Danh sách tài khoản (UC03) | Casbin |
+| 6 | POST | `/admin/users` | Tạo tài khoản, gán vai trò vào `CASBIN_RULE`, 201 | Casbin |
+| 7 | PATCH | `/admin/users/{user_id}` | Sửa họ tên / đổi vai trò / khóa-mở khóa | Casbin |
+| 8 | GET | `/admin/casbin-policies` | Liệt kê rule `(sub, obj, act)` | Casbin |
+| 9 | POST | `/admin/casbin-policies` | Thêm rule, 201 | Casbin |
+| 10 | DELETE | `/admin/casbin-policies` | Xoá rule (tham số trong body) | Casbin |
+| 11 | GET | `/system/config` | Cấu hình công khai cho UI: tên tòa nhà, phụ đề, placeholder đăng nhập… | công khai |
+| 12 | GET | `/admin/settings` | Toàn bộ cấu hình sửa được + mô tả | Casbin |
+| 13 | PATCH | `/admin/settings` | Lưu cấu hình vào `CAU_HINH_HE_THONG` + ghi nhật ký | Casbin |
+
+**Casbin phân quyền thế nào?** `config/casbin_model.conf` định nghĩa `r = sub, obj, act`; `p = sub, obj, act`; `g = _, _` (gán user → vai trò); hiệu lực `some(where (p.eft == allow))`; matcher `m = g(r.sub, p.sub) && keyMatch2(r.obj, p.obj) && r.act == p.act`. Nghĩa là: lấy vai trò của user qua `g`, so khớp **đường dẫn** theo mẫu `keyMatch2` (nên `/ho-khau/*` khớp `/ho-khau/7`) và so khớp **phương thức** HTTP. `CasbinPolicyEngine` dùng `casbin_sqlalchemy_adapter.Adapter(engine, db_class=CasbinRuleORM)` nên policy nằm trong bảng `CASBIN_RULE` (đa worker vẫn nhất quán); mỗi lần `enforce()` nó so marker `(max(id), count)` – nếu bảng đổi thì `load_policy()` lại. `require_permission()` gọi `enforce(user_id=str(id), obj=request.url.path, act=request.method)` và trả **403** "Bạn không có quyền truy cập chức năng này theo chính sách PyCasbin." khi bị từ chối. Policy mặc định nằm trong `seed.py` (`DEFAULT_CASBIN_POLICIES`), ADMIN được cấp quyền theo từng route cụ thể (least privilege) chứ không dùng `/admin/*`; `sync_user_role()` xoá vai trò cũ rồi thêm `g(user_id, role)` mỗi khi đổi vai trò.
+
+**`adapters/outbound/`**: `models.py` (`TaiKhoanORM`, `PhienDangNhapORM`, `CasbinRuleORM`), `pg_repos.py` (`PostgresUserRepository`, `PostgresSessionRepository` – `get_by_jti`, `mark_revoked`, `touch_activity`, `revoke_all_for_user`), `security_adapters.py` (`Argon2PasswordHasher`, `PyJwtTokenService` HS256 với payload `sub`, `jti`, `iat`, `exp`), `casbin_service.py` (như trên).
