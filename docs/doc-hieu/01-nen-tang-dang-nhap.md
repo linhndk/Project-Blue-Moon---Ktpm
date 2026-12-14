@@ -133,3 +133,21 @@ Cấu hình ruff: `target-version = "py312"`, `line-length = 100`, `select = ["E
 **`logging/loki_json.py`**: `PiiScrubbingJsonFormatter` in mỗi dòng log thành JSON `{timestamp, level, logger, message, request_id, user_id, action, status_code, latency_ms}`; `message` và traceback đều đi qua `scrub_pii_text()` nên không lọt CCCD/JWT; `configure_json_logging()` thay handler gốc bằng stdout để Promtail → Loki thu được.
 
 **`files/excel_guard.py`**: `read_validated_xlsx()` đọc tối đa 10 MiB + kiểm tra đuôi/magic bytes; `_assert_safe_xlsx_archive()` chặn **zip bomb** (tổng giải nén ≤ 50 MiB) và khai báo `<!ENTITY`/`<!DOCTYPE` (XXE); `open_safe_excel_sheet()` mở `read_only=True, data_only=False`, kiểm tra dòng tiêu đề có đủ cột bắt buộc, ≤ 20 000 dòng và từ chối ô chứa công thức.
+
+---
+
+## 7. Khởi tạo ứng dụng và tài khoản admin đầu tiên
+
+**Thứ tự khởi động** (CMD của container `api` + import `main.py`):
+
+| Bước | Việc xảy ra | Ở đâu |
+|---|---|---|
+| 1 | `alembic upgrade head` – dựng/cập nhật schema tới bản mới nhất (0001 → 0002) | `Dockerfile` CMD |
+| 2 | `python -m app.seed` – tạo admin đầu tiên, nạp policy Casbin, nạp cấu hình mặc định | `seed.py` |
+| 3 | `uvicorn app.main:app --workers 2` – import `main.py`: gọi `configure_json_logging()`, đọc `Settings()`, tạo `FastAPI(...)` (**tắt** `/api/docs`, `/api/redoc`, `/api/openapi.json` và rút gọn lỗi 422 khi `APP_ENV=production`) | `main.py` |
+| 4 | Gắn middleware `observability_middleware` (X-Request-ID, đếm Prometheus, log JSON), 3 exception handler (`DomainException` → JSON `{"detail"}`, `RequestValidationError` → 422, `DataError`/`OverflowError` → 422), `include_router` cho 5 module, route `GET /api/v1/health` và `GET /metrics` | `main.py` |
+| 5 | **Lười (lazy)**: lần request đầu tiên, `get_container()` mới gọi `build_container()` – đọc secret `db_password`, `cccd_enc_key`, `cccd_hmac_key`, `jwt_secret`, tạo engine, session factory, `AesHmacCccdCrypto`, `PyJwtTokenService`, `CasbinPolicyEngine` và lưu vào `app.state.container` | `bootstrap.py` + `dependencies.py` |
+
+`bootstrap.py` là **Composition Root**: `AppContainer` có các hàm `build_identity_use_cases()`, `build_residence_use_cases()`, `build_billing_use_cases()`, `build_reporting_use_cases()`, `build_email_sender()`, `update_system_settings_with_audit()`, `run_outbox_jobs()` – mỗi lần gọi tạo `SQLAlchemyUnitOfWork` mới và tiêm repository/adapter vào use case. `config/settings.py` chỉ chứa cấu hình không nhạy cảm (`session_idle_timeout_minutes=30`, `session_absolute_hours=12`, `login_max_failed_attempts=5`, `login_lockout_minutes=15`, đường dẫn `casbin_model_path`). `config/casbin_model.conf` khai báo mô hình RBAC (xem mục 9).
+
+**Tài khoản admin đầu tiên được tạo ra sao?** `seed_session()` tìm `TAI_KHOAN` theo `INITIAL_ADMIN_EMAIL` (mặc định `admin@bluemoon-fms.local`); nếu chưa có thì lấy mật khẩu theo thứ tự `INITIAL_ADMIN_PASSWORD` → secret `/run/secrets/initial_admin_password` → bắt buộc phải có nếu `APP_ENV=production` (dev dùng mặc định `BlueMoon@Admin2026!`), băm bằng Argon2, tạo user `vai_tro="ADMIN"`, `ho_ten="Quản trị viên Hệ thống"` và thêm dòng `g(user_id, ADMIN)` vào `CASBIN_RULE`. Sau đó seed xoá các policy cũ trong `DEPRECATED_CASBIN_POLICIES`, thêm những policy còn thiếu trong `DEFAULT_CASBIN_POLICIES`, gọi `seed_default_system_settings()` rồi `commit()` một lần.
