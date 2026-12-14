@@ -242,3 +242,20 @@ Nhờ vậy ADMIN trả lời được câu hỏi kiểm toán: *ai* (tài kho�
 | Cài đặt hệ thống | `AdminSettingsTab.tsx` | Form 2 nhóm "Thông tin tòa nhà & Báo cáo" và "Email nhắc nợ & Vận hành" (tên tòa nhà, phụ đề, tên Ban Quản trị, tiền tố tên tệp, tiền tố tiêu đề email, SMTP host/port/from/quota, `grafana_url`, các gợi ý mẫu, công tắc `include_template_samples`), nút **Lưu** → `PATCH /admin/settings` |
 
 **`admin/useAdminData.ts`** – 4 `useQuery` (`admin-users`, `admin-policies`, `admin-audit`, `admin-settings`) và 5 `useMutation` (`createUserMut`, `updateUserMut`, `addPolicyMut`, `removePolicyMut`, `saveSettingsMut`, hàm này chuyển boolean thành `"true"/"false"` trước khi gửi). Sau mỗi thao tác thành công, hook hiện `message.success` và `invalidateQueries` cả `admin-audit` để tab nhật ký cập nhật ngay; lỗi thì đọc `detail` từ axios để hiện thông báo tiếng Việt.
+
+---
+
+## 12. Tóm tắt D05 – Thiết kế kiến trúc (v1.0, 17/11/2026)
+
+1. **Kiến trúc lục giác (Hexagonal)** tách lõi nghiệp vụ khỏi hạ tầng: `adapters/` → `application/` → `domain/`; `domain/` là Python thuần, **cấm** import `fastapi`, `sqlalchemy`, `pydantic`, `casbin`, `smtplib`; Port là interface, Adapter là cài đặt thật, nối với nhau tại **Composition Root** `bootstrap.py`.
+2. **Modular Hexagonal Monolith** = 5 Bounded Context + `shared/`: `identity` (UC01–03), `residence` (UC04–07, 15, 20), `billing` (UC08–12, 14, 17, 19, 20), `reporting` (UC13, 16), `audit` (UC18). Module không truy vấn chéo ORM mà gọi qua Port (ví dụ `billing` cần diện tích/số xe thì gọi `ResidenceQueryPort`).
+3. **Dữ liệu**: PostgreSQL 16, 19 bảng (17 bảng SRS + `PHIEN_DANG_NHAP` + `CASBIN_RULE`), mọi FK `ON DELETE RESTRICT`, tiền `NUMERIC(14,0)`, thời gian `TIMESTAMPTZ`, partial unique index cho BR01/BR07, `chu_ho_id` DEFERRABLE.
+4. **Đồng thời & tài chính**: `SELECT ... ORDER BY id ASC FOR UPDATE` (triệt deadlock), mã phiếu `PT-YYYYMM-XXXX` sinh atomic, `idempotency_key` chống bấm đúp, `DA_KHOA` đóng băng kỳ kế toán.
+5. **Bảo mật**: Argon2 cho mật khẩu; JWT HS256 + bảng phiên để idle 30 phút và thu hồi tức thì; khóa 15 phút sau 5 lần sai; **AES-256-GCM + HMAC-SHA256 blind index + last4** cho CCCD; masking fail-safe `********1234` (chỉ `TO_TRUONG` giải mã); log scrubber chặn CCCD/JWT.
+6. **Khóa bí mật**: Docker Secrets `/etc/bluemoon/secrets` (0400) mount vào `/run/secrets/*`, đọc qua `SecretProviderPort`, key versioning `v1:`, dự phòng mã hóa bằng SOPS/age – không đặt trong `.env`.
+7. **Phân quyền**: PyCasbin RBAC lưu trong `CASBIN_RULE` qua `casbin-sqlalchemy-adapter` (bỏ `policy.csv` để chạy được nhiều worker), matcher `g(r.sub,p.sub) && keyMatch2(r.obj,p.obj) && r.act==p.act`.
+8. **Nền & giám sát**: Outbox `LICH_SU_NHAC_NO` + `BackgroundTasks` + rate-limit (≤ 300 thư/ngày); 3 mạng Docker `edge_net`/`internal_net`/`data_net`; LGTM (Loki 30 ngày, Prometheus 15 ngày, Grafana Unified Alerting → Discord ≤ 1 phút); backup `pg_dump | gzip | age` 02:00 hằng ngày, giữ 30 bản.
+9. **Frontend**: React 18 + Vite + TypeScript + Ant Design 5 (`vi_VN`) + TanStack Query v5 + type sinh từ OpenAPI, 12 màn hình SC01–SC12, 100% tiếng Việt.
+10. **Lộ trình**: Sprint 0 khung + 19 bảng + secrets → Sprint 1 identity/audit/residence lõi → Sprint 2 nhân khẩu, tạm trú, import Excel → Sprint 3 lõi billing → Sprint 4 phương tiện/chỉ số/báo cáo/alert → T13–T14 UAT, Data Migration, tag `v1.0.0`.
+11. **Chống over-engineering**: không Redis, không Celery/RabbitMQ, không Vault, không Alertmanager riêng; toàn stack Docker ~2,6 GB RAM trên VPS 4 GB.
+12. Điểm em thấy đáng học nhất: mọi quyết định kiến trúc trong D05 đều ghi kèm **lý do và ràng buộc** (NFR/BR nào), nên đọc xong hiểu ngay vì sao chọn, không chỉ chọn cái gì.
