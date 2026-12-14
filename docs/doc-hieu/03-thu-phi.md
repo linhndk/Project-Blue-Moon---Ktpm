@@ -128,3 +128,16 @@ Trang Thu phí trong `BillingPage.tsx` có bốn tab:
 3. Nhập số tiền thực nhận cho phần bắt buộc. Nếu hộ trả hết, bấm **Thu đủ** để điền tổng công nợ còn lại. Chọn **Tiền mặt** hoặc **Chuyển khoản** và nhập riêng khoản đóng góp tự nguyện nếu có.
 4. Bấm **Thu tiền & Lập phiếu**. Khi lưu thành công, hệ thống mở chi tiết phiếu và tải lại dữ liệu công nợ.
 5. Kiểm tra số tiền và các dòng phân bổ, rồi bấm **In phiếu thu** nếu cần giao bản in cho hộ.
+
+## 8. Kiểm thử Thu phí và luồng Sprint 3
+
+Ba file có **5 test đơn vị** và **1 test tích hợp**. Bảng dưới đây mô tả những gì từng test kiểm tra.
+
+| File | Test | Tình huống kiểm tra |
+| --- | --- | --- |
+| `tests/unit/test_billing_domain.py` | `test_calculate_by_area_and_vehicles` | Tính phí theo diện tích căn hộ và cộng phí của hai loại phương tiện theo số lượng và đơn giá. |
+| `tests/unit/test_billing_domain.py` | `test_calculate_by_meter_tiered_and_internet_package` | Tính tiền điện theo ba bậc giá và lấy giá cố định của gói Internet theo mã gói. |
+| `tests/unit/test_billing_domain.py` | `test_allocate_partial_old_debt_plus_voluntary_and_reverse` | Ưu tiên trả đủ nợ cũ, dùng tiền còn lại trả một phần nợ mới và ghi khoản tự nguyện riêng. Khi hủy phiếu, hoàn lại phần phân bổ vào công nợ và cập nhật trạng thái của từng dòng. |
+| `tests/unit/test_billing_domain.py` | `test_overpayment_and_locked_period_rejected` | Từ chối thu vào đợt đã khóa và từ chối số tiền vượt công nợ còn lại. |
+| `tests/unit/test_billing_use_cases_validation.py` | `test_fee_config_and_tier_validation` | Chấp nhận cấu hình và bậc giá hợp lệ. Từ chối khoản tự nguyện dùng cách tính cố định, khoản theo chỉ số thiếu loại dịch vụ và bậc giá có cận trên nhỏ hơn cận dưới. |
+| `tests/integration/test_sprint3_e2e.py` | `test_sprint3_billing_periods_snapshot_partial_idempotency_and_cancel_e2e` | Qua API, kiểm tra quyền của tổ trưởng, cấu hình khoản thu, tạo đợt và sinh công nợ. Đổi giá áp dụng cho đợt mới, còn công nợ đợt cũ giữ nguyên. Sau đó thu một phần kèm khoản tự nguyện, gửi lại cùng khóa để xác nhận phiếu không trùng, xem chi tiết in, hủy phiếu để hoàn lại công nợ và xác nhận đợt đã khóa từ chối phiếu mới. |
