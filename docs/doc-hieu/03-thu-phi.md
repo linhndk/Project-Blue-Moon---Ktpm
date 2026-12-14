@@ -141,3 +141,12 @@ Ba file có **5 test đơn vị** và **1 test tích hợp**. Bảng dưới đ�
 | `tests/unit/test_billing_domain.py` | `test_overpayment_and_locked_period_rejected` | Từ chối thu vào đợt đã khóa và từ chối số tiền vượt công nợ còn lại. |
 | `tests/unit/test_billing_use_cases_validation.py` | `test_fee_config_and_tier_validation` | Chấp nhận cấu hình và bậc giá hợp lệ. Từ chối khoản tự nguyện dùng cách tính cố định, khoản theo chỉ số thiếu loại dịch vụ và bậc giá có cận trên nhỏ hơn cận dưới. |
 | `tests/integration/test_sprint3_e2e.py` | `test_sprint3_billing_periods_snapshot_partial_idempotency_and_cancel_e2e` | Qua API, kiểm tra quyền của tổ trưởng, cấu hình khoản thu, tạo đợt và sinh công nợ. Đổi giá áp dụng cho đợt mới, còn công nợ đợt cũ giữ nguyên. Sau đó thu một phần kèm khoản tự nguyện, gửi lại cùng khóa để xác nhận phiếu không trùng, xem chi tiết in, hủy phiếu để hoàn lại công nợ và xác nhận đợt đã khóa từ chối phiếu mới. |
+
+## 9. Kiểm thử chung về sức khỏe API, tiền tệ, bảo mật và cài đặt
+
+| File | Nội dung kiểm tra |
+| --- | --- |
+| `test_health_api.py` | Kiểm tra API sức khỏe trả HTTP 200, trạng thái `ok` và mã yêu cầu `X-Request-ID`. Endpoint `/metrics` phải trả bộ đếm yêu cầu HTTP. |
+| `test_money_and_pii.py` | Kiểm tra cộng, trừ và làm tròn tiền theo đồng Việt Nam, đồng thời từ chối số tiền âm. File còn kiểm tra che số CCCD, lọc CCCD và JWT khỏi log, mã hóa và giải mã CCCD, cũng như kết quả HMAC nhất quán. |
+| `test_security_hardening.py` | Kiểm tra cách lấy IP khách, xác thực tệp XLSX và từ chối công thức hoặc khai báo XML không hợp lệ lúc nhập. File còn kiểm tra dữ liệu xuất Excel được ghi dưới dạng văn bản an toàn, PDF tạo được với ký tự đặc biệt và lỗi xác thực đầu vào không trả lại dữ liệu người dùng đã gửi. |
+| `test_system_settings.py` | Kiểm tra khởi tạo, đọc, cập nhật và xác thực cấu hình hệ thống, đồng thời yêu cầu mật khẩu quản trị ban đầu trong môi trường production. File cũng kiểm tra cấu hình nội dung email nhắc nợ và tùy chọn bật, tắt hoặc đổi dữ liệu mẫu trong biểu mẫu Excel. |
