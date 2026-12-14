@@ -59,3 +59,25 @@ Các quy tắc cốt lõi của phần Dân cư (BR01, BR02, BR05, định dạn
 - 40 ca giao diện trải trên 5 màn hình (Đăng nhập 9, khung Quản trị + Nhật ký 8, Tài khoản nội bộ 10, Phân quyền 6, Cài đặt 7), mỗi màn hình đều có nhóm ca "mở trang / nhập đúng / nhập sai hoặc để trống / sửa / vai trò khác không được phép".
 - 10 ca tích hợp dựa trên `test_sprint1_e2e.py`: 9 ca đã có trong hàm test, 1 ca đề xuất bổ sung (đổi mật khẩu thu hồi mọi phiên).
 - Đọc code phát hiện 7 điểm cần cải thiện, đáng chú ý: giao diện thêm quy tắc trùng vẫn báo thành công dù server trả `added = false`; ADMIN có thể tự khóa/ tự hạ vai trò của chính mình; tab Nhật ký chưa có phân trang và bộ lọc dù API hỗ trợ; chưa có test tự động cho `change_password`.
+
+---
+
+## Phần 5 – Tạm trú/vắng, Báo cáo, Nhắc nợ & Triển khai (Người 5 – Đỗ Tuấn Anh)
+
+### 5.1 Phạm vi
+`UC06` Tạm trú/tạm vắng, `UC13` Nhắc nợ qua Outbox, `UC14` Thống kê thu phí, `UC15` Thống kê dân cư, `UC16` Xuất báo cáo Excel/PDF; các API trong `residence/.../temp_residence_router.py` (4 endpoint) và `reporting/adapters/inbound/router.py` (6 endpoint); giao diện `TempResidencePage.tsx`, `TempResidenceModals.tsx`, `DashboardPage.tsx`; hạ tầng Docker Compose (8 container) & kiểm thử `test_sprint4_e2e.py`.
+
+### 5.2 Tổng hợp test case
+
+| Loại | File | Số ca | Đã chạy | Đạt | Lỗi | Chưa chạy |
+|---|---|---|---|---|---|---|
+| Chức năng | `functional-testcases-05-tam-tru-bao-cao-trien-khai.md` | 14 | 0 | – | – | 14 |
+| Giao diện | `ui-testcases-05-tam-tru-bao-cao-trien-khai.md` | 16 | 0 | – | – | 16 |
+| Tích hợp | `integration-testcases-05-tam-tru-bao-cao-trien-khai.md` | 4 | 0 | – | – | 4 |
+| **Tổng** | | **34** | **0** | **–** | **–** | **34** |
+
+### 5.3 Ghi chú & nhận xét khi đọc code
+- **Trạng thái thực thi:** chưa chạy tự động và giao diện trên repo nhóm do đang thiếu phần mã nguồn thu phí & phương tiện/chỉ số (Người 3, Người 4) nên chưa khởi động được `app/main.py` và chưa bật PostgreSQL 16 cho `test_sprint4_e2e.py`. Chi tiết theo dõi tại `ket-qua/05-tam-tru-bao-cao-trien-khai.md`.
+- **Đối chiếu hàm test sẵn có trong repo tham khảo (`958ef52`):** `test_temp_residence_rules_and_demographics` (unit), `test_outbox_reminder_policy_and_email_template` (unit), `test_excel_and_pdf_exporters` (unit) và `test_sprint4_vehicles_meters_outbox_stats_and_exports_e2e` (integration).
+- **Điểm cần lưu ý khi vận hành:** khi chạy bằng `docker compose up -d --build`, container `bluemoon_api` sẽ thực thi nhắc nợ qua SMTP thật nếu cấu hình `smtp_host`/`smtp_password`; môi trường dev/test cần cấu hình đúng hoặc giữ mock `EmailSenderPort` khi test tự động.
+

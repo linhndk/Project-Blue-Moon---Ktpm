@@ -45,3 +45,21 @@
 - [ ] ADMIN mở `/quan-tri` thấy đủ 4 tab; TO_TRUONG và KE_TOAN mở `/quan-tri` → trang 403 "Không có quyền truy cập"
 - [ ] Tab Cài đặt hệ thống: sửa "Tên tòa nhà" → tiêu đề trang Đăng nhập đổi theo; nhập Cổng SMTP `abc` → báo lỗi "phải là số nguyên dương"
 - [ ] Tab Nhật ký hoạt động: không có số CCCD đầy đủ (chỉ dạng `********2345`) và có bản ghi Đăng nhập / Đăng xuất
+
+---
+
+## Phần 5 – Tạm trú/vắng, Thống kê, Báo cáo, Nhắc nợ & Triển khai (Người 5 – Đỗ Tuấn Anh)
+
+### Tự động (bắt buộc)
+- [ ] `pytest tests/unit/test_residence_sprint2.py tests/unit/test_reporting_and_excel_imports.py -v` → tất cả PASSED (`test_temp_residence_rules_and_demographics`, `test_outbox_reminder_policy_and_email_template`, `test_excel_and_pdf_exporters`)
+- [ ] (Nếu có PostgreSQL) `pytest tests/integration/test_sprint4_e2e.py -v` với `BLUEMOON_INTEGRATION_DB_URL` → PASSED
+
+### Thủ công – tạm trú/vắng, thống kê, báo cáo & triển khai
+- [ ] Đăng ký tạm trú dài hạn (`create_nhan_khau = true`) → tạo đồng thời `TAM_TRU_TAM_VANG` và `NHAN_KHAU` (`TAM_TRU`), thống kê `/thong-ke/dan-cu` tăng đúng
+- [ ] Đăng ký tạm vắng → nhân khẩu chuyển `TAM_VANG`; bấm **Kết thúc** hồ sơ → nhân khẩu tự khôi phục `THUONG_TRU`
+- [ ] Bật công tắc "Sắp hết hạn (≤ 7 ngày)" → chỉ hiển thị hồ sơ còn hiệu lực sắp đến `den_ngay`
+- [ ] Gửi nhắc nợ đợt đang thu (`POST /dot-thu/{id}/nhac-no`) → chỉ gửi hộ còn nợ `> 0`, tôn trọng quota `300` thư/ngày; đợt `DA_KHOA` bị chặn `409` (BR08)
+- [ ] Xuất `/bao-cao/thu-phi.xlsx`, `/bao-cao/thu-phi.pdf` bằng `KE_TOAN` và `/bao-cao/dan-cu.xlsx` bằng `TO_TRUONG` (che CCCD); `KE_TOAN` xuất dân cư bị chặn `403` (BR06)
+- [ ] Đăng nhập `ADMIN`, `TO_TRUONG`, `KE_TOAN` vào Dashboard `/` → mỗi vai trò hiển thị đúng bộ KPI và bảng riêng
+- [ ] Chạy `docker compose up -d --build` → đủ 8 container khỏe mạnh, mở được `http://127.0.0.1/` và `/grafana/` (có metric từ Prometheus & log từ Loki)
+- [ ] Chạy thử `./scripts/backup_db.sh` và `./scripts/restore_db.sh` → phục hồi đủ `>= 20` bảng, không mất dữ liệu `TAI_KHOAN`, `CASBIN_RULE`
