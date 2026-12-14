@@ -176,3 +176,22 @@ Hai tuần cuối dành cho kiểm thử chấp nhận, chuyển đổi dữ li�
 | M2 | 15/11/2026 | Nghiệm thu Sprint 2 với phân hệ dân cư và mẫu Excel làm sạch dữ liệu. |
 | M3 | 13/12/2026 | Hoàn thành tính năng bản v0.4 và đóng băng tính năng để chuyển sang UAT và chuyển đổi dữ liệu. |
 | M4 | 27/12/2026 | Bàn giao bản v1.0.0, đào tạo người dùng, ký nghiệm thu và bắt đầu bảo hành ba tháng. |
+
+## 11. Tổng kết đọc hiểu phần Thu phí
+
+### Phần phụ trách gồm những gì?
+
+Phần Thu phí gồm danh mục khoản thu và bảng giá, đợt thu, công nợ hộ khẩu, lập và hủy phiếu thu. Ở backend, lớp domain tính tiền và phân bổ tiền nộp. Lớp ứng dụng điều phối nghiệp vụ, repository lưu dữ liệu và API cung cấp các thao tác cho giao diện. Ở frontend, kế toán cấu hình khoản thu, theo dõi công nợ và lập, tra cứu hoặc in phiếu. Các test đơn vị kiểm tra công thức và quy tắc phân bổ. Test tích hợp Sprint 3 kiểm tra luồng qua API.
+
+### Luồng nghiệp vụ chính
+
+1. Kế toán cấu hình khoản thu, cách tính và bảng giá, sau đó chọn những khoản áp dụng khi mở đợt thu.
+2. Hệ thống lưu đơn giá của đợt. Với mỗi khoản bắt buộc, hệ thống tính số phải nộp và tạo công nợ cho các hộ đủ điều kiện. Khoản tự nguyện được ghi nhận lúc thu tiền, không tạo công nợ.
+3. Kế toán chọn đợt và hộ, xem nợ cũ cùng nợ hiện tại, rồi nhập số tiền thực nhận. Hệ thống phân bổ tiền bắt buộc vào nợ cũ trước, ghi riêng phần tự nguyện và lập phiếu để xem hoặc in.
+4. Khi cần hủy phiếu, kế toán nhập lý do. Hệ thống giữ lại phiếu với trạng thái `DA_HUY`, hoàn lại phần phân bổ vào công nợ và tính lại số còn phải nộp. Công nợ thuộc đợt đã khóa sổ không được thu thêm hoặc điều chỉnh bằng cách hủy phiếu trực tiếp.
+
+### Ba điều học được
+
+1. **Lưu đơn giá theo đợt để giữ đúng lịch sử.** Sửa bảng giá trong danh mục ảnh hưởng đến đợt lập sau, còn đợt cũ giữ đơn giá và công nợ đã ghi nhận.
+2. **Một lần nộp có thể thanh toán nhiều dòng công nợ.** Chi tiết phiếu cho biết từng khoản tiền được phân bổ vào dòng nào. Dữ liệu này cũng cho phép hoàn lại đúng số tiền khi hủy phiếu.
+3. **Khóa dòng và khóa chống ghi trùng giải quyết hai tình huống khác nhau.** `FOR UPDATE` buộc các giao dịch cùng chạm vào một dòng công nợ phải cập nhật lần lượt. `Idempotency-Key` giúp trả lại phiếu đã lưu khi yêu cầu thu tiền được gửi lại.
