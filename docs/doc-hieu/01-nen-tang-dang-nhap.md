@@ -100,3 +100,18 @@ Cấu hình ruff: `target-version = "py312"`, `line-length = 100`, `select = ["E
 **Vì sao tiền lưu số nguyên?** VNĐ không có phần lẻ, nếu dùng `float`/`double` thì sai số nhị phân (0.1 + 0.2 ≠ 0.3) sẽ làm lệch tiền khi cộng dồn nhiều phiếu. Vì vậy: cột CSDL là `NUMERIC(14,0)`, value object `Money` chỉ nhận `int` (chặn cả `bool` và số âm), mọi phép nhân tỉ lệ đều đi qua `from_decimal()` với `ROUND_HALF_UP` → sai lệch luôn bằng 0 VNĐ.
 
 **CCCD được che như thế nào?** Nguyên tắc *fail-safe*: mặc định che, chỉ mở khi có lý do. `mask_cccd("001080012345")` → `********2345` (giữ 4 số cuối, các ký tự khác thay bằng `*`; chuỗi ≤ 4 ký tự thì che hết). `mask_cccd_from_last4(last4)` dựng lại `********1234` **từ cột `so_cccd_last4` mà không cần giải mã**. Bên cạnh đó `scrub_pii_text()` dùng regex thay mọi cụm 12 chữ số thành `[REDACTED_CCCD]` và mọi JWT `Bearer ...` thành `[REDACTED_JWT]`, còn `sanitize_audit_payload()` đệ quy mọi dict/list trước khi ghi JSONB: khóa chứa `so_cccd`, `password`, `token`, `jwt` bị thay bằng giá trị đã che hoặc `[REDACTED]`.
+
+---
+
+## 5. Kết nối CSDL và Unit of Work
+
+| File | Nội dung |
+|---|---|
+| `adapters/persistence/database.py` | `class Base(DeclarativeBase)` dùng chung cho mọi module; `create_db_engine(url)` – SQLite thì `check_same_thread=False`, PostgreSQL thì `pool_pre_ping=True, pool_size=10, max_overflow=10`; `create_db_session_factory()` trả `sessionmaker(autoflush=False, autocommit=False, expire_on_commit=False)` |
+| `adapters/persistence/uow.py` | `SQLAlchemyUnitOfWork(UnitOfWorkPort)` giữ **một** `Session` cho mỗi khối `with uow:`; `__enter__` mở session, `__exit__` rollback nếu có exception rồi luôn `close()`; `commit()` / `rollback()`; `active_session` báo lỗi nếu chưa mở |
+| `adapters/persistence/system_settings.py` | ORM `SystemSettingORM` (bảng `CAU_HINH_HE_THONG`) + `SETTING_DESCRIPTIONS` (16 khóa), `PUBLIC_SETTING_KEYS` (8 khóa công khai), `seed_default_system_settings()`, `get_effective_settings()` (mặc định từ `.env` bị ghi đè bởi DB), `update_system_settings()` có kiểm tra hợp lệ theo từng khóa |
+| `application/ports.py` | 6 interface: `UnitOfWorkPort`, `SecretProviderPort`, `CccdCryptoPort` (`encrypt` → `(ciphertext_v1, hmac_hex_64, last4)`, `decrypt`, `compute_hmac`), `AuditPort.record()`, `MailPort.send_email()`, `ExportPort` (`export_excel`, `export_pdf`) |
+
+**Unit of Work là gì?** Là một đối tượng gói **ranh giới transaction**: use case gọi nhiều repository khác nhau nhưng tất cả dùng chung `uow.active_session`, và chỉ khi use case gọi `uow.commit()` dữ liệu mới thực sự ghi xuống; nếu có exception, `__exit__` tự `rollback()`.
+
+**Tránh được lỗi gì?** (1) *Ghi dở dang*: ví dụ lập hộ khẩu phải tạo `HO_KHAU` + `NHAN_KHAU` chủ hộ + đổi `CAN_HO` + ghi `NHAT_KY_TRUY_CAP` – nếu bước cuối lỗi thì cả 4 thay đổi bị huỷ, không còn hộ khẩu "mồ côi". (2) *Nhật ký không khớp nghiệp vụ*: audit được ghi trong **cùng** transaction nên hoặc cùng thành công, hoặc cùng biến mất. (3) *Rò rỉ kết nối*: mỗi khối `with` đóng session, không giữ connection sau khi commit. (4) *Code phụ thuộc CSDL*: use case chỉ thấy `UnitOfWorkPort`, nên test thay được bằng UoW giả.
