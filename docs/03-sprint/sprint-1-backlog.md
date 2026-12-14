@@ -33,3 +33,9 @@
 | 3 | Bổ sung unit test cho `create_user` (email trùng → 409) và `add_policy` (vai trò sai → 422) | Trung bình |
 
 **Tổng kết phần Người 1 – Sprint 1: 4/4 PBI hoàn thành** (PBI-01, PBI-02, PBI-03, PBI-18) = **16/24 SP** của sprint; đã đánh dấu `[x]` cho cả 5 dòng thuộc 4 PBI này.
+
+## Phần Người 5 (Đỗ Tuấn Anh) trong Sprint 1
+
+Không có PBI nghiệp vụ tạm trú/vắng hay báo cáo trong Sprint 1 (0/24 SP). Việc của Người 5 trong giai đoạn khởi tạo – Sprint 1 là chuẩn bị và kiểm chứng hạ tầng triển khai (`docker-compose.yml` 8 container, Nginx, LGTM, `scripts/init_dev_secrets.sh`, `backup_db.sh`).
+
+**Tổng kết phần Người 5 – Sprint 1:** **0/0 PBI nghiệp vụ** (hạ tầng triển khai đã có đủ trong mã nguồn).
