@@ -157,3 +157,19 @@
      1. Giải mã `age -d -i "$AGE_IDENTITY"` → giải nén `gzip -dc` → chạy `pg_restore --clean --if-exists --no-owner --no-privileges` vào container `bluemoon_db`.
      2. Kiểm tra số lượng bảng trong schema `public` phải `>= 20` (19 bảng nghiệp vụ + `alembic_version`, hoặc `CAU_HINH_HE_THONG`).
      3. Truy vấn kiểm tra nhanh số bản ghi trong `"TAI_KHOAN"` và `"CASBIN_RULE"`.
+
+---
+
+## 9. Kiểm thử tích hợp luồng Sprint 4 (`backend/tests/integration/test_sprint4_e2e.py`)
+
+**Trả lời câu hỏi:** *Test này đi qua những bước nào?*
+
+Hàm `test_sprint4_vehicles_meters_outbox_stats_and_exports_e2e` chạy với PostgreSQL 16 thật (khi có `BLUEMOON_INTEGRATION_DB_URL`), tự `alembic downgrade base && upgrade head` + `seed_session`, rồi đi qua **6 bước nghiệp vụ liên thông**:
+
+0. **Chuẩn bị:** đăng nhập `ADMIN`, tạo 2 tài khoản `TO_TRUONG` (`tt4`) và `KE_TOAN` (`kt4`); `TO_TRUONG` tạo 2 căn hộ `A-1205` (80 m², chủ hộ có email `bao@example.local`) và `A-1206` (60 m², chủ hộ không có email).
+1. **UC11 – Phương tiện:** `KE_TOAN` đăng ký 1 xe máy thủ công, import `02_PhuongTien.xlsx` (thêm 1 xe máy + 1 ô tô cho `A-1205`), rồi hủy chiếc xe đăng ký thủ công đầu tiên.
+2. **UC12 – Chỉ số điện/nước:** tải mẫu Excel `/chi-so/template`, import vào hệ thống (`3` dòng), sau đó cập nhật chỉ số điện `A-1205` kỳ `2026-11` (`1200 → 1320`, tiêu thụ `120` kWh).
+3. **Tính phí đợt thu:** tạo khoản thu gửi xe (`THEO_XE`: xe máy 100.000, ô tô 1.200.000) và tiền điện bậc thang (`THEO_CHI_SO`), mở đợt thu `2026-11`; kiểm tra tổng nợ `HK-A-1205` = `1.300.000 + 240.000 = 1.540.000` VNĐ.
+4. **UC20 – Công nợ tồn đầu kỳ:** import tệp `03_CongNo_TonDauKy.xlsx` (`dry_run=false`).
+5. **UC13 – Nhắc nợ Outbox:** gắn `_RecordingEmailSender` giả lập SMTP, gọi `POST /dot-thu/{id}/nhac-no` → kiểm tra `queued = 1`, `skipped_no_email = 0` (`A-1206` không phát sinh nợ), và `GET /dot-thu/{id}/nhac-no` trả trạng thái `THANH_CONG`.
+6. **UC14 & UC16 – Thống kê & Xuất báo cáo:** gọi `GET /thong-ke/thu-phi` (`total_due == 1.540.000 + 450.000`), xuất `/bao-cao/thu-phi.xlsx`, `/bao-cao/thu-phi.pdf` (kiểm tra header `%PDF-`), `/bao-cao/dan-cu.xlsx` (tài khoản `TO_TRUONG` thành công `200`, tài khoản `KE_TOAN` bị chặn `403` đúng phân tách nhiệm vụ SoD).
