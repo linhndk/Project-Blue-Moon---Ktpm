@@ -316,6 +316,34 @@ Chỉ có API đọc (`GET /api/v1/admin/audit-logs`, lọc `hanh_dong`, `doi_tu
 
 16 khóa đang dùng chia 4 nhóm: thông tin tòa nhà (`building_name`, `app_subtitle`, `management_board_name`), báo cáo – email (`report_filename_prefix`, `reminder_subject_prefix`, `smtp_host`, `smtp_port`, `smtp_from_email`, `smtp_daily_quota`), giám sát (`grafana_url`), gợi ý nhập liệu – mẫu Excel (`login_email_placeholder`, `sample_apartment_code`, `sample_period_hint`, `sample_fee_hint`, `sample_vehicle_hint`, `include_template_samples`). Giá trị mặc định lấy từ `Settings` (`.env`) nếu CSDL chưa có khóa.
 
+### 3.6 `TAM_TRU_TAM_VANG` – Đăng ký tạm trú, tạm vắng (Người 5)
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+|---|---|---|---|
+| `id` | INTEGER | PK, tự tăng | Khóa chính |
+| `nhan_khau_id` | INTEGER | FK → `NHAN_KHAU.id`, ON DELETE RESTRICT, NULL được | Liên kết nhân khẩu (bắt buộc với `TAM_VANG`; có khi `TAM_TRU` chọn tạo nhân khẩu dài hạn) |
+| `can_ho_id` | INTEGER | FK → `CAN_HO.id`, ON DELETE RESTRICT, NOT NULL | Căn hộ liên quan tới hồ sơ tạm trú/vắng |
+| `ho_ten_khach` | VARCHAR(100) | NOT NULL | Họ tên người tạm trú hoặc tên nhân khẩu tạm vắng |
+| `so_cccd_khach_enc` | TEXT | NULL được | CCCD khách mã hóa AES-256-GCM (tiền tố `v1:`), chỉ `TO_TRUONG` giải mã |
+| `so_cccd_khach_last4` | CHAR(4) | NULL được | 4 số cuối CCCD để hiển thị che dạng `********1234` |
+| `loai` | VARCHAR(15) | NOT NULL + `CHECK ck_tttv_loai` (`TAM_TRU`, `TAM_VANG`) | Phân loại hồ sơ tạm trú / tạm vắng |
+| `tu_ngay` | DATE | NOT NULL | Ngày bắt đầu |
+| `den_ngay` | DATE | NOT NULL + `CHECK ck_tttv_ngay` (`den_ngay >= tu_ngay`) | Ngày kết thúc (hỗ trợ gia hạn khi còn `HIEU_LUC`) |
+| `ly_do` | VARCHAR(255) | NULL được | Lý do tạm trú (thuê căn hộ, thăm thân...) hoặc tạm vắng |
+| `trang_thai` | VARCHAR(15) | NOT NULL, mặc định `HIEU_LUC` + `CHECK ck_tttv_trang_thai` (`HIEU_LUC`, `HET_HAN`, `DA_HUY`) | Khi đóng hồ sơ `TAM_VANG`, nhân khẩu liên kết tự khôi phục `THUONG_TRU` |
+
+### 3.7 `LICH_SU_NHAC_NO` – Hàng đợi Outbox gửi email nhắc nợ (Người 5)
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+|---|---|---|---|
+| `id` | INTEGER | PK, tự tăng | Khóa chính |
+| `dot_thu_id` | INTEGER | FK → `DOT_THU.id`, ON DELETE RESTRICT, NOT NULL | Đợt thu kích hoạt gửi nhắc nợ |
+| `ho_khau_id` | INTEGER | FK → `HO_KHAU.id`, ON DELETE RESTRICT, NOT NULL | Hộ khẩu còn công nợ `> 0` |
+| `email_nhan` | VARCHAR(255) | NOT NULL | Email chủ hộ nhận nhắc nợ (hoặc `"N/A"` nếu chưa có email) |
+| `tong_no_nhac` | NUMERIC(14,0) | NOT NULL | Tổng công nợ còn lại (VNĐ) tại thời điểm gửi nhắc |
+| `trang_thai` | VARCHAR(20) | NOT NULL, mặc định `DANG_CHO` + `CHECK ck_nhac_no_trang_thai` (`DANG_CHO`, `THANH_CONG`, `LOI_GUI`, `KHONG_CO_EMAIL`) | Trạng thái Outbox: xếp chờ → gửi nền SMTP cập nhật `THANH_CONG` hoặc `LOI_GUI` |
+| `thoi_diem_gui` | TIMESTAMPTZ | NOT NULL, mặc định `now()` | Thời điểm xếp hàng / gửi (dùng để đếm quota 24 giờ qua) |
+
 ## 4. Nhận xét thiết kế
 
 1. **Toàn bộ khóa ngoại dùng `ON DELETE RESTRICT`** và không có API xóa dữ liệu nghiệp vụ: nhật ký kiểm toán và dữ liệu dân cư không bao giờ mất dấu.
