@@ -247,7 +247,76 @@ erDiagram
 | 19 | `CASBIN_RULE` | Rule phân quyền PyCasbin (vai trò → API + phương thức) | `id`, `ptype` (`p` / `g`), `v0`, `v1`, `v2`, `v3`, `v4`, `v5` |
 | + | `CAU_HINH_HE_THONG` | Cấu hình hệ thống chỉnh được từ giao diện (thêm ở migration `0002`) | `key` (PK), `value`, `description`, `updated_at` |
 
-## 3. Nhận xét thiết kế
+## 3. Mô tả chi tiết cột – các bảng thuộc phần Người 1
+
+### 3.1 `TAI_KHOAN` – Tài khoản cán bộ
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+|---|---|---|---|
+| `id` | UUID | PK, mặc định `uuid4()` ở tầng Python | Khóa chính dạng UUID, không lộ số thứ tự tài khoản |
+| `email` | VARCHAR(255) | UNIQUE, NOT NULL | Tên đăng nhập; luôn lưu **chữ thường** (`email.strip().lower()` trong `IdentityUseCases.login` / `create_user`) |
+| `hashed_password` | VARCHAR(255) | NOT NULL | Mật khẩu băm **Argon2** (`Argon2PasswordHasher`), không bao giờ lưu mật khẩu rõ |
+| `ho_ten` | VARCHAR(100) | NOT NULL | Họ tên hiển thị |
+| `vai_tro` | VARCHAR(20) | NOT NULL + `CHECK ck_tai_khoan_vai_tro` (`ADMIN`, `TO_TRUONG`, `KE_TOAN`) | Vai trò; danh sách này trùng với `VALID_ROLES` trong `session_policy.py` |
+| `is_active` | BOOLEAN | NOT NULL, mặc định `TRUE` | Khóa / mở khóa tài khoản (ADMIN bật tắt ở tab Tài khoản nội bộ) |
+| `failed_attempts` | SMALLINT | NOT NULL, mặc định `0` | Đếm số lần đăng nhập sai liên tiếp; đạt 5 thì khóa tạm |
+| `locked_until` | TIMESTAMPTZ | NULL được | Thời điểm hết khóa tạm (mặc định 15 phút — `check_login_lockout`) |
+
+Ghi chú: đăng nhập thành công đặt lại `failed_attempts = 0` và `locked_until = NULL`.
+
+### 3.2 `PHIEN_DANG_NHAP` – Phiên đăng nhập
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+|---|---|---|---|
+| `id` | UUID | PK | Khóa chính |
+| `tai_khoan_id` | UUID | FK → `TAI_KHOAN.id`, ON DELETE RESTRICT | Chủ phiên |
+| `jti` | UUID | UNIQUE, NOT NULL | Mã phiên nhúng trong JWT; mỗi request tra bảng này để biết phiên còn hiệu lực |
+| `last_activity_at` | TIMESTAMPTZ | NOT NULL, mặc định `now()` | Lần hoạt động gần nhất; chỉ cập nhật lại nếu đã quá 120 giây (`should_touch_activity`) để giảm ghi CSDL |
+| `expires_at` | TIMESTAMPTZ | NOT NULL | Hết hạn tuyệt đối = lúc đăng nhập + `SESSION_ABSOLUTE_HOURS` (mặc định 12 giờ) |
+| `revoked_at` | TIMESTAMPTZ | NULL được | Thời điểm thu hồi: đăng xuất, đổi mật khẩu (thu hồi **toàn bộ** phiên), đổi vai trò hoặc khóa tài khoản |
+| `ip_address` | INET | NULL được | IP lúc đăng nhập, lấy từ `X-Real-IP` / `X-Forwarded-For` / `request.client.host` |
+
+Ba điều kiện `is_session_valid` dùng để xác thực: chưa bị thu hồi, chưa quá `expires_at`, và lần hoạt động cuối không quá `SESSION_IDLE_TIMEOUT_MINUTES` (mặc định 30 phút).
+
+### 3.3 `CASBIN_RULE` – Rule phân quyền
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+|---|---|---|---|
+| `id` | INTEGER | PK, tự tăng | Khóa chính |
+| `ptype` | VARCHAR(10) | NOT NULL | `p` = chính sách (vai trò, đường dẫn, phương thức); `g` = gán người dùng vào vai trò |
+| `v0` | VARCHAR(255) | NULL được | Với `p`: vai trò (`ADMIN`/`TO_TRUONG`/`KE_TOAN`). Với `g`: **UUID người dùng** |
+| `v1` | VARCHAR(255) | NULL được | Với `p`: `obj` = đường dẫn API (so khớp bằng `keyMatch2`, nên `/api/v1/admin/users/*` phủ mọi id). Với `g`: tên vai trò |
+| `v2` | VARCHAR(255) | NULL được | Với `p`: `act` = phương thức HTTP (`GET`/`POST`/`PATCH`/`DELETE`) |
+| `v3`–`v5` | VARCHAR(255) | NULL được | Dự phòng, dự án không dùng |
+
+Nội dung mặc định do `backend/app/seed.py` nạp: `DEFAULT_CASBIN_POLICIES` (danh sách cặp vai trò – API – phương thức) và xóa các rule cũ trong `DEPRECATED_CASBIN_POLICIES`. Bảng không có khóa ngoại tới `TAI_KHOAN` vì đây là bảng của thư viện PyCasbin (giữ đúng lược đồ chuẩn của `casbin-sqlalchemy-adapter`).
+
+### 3.4 `NHAT_KY_TRUY_CAP` – Nhật ký kiểm toán
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+|---|---|---|---|
+| `id` | BIGINT | PK, tự tăng | Bảng ghi nhiều nhất hệ thống nên dùng BIGINT |
+| `tai_khoan_id` | UUID | FK → `TAI_KHOAN.id`, ON DELETE RESTRICT, NOT NULL | Người thực hiện hành động |
+| `hanh_dong` | VARCHAR(20) | NOT NULL | `LOGIN`, `LOGOUT`, `CREATE`, `UPDATE` … (UI dịch nhãn qua `AUDIT_ACTION_LABELS`) |
+| `doi_tuong` | VARCHAR(60) | NOT NULL | Đối tượng bị tác động, dạng `TÊN_BẢNG:ID`, ví dụ `TAI_KHOAN:<uuid>`, `CASBIN_RULE`, `CAU_HINH_HE_THONG` |
+| `du_lieu_thay_doi` | JSONB | NULL được | Chi tiết thay đổi **đã che PII** (`sanitize_audit_payload`: CCCD → `********1234`, mật khẩu/token → `[REDACTED]`) |
+| `dia_chi_ip` | INET | NULL được | IP của người thực hiện |
+| `thoi_diem` | TIMESTAMPTZ | NOT NULL, mặc định `now()` | Thời điểm ghi |
+
+Chỉ có API đọc (`GET /api/v1/admin/audit-logs`, lọc `hanh_dong`, `doi_tuong`, phân trang) — không có API sửa hoặc xóa, giữ tính append-only.
+
+### 3.5 `CAU_HINH_HE_THONG` – Cấu hình hệ thống (migration `0002`)
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+|---|---|---|---|
+| `key` | VARCHAR(80) | PK | Khóa cấu hình, phải thuộc `EDITABLE_SETTING_KEYS` trong `shared/adapters/persistence/system_settings.py` |
+| `value` | VARCHAR(500) | NOT NULL | Giá trị dạng chuỗi; mỗi khóa có bộ kiểm tra riêng (số nguyên dương, email, đường dẫn, `true`/`false`) |
+| `description` | VARCHAR(255) | NULL được | Mô tả tiếng Việt lấy từ `SETTING_DESCRIPTIONS`, hiển thị ở tab Cài đặt hệ thống |
+| `updated_at` | TIMESTAMPTZ | NOT NULL, mặc định `now()`, tự cập nhật | Lần sửa gần nhất |
+
+16 khóa đang dùng chia 4 nhóm: thông tin tòa nhà (`building_name`, `app_subtitle`, `management_board_name`), báo cáo – email (`report_filename_prefix`, `reminder_subject_prefix`, `smtp_host`, `smtp_port`, `smtp_from_email`, `smtp_daily_quota`), giám sát (`grafana_url`), gợi ý nhập liệu – mẫu Excel (`login_email_placeholder`, `sample_apartment_code`, `sample_period_hint`, `sample_fee_hint`, `sample_vehicle_hint`, `include_template_samples`). Giá trị mặc định lấy từ `Settings` (`.env`) nếu CSDL chưa có khóa.
+
+## 4. Nhận xét thiết kế
 
 1. **Toàn bộ khóa ngoại dùng `ON DELETE RESTRICT`** và không có API xóa dữ liệu nghiệp vụ: nhật ký kiểm toán và dữ liệu dân cư không bao giờ mất dấu.
 2. **Ràng buộc nghiệp vụ đặt ở 2 lớp:** code báo lỗi dễ hiểu (409/422 kèm thông điệp tiếng Việt), CSDL chặn lần cuối bằng `CHECK` và **index duy nhất có điều kiện** (`uq_ho_khau_can_ho_hieu_luc`, `uq_nhan_khau_cccd_hmac_active`, `uq_phuong_tien_bien_so_active`).
