@@ -195,3 +195,7 @@ Phần Thu phí gồm danh mục khoản thu và bảng giá, đợt thu, công 
 1. **Lưu đơn giá theo đợt để giữ đúng lịch sử.** Sửa bảng giá trong danh mục ảnh hưởng đến đợt lập sau, còn đợt cũ giữ đơn giá và công nợ đã ghi nhận.
 2. **Một lần nộp có thể thanh toán nhiều dòng công nợ.** Chi tiết phiếu cho biết từng khoản tiền được phân bổ vào dòng nào. Dữ liệu này cũng cho phép hoàn lại đúng số tiền khi hủy phiếu.
 3. **Khóa dòng và khóa chống ghi trùng giải quyết hai tình huống khác nhau.** `FOR UPDATE` buộc các giao dịch cùng chạm vào một dòng công nợ phải cập nhật lần lượt. `Idempotency-Key` giúp trả lại phiếu đã lưu khi yêu cầu thu tiền được gửi lại.
+
+## Tiến độ mục C
+
+Phần Sprint 1–2 đã được đối chiếu với Product Backlog. Nghiệp vụ Thu phí của Người 3 thuộc Sprint 3. Các đầu mục được liên kết tại [chỉ mục mục C](../03-thu-phi-checklist.md). Báo cáo kiểm thử tách số ca đã thiết kế, kết quả chạy tự động và phần cần đối chiếu trên môi trường chạy chung.

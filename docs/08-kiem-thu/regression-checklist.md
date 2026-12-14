@@ -63,3 +63,16 @@
 - [ ] Đăng nhập `ADMIN`, `TO_TRUONG`, `KE_TOAN` vào Dashboard `/` → mỗi vai trò hiển thị đúng bộ KPI và bảng riêng
 - [ ] Chạy `docker compose up -d --build` → đủ 8 container khỏe mạnh, mở được `http://127.0.0.1/` và `/grafana/` (có metric từ Prometheus & log từ Loki)
 - [ ] Chạy thử `./scripts/backup_db.sh` và `./scripts/restore_db.sh` → phục hồi đủ `>= 20` bảng, không mất dữ liệu `TAI_KHOAN`, `CASBIN_RULE`
+
+## Người 3 – Thu phí
+
+- [ ] Kế toán mở được Thu phí. Vai trò ngoài phạm vi không gọi được API Thu phí.
+- [ ] Tạo phương thức tính hợp lệ và cập nhật giá hoặc trạng thái sử dụng của khoản.
+- [ ] Tạo đợt mới từ khoản đang dùng, kiểm tra số công nợ sinh theo hộ hiệu lực và khoản bắt buộc.
+- [ ] Đổi giá danh mục và xác nhận giá của đợt cũ vẫn giữ nguyên.
+- [ ] Thu một phần cho hộ có nợ cũ, kiểm tra phân bổ nợ cũ trước.
+- [ ] Lập phiếu có khoản tự nguyện, kiểm tra dòng phân bổ riêng và tổng tiền.
+- [ ] Thử lại yêu cầu với cùng `Idempotency-Key`, kiểm tra chỉ có một phiếu.
+- [ ] Đối chiếu bản in phiếu với chi tiết hiển thị và công nợ sau khi thu.
+- [ ] Hủy phiếu với lý do hợp lệ, kiểm tra trạng thái và số dư hoàn lại.
+- [ ] Khóa đợt, kiểm tra chặn thu mới và hủy phiếu có phân bổ vào đợt đó.
