@@ -38,3 +38,14 @@ Không có PBI đăng nhập / tài khoản / phân quyền / nhật ký nào đ
 | PBI-16 | Xuất báo cáo dân cư & thu phí (Excel / PDF) | 3 | 4 | [x] | `GET /bao-cao/thu-phi.xlsx`, `.pdf`, `/bao-cao/dan-cu.xlsx`, `document_exporters.py`, `test_excel_and_pdf_exporters` |
 
 **Tổng kết phần Người 5:** Sprint 2 hoàn thành **2/2 PBI (8/8 SP)**; Sprint 4 hoàn thành **3/3 PBI (11/11 SP)** — tổng **5/5 PBI (19/19 SP)**.
+
+## Phạm vi Người 3 – Huynh Thanh Tuan
+
+Mục tiêu Sprint 2 theo D03 là hoàn thiện dữ liệu dân cư và mẫu Excel cho dữ liệu đầu kỳ. Đầu ra dự kiến là Increment v0.2 tại M2. Người 3 chưa có PBI Thu phí được giao trong sprint này, nên phần Thu phí là **0 SP**.
+
+| PBI liên quan | Người phụ trách theo backlog | Vai trò đối với Thu phí | Trạng thái đối chiếu |
+| --- | --- | --- | --- |
+| PBI-07 | Người 2 | Cung cấp tra cứu dữ liệu hộ hiện hành trước khi phát sinh công nợ. | Đã có trong mã nguồn |
+| PBI-20 | Người 4 | Chuẩn hóa dữ liệu đầu kỳ và theo dõi nhập nợ đầu kỳ. | Chuẩn hóa mẫu thuộc Sprint 2. Chức năng nhập nợ thuộc phạm vi Người 4. |
+
+Theo Product Backlog, Người 3 phụ trách PBI-08 (5 SP), PBI-09 (8 SP), PBI-10 (8 SP) và PBI-19 (3 SP) ở Sprint 3, tổng **24 SP**. Bốn PBI có chức năng tương ứng trong mã nguồn. [Product Backlog](../02-backlog/product-backlog.md) · [Ghi chú Thu phí](../doc-hieu/03-thu-phi.md)
