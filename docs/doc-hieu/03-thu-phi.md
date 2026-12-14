@@ -114,3 +114,17 @@ Trang Thu phí trong `BillingPage.tsx` có bốn tab:
 `FeesCatalogTab.tsx` hiển thị tên, loại, cách tính, đơn giá mặc định, số mức giá và trạng thái sử dụng của từng khoản. Nút **Tạo khoản thu mới** mở biểu mẫu chọn loại bắt buộc hoặc tự nguyện, cách tính và cấu hình giá. Nút **Sửa giá** mở khoản thu đã chọn để cập nhật tên, đơn giá, đơn vị và bảng giá. Công tắc **Sử dụng** bật hoặc ngưng khoản thu.
 
 `billingTypes.ts` định nghĩa cấu trúc dữ liệu, gồm `KhoanThuItem` và `PriceTier`. `useBillingData.ts` dùng React Query để tải danh mục bằng `GET /khoan-thu`, tạo bằng `POST /khoan-thu` và chỉnh sửa hoặc đổi trạng thái bằng `PATCH /khoan-thu/{id}`. Sau khi ghi thành công, hook yêu cầu tải lại danh mục.
+
+## 7. Tab đợt thu, thu tiền và in phiếu
+
+- `BillingCyclesTab.tsx` hiển thị các đợt thu, chi tiết công nợ và thao tác tạo đợt, khóa sổ. Từ chi tiết đợt, kế toán có thể chuyển sang màn hình thu tiền cho hộ đã chọn.
+- `ReceiptsPaymentTab.tsx` tra cứu công nợ theo hộ và đợt, ghi nhận tiền nộp, liệt kê phiếu và cho phép xem hoặc hủy phiếu.
+- `PrintableReceiptModal.tsx` hiển thị thông tin hộ, đợt thu, hình thức nộp, các dòng phân bổ và tổng tiền. Nút **In phiếu thu** mở hộp thoại in của trình duyệt.
+
+### Các bước kế toán thu tiền cho một hộ
+
+1. Vào tab **Thu tiền & Phiếu thu**. Chọn đợt thu đang mở và tìm căn hộ hoặc mã hộ khẩu.
+2. Kiểm tra tổng công nợ còn lại và bảng chi tiết, gồm nợ cũ, số phải nộp và số đã nộp.
+3. Nhập số tiền thực nhận cho phần bắt buộc. Nếu hộ trả hết, bấm **Thu đủ** để điền tổng công nợ còn lại. Chọn **Tiền mặt** hoặc **Chuyển khoản** và nhập riêng khoản đóng góp tự nguyện nếu có.
+4. Bấm **Thu tiền & Lập phiếu**. Khi lưu thành công, hệ thống mở chi tiết phiếu và tải lại dữ liệu công nợ.
+5. Kiểm tra số tiền và các dòng phân bổ, rồi bấm **In phiếu thu** nếu cần giao bản in cho hộ.
