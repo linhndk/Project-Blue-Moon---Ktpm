@@ -351,3 +351,17 @@ Chỉ có API đọc (`GET /api/v1/admin/audit-logs`, lọc `hanh_dong`, `doi_tu
 3. **Không lưu dữ liệu nhạy cảm dạng rõ:** mật khẩu Argon2, CCCD tách 3 cột (AES-GCM + HMAC + 4 số cuối), nhật ký kiểm toán che PII trước khi ghi.
 4. **Ảnh chụp giá** trong `DOT_THU_KHOAN_THU` (`don_gia_ap_dung`, `bang_gia_snapshot`) giúp sửa bảng giá về sau không làm sai công nợ và phiếu thu đã phát sinh.
 5. **Idempotency:** `PHIEU_THU.idempotency_key` UNIQUE chống tạo trùng phiếu khi người dùng bấm hai lần hoặc mạng chập chờn.
+
+## Chi tiết dữ liệu Thu phí – Người 3
+
+Nguồn là migration `0001_initial_19_tables.py` và billing `adapters/outbound/models.py`. Tiền lưu theo VNĐ trong các cột `NUMERIC(14,0)`.
+
+| Bảng | Cột chính | Ý nghĩa và ràng buộc |
+| --- | --- | --- |
+| `KHOAN_THU` | `id`, `ten_khoan_thu`, `loai`, `cach_tinh`, `loai_dich_vu`, `don_gia_mac_dinh`, `don_vi`, `is_active` | Danh mục khoản bắt buộc hoặc tự nguyện. Có thể ngưng sử dụng. |
+| `BANG_GIA_BAC_THANG` | `id`, `khoan_thu_id`, `doi_tuong`, `bac_tu`, `bac_den`, `don_gia` | Bậc hoặc mức giá của khoản thu. `doi_tuong` có thể chỉ loại xe hoặc gói dịch vụ. |
+| `DOT_THU` | `id`, `ten_dot`, `ky_thang`, `ngay_bat_dau`, `han_nop`, `trang_thai` | Thời gian và trạng thái đang thu hoặc đã khóa. |
+| `DOT_THU_KHOAN_THU` | `dot_thu_id`, `khoan_thu_id`, `don_gia_ap_dung`, `bang_gia_snapshot` | Bảng nối nhiều-nhiều, khóa chính ghép giữ cấu hình giá theo đợt. |
+| `CONG_NO_HO_KHAU` | `id`, `dot_thu_id`, `ho_khau_id`, `khoan_thu_id`, `so_tien_phai_nop`, `so_tien_da_nop`, `trang_thai` | Duy nhất theo đợt, hộ và khoản thu. Trạng thái phản ánh số đã nộp. |
+| `PHIEU_THU` | `id`, `ma_phieu_thu`, `dot_thu_id`, `ho_khau_id`, `tong_tien_nop`, `hinh_thuc_nop`, `ngay_nop`, `nguoi_thu_id`, `trang_thai`, `ly_do_huy`, `phieu_goc_id`, `idempotency_key` | Một lần thu. Khóa idempotency duy nhất nếu được cung cấp. Hủy phiếu bằng đổi trạng thái. |
+| `CHI_TIET_PHIEU_THU` | `id`, `phieu_thu_id`, `cong_no_id`, `khoan_thu_id`, `so_tien_phan_bo` | Dòng phân bổ của một phiếu. Dòng tự nguyện để `cong_no_id` trống. |
