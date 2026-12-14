@@ -1,0 +1,41 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='680' viewBox='0 0 1200 680' font-family='Segoe UI, Arial, sans-serif'>
+<rect width='1200' height='680' fill='#f5f6f8'/>
+<rect x='0' y='0' width='1200' height='56' fill='#1e3a8a'/>
+<text x='24' y='35' font-size='20' fill='#ffffff' font-weight='700'>BlueMoon-FMS</text>
+<text x='1176' y='35' font-size='13' fill='#dbeafe' text-anchor='end'>Nguyễn Văn A (TO_TRUONG)  ▾  Đăng xuất</text>
+<rect x='0' y='56' width='220' height='624' fill='#ffffff' stroke='#e5e7eb'/>
+<rect x='8' y='74' width='204' height='38' rx='4' fill='#e0e7ff'/>
+<text x='28' y='98' font-size='14' fill='#1e3a8a' font-weight='700'>Tổng quan</text>
+<text x='28' y='142' font-size='14' fill='#374151'>Hộ khẩu &amp; Căn hộ</text>
+<text x='28' y='186' font-size='14' fill='#374151'>Tạm trú / Tạm vắng</text>
+<text x='244' y='96' font-size='22' fill='#111827' font-weight='700'>Tổng quan Hệ thống</text>
+<rect x='244' y='120' width='220' height='96' rx='6' fill='#ffffff' stroke='#c9ced6'/>
+<text x='260' y='148' font-size='12' fill='#6b7280'>Hộ khẩu hiệu lực</text>
+<text x='260' y='186' font-size='26' fill='#111827' font-weight='700'>45 / 50 căn</text>
+<rect x='480' y='120' width='220' height='96' rx='6' fill='#ffffff' stroke='#c9ced6'/>
+<text x='496' y='148' font-size='12' fill='#6b7280'>Nhân khẩu đang cư trú</text>
+<text x='496' y='186' font-size='26' fill='#111827' font-weight='700'>142</text>
+<rect x='716' y='120' width='220' height='96' rx='6' fill='#ffffff' stroke='#c9ced6'/>
+<text x='732' y='148' font-size='12' fill='#6b7280'>Tạm trú / Tạm vắng hiệu lực</text>
+<text x='732' y='186' font-size='26' fill='#111827' font-weight='700'>12 / 3</text>
+<rect x='952' y='120' width='222' height='96' rx='6' fill='#ffffff' stroke='#c9ced6'/>
+<text x='968' y='148' font-size='12' fill='#6b7280'>Hồ sơ sắp hết hạn (≤ 7 ngày)</text>
+<text x='968' y='186' font-size='26' fill='#ea580c' font-weight='700'>2</text>
+<rect x='244' y='240' width='296' height='220' rx='6' fill='#ffffff' stroke='#c9ced6'/>
+<text x='262' y='270' font-size='14' fill='#111827' font-weight='700'>Theo trạng thái cư trú</text>
+<text x='262' y='306' font-size='13' fill='#374151'>Thường trú</text><text x='520' y='306' font-size='13' fill='#111827' font-weight='700' text-anchor='end'>130</text>
+<text x='262' y='338' font-size='13' fill='#374151'>Tạm trú</text><text x='520' y='338' font-size='13' fill='#111827' font-weight='700' text-anchor='end'>12</text>
+<text x='262' y='370' font-size='13' fill='#374151'>Tạm vắng</text><text x='520' y='370' font-size='13' fill='#111827' font-weight='700' text-anchor='end'>3</text>
+<text x='262' y='402' font-size='13' fill='#374151'>Đã chuyển đi / Đã mất</text><text x='520' y='402' font-size='13' fill='#111827' font-weight='700' text-anchor='end'>4 / 0</text>
+<rect x='560' y='240' width='296' height='220' rx='6' fill='#ffffff' stroke='#c9ced6'/>
+<text x='578' y='270' font-size='14' fill='#111827' font-weight='700'>Theo giới tính (đang cư trú)</text>
+<text x='578' y='306' font-size='13' fill='#374151'>Nam</text><text x='836' y='306' font-size='13' fill='#111827' font-weight='700' text-anchor='end'>68</text>
+<text x='578' y='338' font-size='13' fill='#374151'>Nữ</text><text x='836' y='338' font-size='13' fill='#111827' font-weight='700' text-anchor='end'>74</text>
+<text x='578' y='370' font-size='13' fill='#374151'>Khác</text><text x='836' y='370' font-size='13' fill='#111827' font-weight='700' text-anchor='end'>0</text>
+<rect x='876' y='240' width='298' height='220' rx='6' fill='#ffffff' stroke='#c9ced6'/>
+<text x='894' y='270' font-size='14' fill='#111827' font-weight='700'>Theo nhóm độ tuổi (đang cư trú)</text>
+<text x='894' y='306' font-size='13' fill='#374151'>Mầm non (0–5 tuổi)</text><text x='1154' y='306' font-size='13' fill='#111827' font-weight='700' text-anchor='end'>14</text>
+<text x='894' y='338' font-size='13' fill='#374151'>Học sinh (6–17 tuổi)</text><text x='1154' y='338' font-size='13' fill='#111827' font-weight='700' text-anchor='end'>26</text>
+<text x='894' y='370' font-size='13' fill='#374151'>Lao động (18–59 tuổi)</text><text x='1154' y='370' font-size='13' fill='#111827' font-weight='700' text-anchor='end'>84</text>
+<text x='894' y='402' font-size='13' fill='#374151'>Cao tuổi (60+ tuổi)</text><text x='1154' y='402' font-size='13' fill='#111827' font-weight='700' text-anchor='end'>18</text>
+</svg>
