@@ -259,3 +259,52 @@ Nhờ vậy ADMIN trả lời được câu hỏi kiểm toán: *ai* (tài kho�
 10. **Lộ trình**: Sprint 0 khung + 19 bảng + secrets → Sprint 1 identity/audit/residence lõi → Sprint 2 nhân khẩu, tạm trú, import Excel → Sprint 3 lõi billing → Sprint 4 phương tiện/chỉ số/báo cáo/alert → T13–T14 UAT, Data Migration, tag `v1.0.0`.
 11. **Chống over-engineering**: không Redis, không Celery/RabbitMQ, không Vault, không Alertmanager riêng; toàn stack Docker ~2,6 GB RAM trên VPS 4 GB.
 12. Điểm em thấy đáng học nhất: mọi quyết định kiến trúc trong D05 đều ghi kèm **lý do và ràng buộc** (NFR/BR nào), nên đọc xong hiểu ngay vì sao chọn, không chỉ chọn cái gì.
+
+---
+
+## 13. Tổng kết phần Nền tảng, Đăng nhập & Phân quyền
+
+**Phần của em gồm:** 7 file gốc của repo (README, AGENT, LICENSE, `.env.example`, `.gitignore`, `.dockerignore`, `.pre-commit`), cấu hình backend (pyproject, uv.lock, Dockerfile, `.dockerignore`, alembic.ini, `alembic/env.py`), 2 migration (**19 bảng** + `CAU_HINH_HE_THONG`), toàn bộ `backend/app/shared/` (13 file: lỗi, tiền, che CCCD, quy tắc upload, DB, Unit of Work, cấu hình hệ thống, ports, AES-GCM/HMAC, secrets, log JSON, chặn Excel), `backend/app/config/` (settings + casbin model), `bootstrap.py`/`main.py`/`seed.py`, module `identity` (10 file) và `audit` (3 file) – tổng **13 API** đăng nhập/quản trị + 1 API nhật ký, 4 bảng (`TAI_KHOAN`, `PHIEN_DANG_NHAP`, `CASBIN_RULE`, `NHAT_KY_TRUY_CAP`), trang Đăng nhập và trang Quản trị 4 tab, tài liệu D05.
+
+**Luồng chính:** container `api` chạy `alembic upgrade head` → `app.seed` (tạo admin Argon2 + policy Casbin + cấu hình mặc định) → uvicorn; người dùng mở `/login` (tên tòa nhà lấy từ `/system/config`) → `POST /auth/jwt/login` → kiểm tra `is_active`, `locked_until`, mật khẩu Argon2 → tạo `PHIEN_DANG_NHAP` (jti, idle 30 phút, tuyệt đối 12 giờ) + ghi `LOGIN` → trả JWT → mọi request sau mang `Authorization: Bearer`, `get_current_user` kiểm tra phiên rồi `require_permission` hỏi Casbin `(user_id, path, method)` → sai thì 403; ADMIN vào `/quan-tri` quản lý tài khoản, rule phân quyền, đọc nhật ký, sửa cấu hình – mỗi thay đổi đều ghi `NHAT_KY_TRUY_CAP` trong cùng transaction; đăng xuất/đổi mật khẩu/đổi vai trò gán `revoked_at` để token cũ mất hiệu lực ngay.
+
+**3 điều học được:**
+1. **Ranh giới tầng là thứ kiểm chứng được, không phải khẩu hiệu.** Vì `domain/` cấm import thư viện hạ tầng và có hook `scripts/check_architecture.py` trong pre-commit, quy tắc Hexagonal không bị "trôi" dần; đổi lại test nghiệp vụ chạy bằng Python thuần, không cần CSDL.
+2. **Bảo mật phải là mặc định (fail-safe), không phải tùy chọn.** CCCD lưu 3 cột (mã hóa + HMAC + 4 số cuối) để vừa tra cứu được vừa không lộ; DTO mặc định trả `********1234`; log và audit đều scrub trước khi ghi; secret chỉ đọc từ `/run/secrets`. Mọi lớp đều "che trước, mở sau".
+3. **Một nguồn sự thật cho quyền và phiên.** Quyền nằm trong bảng `CASBIN_RULE` (sửa trên web, mọi worker thấy ngay), phiên nằm trong `PHIEN_DANG_NHAP` (thu hồi tức thì dù JWT còn hạn) – nhờ vậy "đăng xuất" và "khóa tài khoản" có hiệu lực thật, đúng yêu cầu NFR01.
+
+## Bảng tra nhanh file → nội dung
+
+| File / nhóm file | Nội dung chính |
+|---|---|
+| `README.md`, `AGENT.md` | Dự án, vai trò, công nghệ; quy tắc kiến trúc/bảo mật/git bắt buộc |
+| `.env.example` | Biến môi trường không nhạy cảm (bí mật ở Docker Secrets) |
+| `.pre-commit-config.yaml` | ruff, check_architecture, tsc + lint |
+| `backend/pyproject.toml`, `uv.lock` | 16 thư viện chạy + 4 thư viện dev; cấu hình ruff/pytest |
+| `backend/Dockerfile` | Multi-stage, non-root uid 10001, CMD migrate → seed → uvicorn 2 worker |
+| `backend/alembic.ini`, `alembic/env.py` | Cấu hình Alembic; URL DB lấy từ secret, metadata 19 bảng |
+| `alembic/versions/0001_initial_19_tables.py` | 19 bảng + partial index + FK DEFERRABLE |
+| `alembic/versions/0002_system_settings_table.py` | Bảng `CAU_HINH_HE_THONG` |
+| `shared/domain/exceptions.py` | `DomainException` + 5 lớp lỗi mang mã HTTP |
+| `shared/domain/money.py` | Value object `Money` (int VNĐ) |
+| `shared/domain/pii_masker.py` | `mask_cccd`, `scrub_pii_text`, `sanitize_audit_payload` |
+| `shared/domain/upload_rules.py` | Giới hạn 10 MiB / 50 MiB / 20 000 dòng, chặn công thức |
+| `shared/adapters/persistence/{database,uow}.py` | `Base`, engine/session factory, `SQLAlchemyUnitOfWork` |
+| `shared/adapters/persistence/system_settings.py` | `SystemSettingORM` + đọc/ghi/kiểm tra cấu hình |
+| `shared/application/ports.py` | 6 Port dùng chung (UoW, Secret, CccdCrypto, Audit, Mail, Export) |
+| `shared/adapters/crypto/aes_hmac.py` | `AesHmacCccdCrypto` – AES-256-GCM + HMAC-SHA256, tiền tố `v1:` |
+| `shared/adapters/secrets/docker_secret.py` | `DockerSecretProvider` đọc `/run/secrets/*` |
+| `shared/adapters/logging/loki_json.py` | `PiiScrubbingJsonFormatter`, `configure_json_logging` |
+| `shared/adapters/files/excel_guard.py` | Chống zip bomb/XXE/công thức, đọc `.xlsx` an toàn |
+| `config/settings.py`, `config/casbin_model.conf` | Settings không nhạy cảm; mô hình RBAC `r/p/g` |
+| `bootstrap.py` | Composition Root: `AppContainer`, `build_container`, các `build_*_use_cases` |
+| `main.py` | Tạo FastAPI, middleware, exception handler, 5 router, `/health`, `/metrics` |
+| `seed.py` | Admin đầu tiên + `DEFAULT_CASBIN_POLICIES` + cấu hình mặc định |
+| `identity/domain/{entities,session_policy}.py` | `UserAccount`, `AuthSession`; khóa 5 lần/15 phút, idle 30 phút, độ mạnh mật khẩu |
+| `identity/application/{ports,use_cases}.py` | 5 Port + `IdentityUseCases` (10 nghiệp vụ) |
+| `identity/adapters/inbound/{dependencies,router}.py` | `get_current_user`, `require_permission`; 13 endpoint |
+| `identity/adapters/outbound/*` | ORM 3 bảng, repository, Argon2 + JWT, `CasbinPolicyEngine` |
+| `audit/*` | `NHAT_KY_TRUY_CAP` append-only + `GET /admin/audit-logs` |
+| `frontend/src/features/auth/*` | Trang đăng nhập + hook gọi `/auth/jwt/login` |
+| `frontend/src/features/admin/*` | Trang Quản trị 4 tab + hook `useAdminData` |
+| `docs/D05_Thiet_ke_kien_truc.docx` | Thiết kế kiến trúc Modular Hexagonal + bảo mật + hạ tầng |
