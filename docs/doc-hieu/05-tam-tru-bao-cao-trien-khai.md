@@ -53,3 +53,28 @@
 3. **Các phần còn lại trong domain/application:**
    - `exporters.py`: định nghĩa `BillingReportRow`, `ResidentReportRow` và hàm `safe_excel_text` thêm dấu `'` ở đầu ô bắt đầu bằng `= + - @ \t \r` để chống chèn công thức Excel (CWE-1236).
    - `ports.py`: định nghĩa 5 Port (`BillingStatsQueryPort`, `ReminderPeriodQueryPort`, `ReminderOutboxPort`, `EmailSenderPort`, `DocumentExporterPort`).
+
+---
+
+## 4. API Báo cáo, Xuất Excel/PDF & Adapter SMTP/PostgreSQL (`reporting/adapters/`)
+
+**Trả lời câu hỏi:** *Liệt kê API thống kê và báo cáo. Báo cáo Excel/PDF có những cột nào?*
+
+1. **Danh sách API phần thống kê, nhắc nợ và báo cáo (tiền tố `/api/v1`):**
+   - `GET /thong-ke/thu-phi` (`?dot_thu_id=...`): thống kê tổng phải thu, đã thu, còn lại, tỷ lệ thu `%`, bảng theo đợt (`by_period`) và top 10 hộ nợ nhiều nhất (`top_debtors`).
+   - `POST /dot-thu/{dot_thu_id}/nhac-no`: kích hoạt xếp lịch gửi email nhắc nợ Outbox và chạy `BackgroundTasks`.
+   - `GET /dot-thu/{dot_thu_id}/nhac-no`: xem lịch sử gửi email nhắc nợ của đợt (`DANG_CHO`, `THANH_CONG`, `LOI_GUI`, `KHONG_CO_EMAIL`).
+   - `GET /bao-cao/thu-phi.xlsx` (`?dot_thu_id=...`): xuất báo cáo thu phí & công nợ ra Excel (`openpyxl`).
+   - `GET /bao-cao/thu-phi.pdf` (`?dot_thu_id=...`): xuất báo cáo thu phí & công nợ ra PDF (`ReportLab`).
+   - `GET /bao-cao/dan-cu.xlsx`: xuất danh sách nhân khẩu toàn chung cư ra Excel (dùng cho Tổ trưởng, Kế toán bị PyCasbin chặn 403).
+   - *(Ngoài ra `GET /thong-ke/dan-cu` nằm ở `residence/adapters/inbound/temp_residence_router.py`.)*
+
+2. **Các cột trong từng loại báo cáo:**
+   - **Báo cáo Thu phí Excel (`/bao-cao/thu-phi.xlsx`) – 8 cột:** `Đợt thu`, `Căn hộ`, `Mã hộ khẩu`, `Khoản thu`, `Phải nộp (VNĐ)`, `Đã nộp (VNĐ)`, `Còn lại (VNĐ)`, `Trạng thái` (cuối bảng có dòng `TỔNG CỘNG`).
+   - **Báo cáo Thu phí PDF (`/bao-cao/thu-phi.pdf`) – 7 cột:** `Đợt thu`, `Căn hộ`, `Khoản thu`, `Phải nộp`, `Đã nộp`, `Còn lại`, `Trạng thái` (cuối bảng có dòng `TỔNG CỘNG`, dùng font Unicode DejaVuSans/LiberationSans/NotoSans nếu có trên hệ thống).
+   - **Báo cáo Dân cư Excel (`/bao-cao/dan-cu.xlsx`) – 8 cột:** `Căn hộ`, `Mã hộ`, `Họ tên`, `Ngày sinh`, `Giới tính`, `Quan hệ`, `Trạng thái`, `CCCD (che)` (dạng `********1234`, không giải mã số thật).
+
+3. **Adapter hạ tầng:**
+   - `models.py`: ánh xạ bảng `LICH_SU_NHAC_NO` với `CHECK (trang_thai IN ('DANG_CHO', 'THANH_CONG', 'LOI_GUI', 'KHONG_CO_EMAIL'))`.
+   - `pg_repos.py`: `PostgresReportingQuery` truy vấn tổng hợp công nợ, dân cư và danh sách hộ nợ; `PostgresReminderOutboxRepository` đếm/tạo/cập nhật trạng thái outbox.
+   - `smtp_adapter.py`: `SmtpMailAdapter` gửi email bất đồng bộ bằng `aiosmtplib` (tự bật `start_tls` khi cổng `587`, lấy mật khẩu SMTP từ Docker Secrets).
