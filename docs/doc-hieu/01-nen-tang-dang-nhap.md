@@ -115,3 +115,21 @@ Cấu hình ruff: `target-version = "py312"`, `line-length = 100`, `select = ["E
 **Unit of Work là gì?** Là một đối tượng gói **ranh giới transaction**: use case gọi nhiều repository khác nhau nhưng tất cả dùng chung `uow.active_session`, và chỉ khi use case gọi `uow.commit()` dữ liệu mới thực sự ghi xuống; nếu có exception, `__exit__` tự `rollback()`.
 
 **Tránh được lỗi gì?** (1) *Ghi dở dang*: ví dụ lập hộ khẩu phải tạo `HO_KHAU` + `NHAN_KHAU` chủ hộ + đổi `CAN_HO` + ghi `NHAT_KY_TRUY_CAP` – nếu bước cuối lỗi thì cả 4 thay đổi bị huỷ, không còn hộ khẩu "mồ côi". (2) *Nhật ký không khớp nghiệp vụ*: audit được ghi trong **cùng** transaction nên hoặc cùng thành công, hoặc cùng biến mất. (3) *Rò rỉ kết nối*: mỗi khối `with` đóng session, không giữ connection sau khi commit. (4) *Code phụ thuộc CSDL*: use case chỉ thấy `UnitOfWorkPort`, nên test thay được bằng UoW giả.
+
+---
+
+## 6. Secrets, mã hóa CCCD, log JSON, chặn tệp Excel
+
+**Secrets là gì, vì sao không để mật khẩu trong code?** *Secret* là thông tin mà nếu lộ sẽ phá hệ thống: mật khẩu PostgreSQL, `jwt_secret`, khóa mã hóa CCCD, mật khẩu SMTP. Nếu viết trong code hoặc `.env` thì chúng nằm trong git (ai clone cũng đọc được), lộ qua `docker inspect`/`environment:`, và không xoay được khi cần. Repo dùng **Docker Secrets**: `DockerSecretProvider` (cài `SecretProviderPort`) đọc tệp `/run/secrets/<name>` (mount read-only từ `/etc/bluemoon/secrets` quyền 0400), cache trong RAM, chỉ cho phép fallback biến `BLUEMOON_TEST_<NAME>` khi test, thiếu thì ném `RuntimeError` hướng dẫn chạy `scripts/init_dev_secrets.sh`. `config/settings.py` vì thế **không có** trường mật khẩu nào – `build_database_url(db_password)` nhận mật khẩu từ provider. (`secrets/__init__.py` là tệp rỗng chỉ để đánh dấu package.)
+
+**AES-GCM mã hóa CCCD thế nào?** `AesHmacCccdCrypto` nhận 2 khóa base64, giải mã và bắt buộc đúng 32 byte (`enc_key`, `hmac_key`). `encrypt(raw_cccd)`:
+1. chuẩn hóa + kiểm tra regex `^\d{12}$` (sai → `ValidationError`);
+2. sinh `nonce` ngẫu nhiên 12 byte (`os.urandom(12)`);
+3. `AESGCM.encrypt(nonce, cccd, None)` → ciphertext kèm tag 16 byte;
+4. ghép `nonce + ct`, base64-urlsafe, thêm tiền tố phiên bản khóa → `v1:<base64>`;
+5. tính `HMAC-SHA256(hmac_key, cccd)` dạng hex 64 ký tự (blind index để kiểm tra trùng mà không giải mã) và lấy `last4`.
+`decrypt()` tách `version:payload`, từ chối phiên bản lạ, cắt 12 byte nonce rồi giải mã – GCM tự phát hiện nếu dữ liệu bị sửa.
+
+**`logging/loki_json.py`**: `PiiScrubbingJsonFormatter` in mỗi dòng log thành JSON `{timestamp, level, logger, message, request_id, user_id, action, status_code, latency_ms}`; `message` và traceback đều đi qua `scrub_pii_text()` nên không lọt CCCD/JWT; `configure_json_logging()` thay handler gốc bằng stdout để Promtail → Loki thu được.
+
+**`files/excel_guard.py`**: `read_validated_xlsx()` đọc tối đa 10 MiB + kiểm tra đuôi/magic bytes; `_assert_safe_xlsx_archive()` chặn **zip bomb** (tổng giải nén ≤ 50 MiB) và khai báo `<!ENTITY`/`<!DOCTYPE` (XXE); `open_safe_excel_sheet()` mở `read_only=True, data_only=False`, kiểm tra dòng tiêu đề có đủ cột bắt buộc, ≤ 20 000 dòng và từ chối ô chứa công thức.
