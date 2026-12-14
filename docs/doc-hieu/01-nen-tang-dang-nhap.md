@@ -51,3 +51,37 @@ Cấu hình ruff: `target-version = "py312"`, `line-length = 100`, `select = ["E
 **`Dockerfile`** – 2 stage: `builder` cài `uv` 0.13.9, chạy `uv sync --frozen --no-dev --no-install-project`, xoá `__pycache__`/`tests` khỏi `.venv`; `runtime` trên `python:3.12-slim`, tạo user `appuser` uid/gid `10001`, copy `.venv` + `alembic.ini` + `alembic/` + `app/`, `USER 10001:10001`, `EXPOSE 8000`, CMD `alembic upgrade head && python -m app.seed && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2`. **`backend/.dockerignore`** loại `.git/`, `.venv/`, `__pycache__/`, `tests/`, `Dockerfile`, `.env*`, `*.log` khỏi build context.
 
 **`alembic.ini`**: `script_location = alembic`, `prepend_sys_path = .`, log WARN cho SQLAlchemy. **`alembic/env.py`**: lấy URL DB từ `Settings().build_database_url(secrets.get_secret("db_password"))`, gán `target_metadata = Base.metadata`, import đủ model ORM của 5 module để autogenerate nhận đúng 19 bảng; hỗ trợ cả chế độ offline (`literal_binds`) và online (`engine_from_config`, `poolclass=NullPool`).
+
+---
+
+## 3. Migration tạo 19 bảng
+
+**Migration là gì?** Là một file Python `alembic/versions/*.py` mô tả **một bước thay đổi schema**, có `revision` (mã bước) và `down_revision` (bước trước) tạo thành chuỗi phiên bản; `upgrade()` áp dụng thay đổi, `downgrade()` hoàn tác. Nhờ vậy mọi môi trường (máy dev, VPS, CI) dựng được schema giống nhau chỉ bằng `alembic upgrade head` – container `api` tự chạy lệnh này khi khởi động.
+
+**`0001_initial_19_tables.py`** (`revision = "0001_initial_19_tables"`, `down_revision = None`, 338 dòng) tạo 19 bảng theo đúng thứ tự phụ thuộc:
+
+| # | Bảng | Ý nghĩa (1 dòng) |
+|---|---|---|
+| 1 | `TAI_KHOAN` | Tài khoản cán bộ: UUID PK, `email` UNIQUE, `hashed_password` (Argon2), `vai_tro` ∈ {ADMIN, TO_TRUONG, KE_TOAN}, `failed_attempts`, `locked_until` |
+| 2 | `CAN_HO` | Căn hộ: `ma_can_ho` UNIQUE, `tang` > 0, `dien_tich_m2` > 0, `trang_thai` ∈ {DANG_O, TRONG} |
+| 3 | `HO_KHAU` | Hộ khẩu của một căn hộ: `ma_ho_khau`, `can_ho_id`, `chu_ho_id` (thêm FK sau), `ngay_lap`, `HIEU_LUC`/`DA_DONG` + **partial unique index** `uq_ho_khau_can_ho_hieu_luc` (BR01) |
+| 4 | `LICH_SU_HO_KHAU` | Lịch sử biến động hộ: `LAP_MOI`, `TACH_HO`, `DOI_CHU_HO`, `DONG_HO` + người thực hiện + thời điểm |
+| 5 | `NHAN_KHAU` | Nhân khẩu; CCCD tách 3 cột `so_cccd_enc` / `so_cccd_hmac` (CHAR 64, partial UNIQUE) / `so_cccd_last4` (index); 5 trạng thái cư trú |
+| 6 | `TAM_TRU_TAM_VANG` | Đăng ký tạm trú/tạm vắng: `loai`, `tu_ngay`, `den_ngay`, `HIEU_LUC`/`HET_HAN`/`DA_HUY`, CCCD khách mã hóa |
+| 7 | `PHUONG_TIEN` | Xe gửi: `loai_xe` ∈ {XE_MAY, O_TO, XE_DIEN}, `bien_so` UNIQUE khi `DANG_GUI` |
+| 8 | `CHI_SO_DICH_VU` | Chỉ số điện/nước/internet theo kỳ: UNIQUE (căn hộ, kỳ tháng, loại dịch vụ), `chi_so_moi >= chi_so_cu` |
+| 9 | `KHOAN_THU` | Danh mục khoản thu: `loai` (BAT_BUOC/TU_NGUYEN), `cach_tinh` (THEO_M2/THEO_XE/THEO_CHI_SO/CO_DINH/TU_NGUYEN), đơn giá mặc định |
+| 10 | `BANG_GIA_BAC_THANG` | Bảng giá bậc thang: `khoan_thu_id`, `doi_tuong`, `bac_tu`, `bac_den`, `don_gia` |
+| 11 | `DOT_THU` | Đợt thu: `ky_thang`, `han_nop >= ngay_bat_dau`, `DANG_THU`/`DA_KHOA` (khóa sổ kỳ kế toán) |
+| 12 | `DOT_THU_KHOAN_THU` | Bảng nối đợt thu – khoản thu, snapshot `don_gia_ap_dung` + `bang_gia_snapshot` (JSONB) tại lúc tạo đợt (BR07) |
+| 13 | `CONG_NO_HO_KHAU` | Công nợ từng hộ: UNIQUE (đợt, hộ, khoản), `so_tien_phai_nop`/`so_tien_da_nop`, `CHUA_NOP`/`NOP_MOT_PHAN`/`DA_DU` |
+| 14 | `PHIEU_THU` | Phiếu thu: `ma_phieu_thu` UNIQUE, `tong_tien_nop > 0`, `idempotency_key` UNIQUE NULL (chống bấm đúp), `HIEU_LUC`/`DA_HUY` (bắt buộc `ly_do_huy`) |
+| 15 | `CHI_TIET_PHIEU_THU` | Phân bổ tiền của phiếu cho từng công nợ / khoản thu (`cong_no_id` NULL cho khoản tự nguyện) |
+| 16 | `LICH_SU_NHAC_NO` | Outbox email nhắc nợ: `email_nhan`, `tong_no_nhac`, `DANG_CHO`/`THANH_CONG`/`LOI_GUI`/`KHONG_CO_EMAIL` |
+| 17 | `NHAT_KY_TRUY_CAP` | Nhật ký truy cập append-only: BIGSERIAL, `hanh_dong`, `doi_tuong`, `du_lieu_thay_doi` JSONB, `dia_chi_ip` INET, `thoi_diem` |
+| 18 | `PHIEN_DANG_NHAP` | Phiên đăng nhập: `jti` UNIQUE, `last_activity_at`, `expires_at`, `revoked_at`, `ip_address` – cơ sở cho idle timeout 30 phút và thu hồi tức thì |
+| 19 | `CASBIN_RULE` | Bảng chuẩn `casbin-sqlalchemy-adapter`: `ptype`, `v0..v5` chứa policy `p` và gán vai trò `g(user_id, role)` |
+
+Điểm đáng chú ý: mọi FK dùng `ON DELETE RESTRICT`; `fk_ho_khau_chu_ho` (HO_KHAU → NHAN_KHAU) được tạo **sau** bảng `NHAN_KHAU` với `deferrable=True, initially="DEFERRED"` vì hộ và chủ hộ sinh ra cùng một transaction. `downgrade()` drop theo thứ tự ngược lại.
+
+**`0002_system_settings_table.py`** (`down_revision = "0001_initial_19_tables"`) thêm bảng thứ 20 `CAU_HINH_HE_THONG` (`key` PK, `value`, `description`, `updated_at`) để ADMIN sửa cấu hình vận hành/thương hiệu/SMTP ngay trên web thay vì sửa `.env`.
