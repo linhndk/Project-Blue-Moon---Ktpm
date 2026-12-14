@@ -39,3 +39,18 @@
 Không có PBI nghiệp vụ tạm trú/vắng hay báo cáo trong Sprint 1 (0/24 SP). Việc của Người 5 trong giai đoạn khởi tạo – Sprint 1 là chuẩn bị và kiểm chứng hạ tầng triển khai (`docker-compose.yml` 8 container, Nginx, LGTM, `scripts/init_dev_secrets.sh`, `backup_db.sh`).
 
 **Tổng kết phần Người 5 – Sprint 1:** **0/0 PBI nghiệp vụ** (hạ tầng triển khai đã có đủ trong mã nguồn).
+
+## Phạm vi Người 3 – Huynh Thanh Tuan
+
+Mục tiêu Sprint 1 theo D03 là hoàn thành xác thực, RBAC, hộ khẩu và giám sát nền, tạo Increment v0.1. Bảng tổng đã ghi PBI và Story Point của các bên phụ trách. Người 3 chưa có PBI Thu phí trong Sprint 1, nên số điểm phần Thu phí là **0 SP**.
+
+| PBI liên quan | Người phụ trách theo backlog | Vai trò đối với Thu phí | Trạng thái đối chiếu |
+| --- | --- | --- | --- |
+| PBI-03 | Người 1 | Phân quyền Kế toán để dùng các API Thu phí ở sprint sau. | Đã có trong mã nguồn |
+| PBI-04 | Người 2 | Cung cấp dữ liệu căn hộ, diện tích và hộ khẩu hiệu lực để sinh công nợ. | Đã có trong mã nguồn |
+
+Các PBI Thu phí được theo dõi từ Sprint 3. [Product Backlog](../02-backlog/product-backlog.md)
+
+### Kiểm tra trạng thái Sprint 1 theo phạm vi Thu phí
+
+Không có PBI Thu phí để đánh dấu trong Sprint 1. PBI-03 và PBI-04 là phụ thuộc đã có trong mã nguồn, do Người 1 và Người 2 cập nhật trạng thái ở bảng chung.

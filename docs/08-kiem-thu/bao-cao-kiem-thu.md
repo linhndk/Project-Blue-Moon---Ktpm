@@ -81,3 +81,22 @@ Các quy tắc cốt lõi của phần Dân cư (BR01, BR02, BR05, định dạn
 - **Đối chiếu hàm test sẵn có trong repo tham khảo (`958ef52`):** `test_temp_residence_rules_and_demographics` (unit), `test_outbox_reminder_policy_and_email_template` (unit), `test_excel_and_pdf_exporters` (unit) và `test_sprint4_vehicles_meters_outbox_stats_and_exports_e2e` (integration).
 - **Điểm cần lưu ý khi vận hành:** khi chạy bằng `docker compose up -d --build`, container `bluemoon_api` sẽ thực thi nhắc nợ qua SMTP thật nếu cấu hình `smtp_host`/`smtp_password`; môi trường dev/test cần cấu hình đúng hoặc giữ mock `EmailSenderPort` khi test tự động.
 
+
+## Mục 3 – Thu phí (Huynh Thanh Tuan)
+
+Phạm vi UC08, UC09, UC10, UC19. Dữ liệu dùng là mẫu cục bộ. Kết quả ngày 14/12/2026 trên repo tham khảo `958ef52`.
+
+| Nhóm | Số ca | Đã xác nhận đạt | Lỗi xác nhận | Chưa xác nhận |
+| --- | ---: | ---: | ---: | ---: |
+| Chức năng | 10 | 10 | 0 | 0 |
+| Tích hợp | 5 | 5 | 0 | 0 |
+| Giao diện | 25 | 25 | 0 | 0 |
+| **Tổng** | **40** | **40** | **0** | **0** |
+
+Kết quả giao diện gồm 24 ca kiểm tra trên trình duyệt và 1 ca phân quyền xác nhận qua API. 17 unit test và 1 test E2E đều đạt. Chưa nghiệm thu trên môi trường triển khai.
+
+[Chi tiết kết quả và ảnh thử](ket-qua/03-thu-phi.md)
+
+### Số liệu chuyển Người 4 tổng hợp
+
+Có **3 file test chuyên biệt Thu phí**, gồm 2 file đơn vị và 1 file E2E. Phần đọc hiểu còn có **4 file test chung**. Bộ ca Người 3 thiết kế gồm **10 ca chức năng, 25 ca giao diện và 5 tình huống tích hợp**. Tổng là **40 ca**, không cộng lại số hàm pytest vì chúng đã bao phủ các ca tương ứng trong bảng.
