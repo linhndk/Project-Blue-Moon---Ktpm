@@ -78,3 +78,24 @@
    - `models.py`: ánh xạ bảng `LICH_SU_NHAC_NO` với `CHECK (trang_thai IN ('DANG_CHO', 'THANH_CONG', 'LOI_GUI', 'KHONG_CO_EMAIL'))`.
    - `pg_repos.py`: `PostgresReportingQuery` truy vấn tổng hợp công nợ, dân cư và danh sách hộ nợ; `PostgresReminderOutboxRepository` đếm/tạo/cập nhật trạng thái outbox.
    - `smtp_adapter.py`: `SmtpMailAdapter` gửi email bất đồng bộ bằng `aiosmtplib` (tự bật `start_tls` khi cổng `587`, lấy mật khẩu SMTP từ Docker Secrets).
+
+---
+
+## 5. Trang Tổng quan / Dashboard (`DashboardPage.tsx`, `useDashboardData.ts`)
+
+**Trả lời câu hỏi:** *Dashboard hiển thị gì cho từng vai trò?*
+
+`DashboardPage.tsx` chia bố cục KPI và bảng thống kê riêng theo 3 vai trò (gọi API qua `useDashboardData.ts` chỉ khi đúng vai trò nhờ cờ `enabled`):
+
+1. **Quản trị viên (`ADMIN`):**
+   - 3 thẻ KPI: **Tổng tài khoản nội bộ**, **Tài khoản đang hoạt động** (gọi `GET /admin/users`), **Nhật ký hoạt động ghi nhận** (gọi `GET /admin/audit-logs`).
+   - Nút **Mở trang Quản trị Hệ thống** dẫn sang `/quan-tri`.
+2. **Tổ trưởng dân phố (`TO_TRUONG`):**
+   - Gọi `GET /thong-ke/dan-cu`.
+   - 4 thẻ KPI: **Hộ khẩu hiệu lực** (`active_households / total_apartments căn`), **Nhân khẩu đang cư trú** (`active_total`), **Tạm trú / Tạm vắng hiệu lực**, **Hồ sơ sắp hết hạn (≤ 7 ngày)** (`expiring_soon_temp`).
+   - 3 khối phân rã chi tiết: **Theo trạng thái cư trú**, **Theo giới tính (đang cư trú)**, và **Theo nhóm độ tuổi (đang cư trú)** (`0-5`, `6-17`, `18-59`, `60+`).
+3. **Kế toán (`KE_TOAN`):**
+   - Gọi `GET /thong-ke/thu-phi`.
+   - 4 thẻ KPI: **Tổng phải thu (toàn kỳ)**, **Tổng đã thu**, **Công nợ còn lại** (định dạng `formatVND`), **Tỷ lệ thu hoàn thành** (`collection_rate_pct%`).
+   - 2 bảng chi tiết: **Tình hình thu phí theo Đợt** (Đợt thu, Phải thu, Đã thu, Còn lại) và **Hộ còn nợ nhiều nhất** (Căn hộ, Còn nợ).
+4. **Cảnh báo chung:** mọi vai trò đều kiểm tra `GET /health`; nếu mất kết nối máy chủ thì hiện `Alert` cảnh báo.
