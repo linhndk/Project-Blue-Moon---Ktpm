@@ -223,3 +223,22 @@ Cấu hình ruff: `target-version = "py312"`, `line-length = 100`, `select = ["E
 | Thu phí | `KHOAN_THU:<id>`, `DOT_THU:<id>`, `PHIEU_THU:<id>`, `PHUONG_TIEN:<id>`, `CHI_SO_DICH_VU:<id>` |
 
 Nhờ vậy ADMIN trả lời được câu hỏi kiểm toán: *ai* (tài khoản), *làm gì* (hành động), *trên bản ghi nào* (đối tượng), *thay đổi gì* (JSONB đã che PII), *từ IP nào*, *lúc nào*.
+
+---
+
+## 11. Giao diện Đăng nhập và Quản trị
+
+**`auth/LoginPage.tsx`** – một thẻ `Card` rộng 420 px căn giữa màn hình (nền `#f0f5ff`): tiêu đề lấy `sysCfg.building_name` + phụ đề `sysCfg.app_subtitle` (gọi `useSystemConfig` → `GET /api/v1/system/config`), ô **Email** (icon `UserOutlined`, placeholder lấy `login_email_placeholder`, bắt buộc) và ô **Mật khẩu** (`Input.Password`, bắt buộc), nút **Đăng nhập** block có trạng thái `loading`. Khi lỗi hiện `Alert` đỏ phía trên form. `LoginPage.css` định nghĩa `.bm-login-card` (bóng đổ, viền `#e2e8f0`, bo 10 px) và `.bm-login-title` (màu `#1f4e79`, căn giữa).
+
+**`auth/useLoginAction.ts`** – hook `useLoginAction()`: gửi `POST /auth/jwt/login` bằng `apiClient`, thành công thì `setSession(access_token, user)` và `navigate("/", { replace: true })`; lỗi 4xx hiện `err.response.data.detail`, lỗi mạng hiện "Không thể kết nối tới máy chủ. Vui lòng thử lại."; trả `{ errorMsg, submitting, submitLogin }`.
+
+**`admin/AdminPage.tsx`** – trang `/quan-tri`: tiêu đề "Quản trị Hệ thống & Phân quyền", nút **Bảng điều khiển hệ thống** mở `grafana_url` (chỉ chấp nhận path nội bộ không bắt đầu `//` hoặc URL `http(s)://`, còn lại quay về `/grafana/`), và 4 tab:
+
+| Tab | Component | Nội dung |
+|---|---|---|
+| Tài khoản nội bộ | `AdminUsersTab.tsx` | Bảng Email · Họ tên · Vai trò (Select đổi vai trò ngay trên dòng) · Hoạt động (Switch khóa/mở khóa); nút **Thêm tài khoản** mở Modal (email, họ tên, vai trò, mật khẩu ≥ 8) |
+| Phân quyền theo vai trò | `AdminPoliciesTab.tsx` | Bảng Vai trò (Tag màu theo `ROLE_LABELS`) · Đường dẫn API · Phương thức · nút Xoá (có `Popconfirm`); Modal **Thêm quy tắc phân quyền** gồm Vai trò, Đường dẫn (gợi ý `/api/v1/ho-khau/*`), Phương thức GET/POST/PATCH/DELETE |
+| Nhật ký hoạt động | bảng trong `AdminPage.tsx` | Thời điểm (dd/MM/yyyy) · Hành động (Tag theo `AUDIT_ACTION_LABELS`) · Đối tượng (`formatAuditTarget` rút gọn uuid) · Địa chỉ IP · Chi tiết (`formatAuditDetails`) |
+| Cài đặt hệ thống | `AdminSettingsTab.tsx` | Form 2 nhóm "Thông tin tòa nhà & Báo cáo" và "Email nhắc nợ & Vận hành" (tên tòa nhà, phụ đề, tên Ban Quản trị, tiền tố tên tệp, tiền tố tiêu đề email, SMTP host/port/from/quota, `grafana_url`, các gợi ý mẫu, công tắc `include_template_samples`), nút **Lưu** → `PATCH /admin/settings` |
+
+**`admin/useAdminData.ts`** – 4 `useQuery` (`admin-users`, `admin-policies`, `admin-audit`, `admin-settings`) và 5 `useMutation` (`createUserMut`, `updateUserMut`, `addPolicyMut`, `removePolicyMut`, `saveSettingsMut`, hàm này chuyển boolean thành `"true"/"false"` trước khi gửi). Sau mỗi thao tác thành công, hook hiện `message.success` và `invalidateQueries` cả `admin-audit` để tab nhật ký cập nhật ngay; lỗi thì đọc `detail` từ axios để hiện thông báo tiếng Việt.
