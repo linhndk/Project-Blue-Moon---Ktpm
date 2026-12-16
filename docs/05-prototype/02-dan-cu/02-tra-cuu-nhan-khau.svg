@@ -1,0 +1,80 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='760' viewBox='0 0 1200 760' font-family='Segoe UI, Arial, sans-serif'>
+<rect width='1200' height='760' fill='#f5f6f8'/>
+<rect x='0' y='0' width='1200' height='56' rx='0' fill='#1e3a8a' stroke='#1e3a8a'/>
+<text x='24' y='35' font-size='20' fill='#ffffff' font-weight='700' text-anchor='start'>BlueMoon-FMS</text>
+<text x='1176' y='35' font-size='13' fill='#dbeafe' text-anchor='end'>Nguyễn Văn A (TO_TRUONG)  ▾  Đăng xuất</text>
+<rect x='0' y='56' width='220' height='704' rx='0' fill='#ffffff' stroke='#e5e7eb'/>
+<text x='28' y='98' font-size='14' fill='#374151' text-anchor='start'>Tổng quan</text>
+<rect x='8' y='118' width='204' height='38' rx='4' fill='#e0e7ff' stroke='#e0e7ff'/>
+<text x='28' y='142' font-size='14' fill='#1e3a8a' font-weight='700' text-anchor='start'>Hộ khẩu &amp; Căn hộ</text>
+<text x='28' y='186' font-size='14' fill='#374151' text-anchor='start'>Tạm trú / Tạm vắng</text>
+<text x='244' y='96' font-size='22' fill='#111827' font-weight='700' text-anchor='start'>Hộ khẩu &amp; Căn hộ</text>
+<text x='250' y='145' font-size='14' fill='#6b7280' text-anchor='start'>Hộ khẩu &amp; Căn hộ</text>
+<text x='420' y='145' font-size='14' fill='#1e3a8a' font-weight='700' text-anchor='start'>Tra cứu Nhân khẩu</text>
+<line x1='414' y1='156' x2='560' y2='156' stroke='#1e3a8a' stroke-width='3'/>
+<text x='244' y='176' font-size='13' fill='#374151' text-anchor='start'></text>
+<rect x='244' y='184' width='560' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='254' y='205' font-size='12' fill='#9ca3af' text-anchor='start'>Tìm theo họ tên, 4 số cuối CCCD, căn hộ hoặc mã hộ...</text>
+<text x='820' y='176' font-size='13' fill='#374151' text-anchor='start'></text>
+<rect x='820' y='184' width='200' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='830' y='205' font-size='12' fill='#9ca3af' text-anchor='start'>Trạng thái cư trú ▾</text>
+<rect x='244' y='236' width='900' height='172' rx='4' fill='#ffffff' stroke='#c9ced6'/>
+<rect x='244' y='236' width='900' height='36' rx='4' fill='#eef2f7' stroke='#c9ced6'/>
+<text x='254' y='259' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Căn hộ</text>
+<text x='334' y='259' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Mã hộ</text>
+<text x='434' y='259' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Họ tên</text>
+<text x='594' y='259' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Quan hệ</text>
+<text x='684' y='259' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Ngày sinh</text>
+<text x='794' y='259' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>CCCD</text>
+<text x='934' y='259' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Trạng thái</text>
+<text x='1074' y='259' font-size='13' fill='#111827' font-weight='700' text-anchor='start'></text>
+<line x1='244' y1='272' x2='1144' y2='272' stroke='#e5e7eb'/>
+<text x='254' y='294' font-size='13' fill='#1f2937' text-anchor='start'>A101</text>
+<text x='334' y='294' font-size='13' fill='#1f2937' text-anchor='start'>HK-A101</text>
+<text x='434' y='294' font-size='13' fill='#1f2937' text-anchor='start'>Trần Văn Bình</text>
+<text x='594' y='294' font-size='13' fill='#1f2937' text-anchor='start'>Chủ hộ</text>
+<text x='684' y='294' font-size='13' fill='#1f2937' text-anchor='start'>12/03/1980</text>
+<text x='794' y='294' font-size='13' fill='#1f2937' text-anchor='start'>001080012345</text>
+<rect x='932' y='280' width='91.0' height='20' rx='3' fill='#e8f5e9' stroke='#a5d6a7'/>
+<text x='940' y='294' font-size='12' fill='#14532d' text-anchor='start'>Thường trú</text>
+<text x='1074' y='294' font-size='13' fill='#1d4ed8' text-anchor='start'>Sửa</text>
+<line x1='244' y1='306' x2='1144' y2='306' stroke='#e5e7eb'/>
+<text x='254' y='328' font-size='13' fill='#1f2937' text-anchor='start'>A101</text>
+<text x='334' y='328' font-size='13' fill='#1f2937' text-anchor='start'>HK-A101</text>
+<text x='434' y='328' font-size='13' fill='#1f2937' text-anchor='start'>Nguyễn Thị Lan</text>
+<text x='594' y='328' font-size='13' fill='#1f2937' text-anchor='start'>Vợ</text>
+<text x='684' y='328' font-size='13' fill='#1f2937' text-anchor='start'>05/07/1983</text>
+<text x='794' y='328' font-size='13' fill='#1f2937' text-anchor='start'>001183054321</text>
+<rect x='932' y='314' width='91.0' height='20' rx='3' fill='#e8f5e9' stroke='#a5d6a7'/>
+<text x='940' y='328' font-size='12' fill='#14532d' text-anchor='start'>Thường trú</text>
+<text x='1074' y='328' font-size='13' fill='#1d4ed8' text-anchor='start'>Sửa</text>
+<line x1='244' y1='340' x2='1144' y2='340' stroke='#e5e7eb'/>
+<text x='254' y='362' font-size='13' fill='#1f2937' text-anchor='start'>A101</text>
+<text x='334' y='362' font-size='13' fill='#1f2937' text-anchor='start'>HK-A101</text>
+<text x='434' y='362' font-size='13' fill='#1f2937' text-anchor='start'>Trần Minh Khôi</text>
+<text x='594' y='362' font-size='13' fill='#1f2937' text-anchor='start'>Con</text>
+<text x='684' y='362' font-size='13' fill='#1f2937' text-anchor='start'>20/09/2015</text>
+<text x='794' y='362' font-size='13' fill='#1f2937' text-anchor='start'>—</text>
+<rect x='932' y='348' width='91.0' height='20' rx='3' fill='#e8f5e9' stroke='#a5d6a7'/>
+<text x='940' y='362' font-size='12' fill='#14532d' text-anchor='start'>Thường trú</text>
+<text x='1074' y='362' font-size='13' fill='#1d4ed8' text-anchor='start'>Sửa</text>
+<line x1='244' y1='374' x2='1144' y2='374' stroke='#e5e7eb'/>
+<text x='254' y='396' font-size='13' fill='#1f2937' text-anchor='start'>A102</text>
+<text x='334' y='396' font-size='13' fill='#1f2937' text-anchor='start'>HK-A102</text>
+<text x='434' y='396' font-size='13' fill='#1f2937' text-anchor='start'>Lê Văn Tùng</text>
+<text x='594' y='396' font-size='13' fill='#1f2937' text-anchor='start'>Chồng</text>
+<text x='684' y='396' font-size='13' fill='#1f2937' text-anchor='start'>02/02/1975</text>
+<text x='794' y='396' font-size='13' fill='#1f2937' text-anchor='start'>001075098765</text>
+<rect x='932' y='382' width='106.0' height='20' rx='3' fill='#f3f4f6' stroke='#d1d5db'/>
+<text x='940' y='396' font-size='12' fill='#374151' text-anchor='start'>Đã chuyển đi</text>
+<text x='1074' y='396' font-size='13' fill='#1d4ed8' text-anchor='start'>Sửa</text>
+<circle cx='260' cy='430' r='11' fill='#dc2626'/>
+<text x='260' y='435' font-size='12' fill='#ffffff' font-weight='700' text-anchor='middle'>1</text>
+<text x='278' y='435' font-size='12' fill='#b91c1c' text-anchor='start'>Tổ trưởng thấy đủ 12 số CCCD; vai trò khác thấy ********2345.</text>
+<circle cx='260' cy='460' r='11' fill='#dc2626'/>
+<text x='260' y='465' font-size='12' fill='#ffffff' font-weight='700' text-anchor='middle'>2</text>
+<text x='278' y='465' font-size='12' fill='#b91c1c' text-anchor='start'>Trẻ em chưa có CCCD hiển thị &#x27;—&#x27;. Không có nút Xóa (BR05).</text>
+<circle cx='260' cy='490' r='11' fill='#dc2626'/>
+<text x='260' y='495' font-size='12' fill='#ffffff' font-weight='700' text-anchor='middle'>3</text>
+<text x='278' y='495' font-size='12' fill='#b91c1c' text-anchor='start'>Tab này chỉ hiện với Tổ trưởng.</text>
+</svg>

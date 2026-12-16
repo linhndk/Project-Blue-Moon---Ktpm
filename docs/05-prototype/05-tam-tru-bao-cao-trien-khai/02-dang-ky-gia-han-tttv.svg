@@ -1,0 +1,49 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1100' height='640' viewBox='0 0 1100 640' font-family='Segoe UI, Arial, sans-serif'>
+<rect width='1100' height='640' fill='#e5e7eb'/>
+<rect x='40' y='30' width='500' height='570' rx='8' fill='#ffffff' stroke='#cbd5e1'/>
+<text x='64' y='66' font-size='17' fill='#111827' font-weight='700'>Đăng ký Tạm trú / Tạm vắng</text>
+<text x='64' y='100' font-size='13' fill='#374151'>Loại hồ sơ *</text>
+<circle cx='74' cy='124' r='7' fill='#1e3a8a'/>
+<text x='88' y='128' font-size='13' fill='#111827'>Tạm trú (khách / người thuê)</text>
+<circle cx='286' cy='124' r='7' fill='#ffffff' stroke='#64748b' stroke-width='2'/>
+<text x='300' y='128' font-size='13' fill='#374151'>Tạm vắng (cư dân)</text>
+<text x='64' y='162' font-size='13' fill='#374151'>Căn hộ liên quan *</text>
+<rect x='64' y='170' width='452' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='74' y='191' font-size='12' fill='#1f2937'>A-101  ▾</text>
+<text x='64' y='226' font-size='13' fill='#374151'>Họ tên người tạm trú *</text>
+<rect x='64' y='234' width='452' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='74' y='255' font-size='12' fill='#9ca3af'>Nguyễn Văn Khách</text>
+<text x='64' y='290' font-size='13' fill='#374151'>Số CCCD (12 chữ số)</text>
+<rect x='64' y='298' width='452' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='74' y='319' font-size='12' fill='#9ca3af'>001095007788</text>
+<rect x='64' y='344' width='16' height='16' rx='2' fill='#1e3a8a'/>
+<text x='88' y='357' font-size='12' fill='#111827'>Người thuê dài hạn (tính vào danh sách nhân khẩu cư trú)</text>
+<text x='64' y='386' font-size='12' fill='#374151'>Ngày sinh *</text>
+<rect x='64' y='394' width='200' height='30' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='74' y='414' font-size='12' fill='#9ca3af'>DD/MM/YYYY</text>
+<text x='284' y='386' font-size='12' fill='#374151'>Giới tính *</text>
+<rect x='284' y='394' width='120' height='30' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='294' y='414' font-size='12' fill='#1f2937'>Nam  ▾</text>
+<text x='64' y='448' font-size='13' fill='#374151'>Từ ngày – Đến ngày *</text>
+<rect x='64' y='456' width='452' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='74' y='477' font-size='12' fill='#9ca3af'>01/11/2026  →  01/05/2027</text>
+<text x='64' y='512' font-size='13' fill='#374151'>Lý do</text>
+<rect x='64' y='520' width='452' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='74' y='541' font-size='12' fill='#9ca3af'>Thuê căn hộ / Công tác...</text>
+<rect x='366' y='564' width='68' height='28' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='400' y='583' font-size='12' fill='#374151' text-anchor='middle'>Hủy</text>
+<rect x='444' y='564' width='72' height='28' rx='4' fill='#1e3a8a'/>
+<text x='480' y='583' font-size='12' fill='#ffffff' text-anchor='middle'>OK</text>
+<rect x='580' y='30' width='480' height='280' rx='8' fill='#ffffff' stroke='#cbd5e1'/>
+<text x='604' y='66' font-size='17' fill='#111827' font-weight='700'>Gia hạn hồ sơ (Nguyễn Văn Khách)</text>
+<text x='604' y='108' font-size='13' fill='#374151'>Đến ngày mới *</text>
+<rect x='604' y='118' width='432' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='614' y='139' font-size='12' fill='#1f2937'>01/08/2027</text>
+<text x='604' y='178' font-size='13' fill='#374151'>Lý do cập nhật</text>
+<rect x='604' y='188' width='432' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='614' y='209' font-size='12' fill='#1f2937'>Gia hạn hợp đồng thuê</text>
+<rect x='886' y='254' width='68' height='28' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='920' y='273' font-size='12' fill='#374151' text-anchor='middle'>Hủy</text>
+<rect x='964' y='254' width='72' height='28' rx='4' fill='#1e3a8a'/>
+<text x='1000' y='273' font-size='12' fill='#ffffff' text-anchor='middle'>OK</text>
+</svg>

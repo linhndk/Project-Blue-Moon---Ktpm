@@ -97,3 +97,105 @@ Tất cả API trong bảng yêu cầu đăng nhập và gọi `require_permissi
 | POST | `/api/v1/phieu-thu` | Lập phiếu thu đủ hoặc một phần và ghi nhận khoản tự nguyện. Hỗ trợ `Idempotency-Key`. | `KE_TOAN` |
 | GET | `/api/v1/phieu-thu/{phieu_thu_id}` | Xem thông tin phiếu và các dòng phân bổ để hiển thị hoặc in. | `KE_TOAN` |
 | POST | `/api/v1/phieu-thu/{phieu_thu_id}/huy` | Hủy phiếu kèm lý do và cập nhật lại công nợ đã được phân bổ. | `KE_TOAN` |
+
+## 6. Giao diện Thu phí và danh mục khoản thu
+
+Trang Thu phí trong `BillingPage.tsx` có bốn tab:
+
+| Tab | Chức năng |
+| --- | --- |
+| Khoản thu & Bảng giá | Xem danh mục, tạo khoản thu, sửa giá và bật hoặc ngưng sử dụng. Đây là tab mở mặc định. |
+| Đợt thu & Công nợ | Xem hoặc tạo đợt thu, xem công nợ từng hộ và khóa sổ. Có thể chuyển sang tab thu tiền với hộ và đợt đã chọn. |
+| Thu tiền & Phiếu thu | Ghi nhận tiền nộp, tra cứu phiếu và mở bản in phiếu thu. |
+| Phương tiện & Chỉ số | Quản lý phương tiện và chỉ số dịch vụ dùng để tính phí. |
+
+### Tab Khoản thu & Bảng giá dùng để làm gì?
+
+`FeesCatalogTab.tsx` hiển thị tên, loại, cách tính, đơn giá mặc định, số mức giá và trạng thái sử dụng của từng khoản. Nút **Tạo khoản thu mới** mở biểu mẫu chọn loại bắt buộc hoặc tự nguyện, cách tính và cấu hình giá. Nút **Sửa giá** mở khoản thu đã chọn để cập nhật tên, đơn giá, đơn vị và bảng giá. Công tắc **Sử dụng** bật hoặc ngưng khoản thu.
+
+`billingTypes.ts` định nghĩa cấu trúc dữ liệu, gồm `KhoanThuItem` và `PriceTier`. `useBillingData.ts` dùng React Query để tải danh mục bằng `GET /khoan-thu`, tạo bằng `POST /khoan-thu` và chỉnh sửa hoặc đổi trạng thái bằng `PATCH /khoan-thu/{id}`. Sau khi ghi thành công, hook yêu cầu tải lại danh mục.
+
+## 7. Tab đợt thu, thu tiền và in phiếu
+
+- `BillingCyclesTab.tsx` hiển thị các đợt thu, chi tiết công nợ và thao tác tạo đợt, khóa sổ. Từ chi tiết đợt, kế toán có thể chuyển sang màn hình thu tiền cho hộ đã chọn.
+- `ReceiptsPaymentTab.tsx` tra cứu công nợ theo hộ và đợt, ghi nhận tiền nộp, liệt kê phiếu và cho phép xem hoặc hủy phiếu.
+- `PrintableReceiptModal.tsx` hiển thị thông tin hộ, đợt thu, hình thức nộp, các dòng phân bổ và tổng tiền. Nút **In phiếu thu** mở hộp thoại in của trình duyệt.
+
+### Các bước kế toán thu tiền cho một hộ
+
+1. Vào tab **Thu tiền & Phiếu thu**. Chọn đợt thu đang mở và tìm căn hộ hoặc mã hộ khẩu.
+2. Kiểm tra tổng công nợ còn lại và bảng chi tiết, gồm nợ cũ, số phải nộp và số đã nộp.
+3. Nhập số tiền thực nhận cho phần bắt buộc. Nếu hộ trả hết, bấm **Thu đủ** để điền tổng công nợ còn lại. Chọn **Tiền mặt** hoặc **Chuyển khoản** và nhập riêng khoản đóng góp tự nguyện nếu có.
+4. Bấm **Thu tiền & Lập phiếu**. Khi lưu thành công, hệ thống mở chi tiết phiếu và tải lại dữ liệu công nợ.
+5. Kiểm tra số tiền và các dòng phân bổ, rồi bấm **In phiếu thu** nếu cần giao bản in cho hộ.
+
+## 8. Kiểm thử Thu phí và luồng Sprint 3
+
+Ba file có **5 test đơn vị** và **1 test tích hợp**. Bảng dưới đây mô tả những gì từng test kiểm tra.
+
+| File | Test | Tình huống kiểm tra |
+| --- | --- | --- |
+| `tests/unit/test_billing_domain.py` | `test_calculate_by_area_and_vehicles` | Tính phí theo diện tích căn hộ và cộng phí của hai loại phương tiện theo số lượng và đơn giá. |
+| `tests/unit/test_billing_domain.py` | `test_calculate_by_meter_tiered_and_internet_package` | Tính tiền điện theo ba bậc giá và lấy giá cố định của gói Internet theo mã gói. |
+| `tests/unit/test_billing_domain.py` | `test_allocate_partial_old_debt_plus_voluntary_and_reverse` | Ưu tiên trả đủ nợ cũ, dùng tiền còn lại trả một phần nợ mới và ghi khoản tự nguyện riêng. Khi hủy phiếu, hoàn lại phần phân bổ vào công nợ và cập nhật trạng thái của từng dòng. |
+| `tests/unit/test_billing_domain.py` | `test_overpayment_and_locked_period_rejected` | Từ chối thu vào đợt đã khóa và từ chối số tiền vượt công nợ còn lại. |
+| `tests/unit/test_billing_use_cases_validation.py` | `test_fee_config_and_tier_validation` | Chấp nhận cấu hình và bậc giá hợp lệ. Từ chối khoản tự nguyện dùng cách tính cố định, khoản theo chỉ số thiếu loại dịch vụ và bậc giá có cận trên nhỏ hơn cận dưới. |
+| `tests/integration/test_sprint3_e2e.py` | `test_sprint3_billing_periods_snapshot_partial_idempotency_and_cancel_e2e` | Qua API, kiểm tra quyền của tổ trưởng, cấu hình khoản thu, tạo đợt và sinh công nợ. Đổi giá áp dụng cho đợt mới, còn công nợ đợt cũ giữ nguyên. Sau đó thu một phần kèm khoản tự nguyện, gửi lại cùng khóa để xác nhận phiếu không trùng, xem chi tiết in, hủy phiếu để hoàn lại công nợ và xác nhận đợt đã khóa từ chối phiếu mới. |
+
+## 9. Kiểm thử chung về sức khỏe API, tiền tệ, bảo mật và cài đặt
+
+| File | Nội dung kiểm tra |
+| --- | --- |
+| `test_health_api.py` | Kiểm tra API sức khỏe trả HTTP 200, trạng thái `ok` và mã yêu cầu `X-Request-ID`. Endpoint `/metrics` phải trả bộ đếm yêu cầu HTTP. |
+| `test_money_and_pii.py` | Kiểm tra cộng, trừ và làm tròn tiền theo đồng Việt Nam, đồng thời từ chối số tiền âm. File còn kiểm tra che số CCCD, lọc CCCD và JWT khỏi log, mã hóa và giải mã CCCD, cũng như kết quả HMAC nhất quán. |
+| `test_security_hardening.py` | Kiểm tra cách lấy IP khách, xác thực tệp XLSX và từ chối công thức hoặc khai báo XML không hợp lệ lúc nhập. File còn kiểm tra dữ liệu xuất Excel được ghi dưới dạng văn bản an toàn, PDF tạo được với ký tự đặc biệt và lỗi xác thực đầu vào không trả lại dữ liệu người dùng đã gửi. |
+| `test_system_settings.py` | Kiểm tra khởi tạo, đọc, cập nhật và xác thực cấu hình hệ thống, đồng thời yêu cầu mật khẩu quản trị ban đầu trong môi trường production. File cũng kiểm tra cấu hình nội dung email nhắc nợ và tùy chọn bật, tắt hoặc đổi dữ liệu mẫu trong biểu mẫu Excel. |
+
+## 10. Tài liệu D03 Quy trình & Kế hoạch
+
+D03 mô tả kế hoạch 14 tuần của dự án BlueMoon, từ 21/09/2026 đến 27/12/2026. Nhóm chọn **Agile Scrum**. Đại diện Ban quản trị làm Product Owner, dự án có năm thành viên và một thành viên kiêm quản lý dự án và Scrum Master. Công việc được theo dõi trên GitHub Projects. Nhóm lập kế hoạch đầu sprint, trình bày kết quả và họp cải tiến cuối sprint.
+
+### Các sprint
+
+| Giai đoạn | Nội dung chính |
+| --- | --- |
+| Sprint 0, 4 tuần | Khởi động, thống nhất phạm vi và chuẩn bị SRS cùng Product Backlog ban đầu. |
+| Sprint 1, 2 tuần | Xác thực, phân quyền, hộ khẩu và giám sát nền. |
+| Sprint 2, 2 tuần | Nhân khẩu, tạm trú/vắng, nhập Excel và chuẩn bị mẫu dữ liệu đầu kỳ. |
+| Sprint 3, 2 tuần | Khoản thu, bảng giá, đợt thu gộp, nộp nhiều lần, xử lý nợ cũ, hủy phiếu và in phiếu thu. Đây là giai đoạn có phần Thu phí của Người 3. |
+| Sprint 4, 2 tuần | Gửi xe, điện nước, nhắc nợ, báo cáo Excel/PDF và hoàn thiện dashboard Grafana. |
+
+Hai tuần cuối dành cho kiểm thử chấp nhận, chuyển đổi dữ liệu đầu kỳ và bàn giao.
+
+### Các mốc chính theo kế hoạch
+
+| Mốc | Ngày | Kết quả dự kiến |
+| --- | --- | --- |
+| M0 | 27/09/2026 | Duyệt Project Charter, chốt thành viên và đầu mối hạ tầng. |
+| M1 | 11/10/2026 | Duyệt SRS v1.0 và Product Backlog ưu tiên. |
+| M2 | 15/11/2026 | Nghiệm thu Sprint 2 với phân hệ dân cư và mẫu Excel làm sạch dữ liệu. |
+| M3 | 13/12/2026 | Hoàn thành tính năng bản v0.4 và đóng băng tính năng để chuyển sang UAT và chuyển đổi dữ liệu. |
+| M4 | 27/12/2026 | Bàn giao bản v1.0.0, đào tạo người dùng, ký nghiệm thu và bắt đầu bảo hành ba tháng. |
+
+## 11. Tổng kết đọc hiểu phần Thu phí
+
+### Phần phụ trách gồm những gì?
+
+Phần Thu phí gồm danh mục khoản thu và bảng giá, đợt thu, công nợ hộ khẩu, lập và hủy phiếu thu. Ở backend, lớp domain tính tiền và phân bổ tiền nộp. Lớp ứng dụng điều phối nghiệp vụ, repository lưu dữ liệu và API cung cấp các thao tác cho giao diện. Ở frontend, kế toán cấu hình khoản thu, theo dõi công nợ và lập, tra cứu hoặc in phiếu. Các test đơn vị kiểm tra công thức và quy tắc phân bổ. Test tích hợp Sprint 3 kiểm tra luồng qua API.
+
+### Luồng nghiệp vụ chính
+
+1. Kế toán cấu hình khoản thu, cách tính và bảng giá, sau đó chọn những khoản áp dụng khi mở đợt thu.
+2. Hệ thống lưu đơn giá của đợt. Với mỗi khoản bắt buộc, hệ thống tính số phải nộp và tạo công nợ cho các hộ đủ điều kiện. Khoản tự nguyện được ghi nhận lúc thu tiền, không tạo công nợ.
+3. Kế toán chọn đợt và hộ, xem nợ cũ cùng nợ hiện tại, rồi nhập số tiền thực nhận. Hệ thống phân bổ tiền bắt buộc vào nợ cũ trước, ghi riêng phần tự nguyện và lập phiếu để xem hoặc in.
+4. Khi cần hủy phiếu, kế toán nhập lý do. Hệ thống giữ lại phiếu với trạng thái `DA_HUY`, hoàn lại phần phân bổ vào công nợ và tính lại số còn phải nộp. Công nợ thuộc đợt đã khóa sổ không được thu thêm hoặc điều chỉnh bằng cách hủy phiếu trực tiếp.
+
+### Ba điều học được
+
+1. **Lưu đơn giá theo đợt để giữ đúng lịch sử.** Sửa bảng giá trong danh mục ảnh hưởng đến đợt lập sau, còn đợt cũ giữ đơn giá và công nợ đã ghi nhận.
+2. **Một lần nộp có thể thanh toán nhiều dòng công nợ.** Chi tiết phiếu cho biết từng khoản tiền được phân bổ vào dòng nào. Dữ liệu này cũng cho phép hoàn lại đúng số tiền khi hủy phiếu.
+3. **Khóa dòng và khóa chống ghi trùng giải quyết hai tình huống khác nhau.** `FOR UPDATE` buộc các giao dịch cùng chạm vào một dòng công nợ phải cập nhật lần lượt. `Idempotency-Key` giúp trả lại phiếu đã lưu khi yêu cầu thu tiền được gửi lại.
+
+## Tiến độ mục C
+
+Phần Sprint 1–2 đã được đối chiếu với Product Backlog. Nghiệp vụ Thu phí của Người 3 thuộc Sprint 3. Các đầu mục được liên kết tại [chỉ mục mục C](../03-thu-phi-checklist.md). Báo cáo kiểm thử tách số ca đã thiết kế, kết quả chạy tự động và phần cần đối chiếu trên môi trường chạy chung.
