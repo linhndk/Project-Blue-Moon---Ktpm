@@ -71,15 +71,15 @@ Các quy tắc cốt lõi của phần Dân cư (BR01, BR02, BR05, định dạn
 
 | Loại | File | Số ca | Đã chạy | Đạt | Lỗi | Chưa chạy |
 |---|---|---|---|---|---|---|
-| Chức năng | `functional-testcases-05-tam-tru-bao-cao-trien-khai.md` | 14 | 0 | – | – | 14 |
-| Giao diện | `ui-testcases-05-tam-tru-bao-cao-trien-khai.md` | 16 | 0 | – | – | 16 |
+| Chức năng | `functional-testcases-05-tam-tru-bao-cao-trien-khai.md` | 14 | 11 | 11 | 0 | 3 |
+| Giao diện | `ui-testcases-05-tam-tru-bao-cao-trien-khai.md` | 16 | 5 | 5 | 0 | 11 |
 | Tích hợp | `integration-testcases-05-tam-tru-bao-cao-trien-khai.md` | 4 | 0 | – | – | 4 |
-| **Tổng** | | **34** | **0** | **–** | **–** | **34** |
+| **Tổng** | | **34** | **16** | **16** | **0** | **18** |
 
-### 5.3 Ghi chú & nhận xét khi đọc code
-- **Trạng thái thực thi:** chưa chạy tự động và giao diện trên repo nhóm do đang thiếu phần mã nguồn thu phí & phương tiện/chỉ số (Người 3, Người 4) nên chưa khởi động được `app/main.py` và chưa bật PostgreSQL 16 cho `test_sprint4_e2e.py`. Chi tiết theo dõi tại `ket-qua/05-tam-tru-bao-cao-trien-khai.md`.
-- **Đối chiếu hàm test sẵn có trong repo tham khảo (`958ef52`):** `test_temp_residence_rules_and_demographics` (unit), `test_outbox_reminder_policy_and_email_template` (unit), `test_excel_and_pdf_exporters` (unit) và `test_sprint4_vehicles_meters_outbox_stats_and_exports_e2e` (integration).
-- **Điểm cần lưu ý khi vận hành:** khi chạy bằng `docker compose up -d --build`, container `bluemoon_api` sẽ thực thi nhắc nợ qua SMTP thật nếu cấu hình `smtp_host`/`smtp_password`; môi trường dev/test cần cấu hình đúng hoặc giữ mock `EmailSenderPort` khi test tự động.
+### 5.3 Ghi chú & nhận xét khi chạy thử & đọc code
+- **Trạng thái thực thi (16/12/2026 trên bản đầy đủ `958ef52`):** đã chạy `pytest tests/unit/test_residence_sprint2.py tests/unit/test_reporting_and_excel_imports.py` (`6 passed`) và toàn bộ `tests/unit` (`31 passed`), đồng thời dựng stack 8 container Docker xác nhận 5 ca giao diện (`UI-N5-01, 07, 10, 12, 13`) và dashboard Grafana hoạt động đúng. Chi tiết & ảnh chụp xem tại `ket-qua/05-tam-tru-bao-cao-trien-khai.md`.
+- **Đối chiếu hàm test sẵn có trong repo tham khảo (`958ef52`):** `test_temp_residence_rules_and_demographics` (unit), `test_outbox_reminder_policy_and_email_template` (unit), `test_excel_and_pdf_exporters` (unit), `test_exporters_neutralize_formula_injection_and_escape_pdf_xml` (unit) và `test_sprint4_vehicles_meters_outbox_stats_and_exports_e2e` (integration, chưa chạy do cần PostgreSQL test).
+- **Điểm cần lưu ý khi vận hành:** trên Windows dùng Docker Compose v5 cần đặt `COMPOSE_BAKE=false` khi build `nginx`; khi chạy bằng `docker compose up -d --build`, container `bluemoon_api` sẽ thực thi nhắc nợ qua SMTP thật nếu cấu hình `smtp_host`/`smtp_password`; môi trường dev/test cần cấu hình đúng hoặc giữ mock `EmailSenderPort` khi test tự động.
 
 
 ## Mục 3 – Thu phí (Huynh Thanh Tuan)
