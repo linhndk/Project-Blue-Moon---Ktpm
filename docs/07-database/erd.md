@@ -365,3 +365,31 @@ Nguồn là migration `0001_initial_19_tables.py` và billing `adapters/outbound
 | `CONG_NO_HO_KHAU` | `id`, `dot_thu_id`, `ho_khau_id`, `khoan_thu_id`, `so_tien_phai_nop`, `so_tien_da_nop`, `trang_thai` | Duy nhất theo đợt, hộ và khoản thu. Trạng thái phản ánh số đã nộp. |
 | `PHIEU_THU` | `id`, `ma_phieu_thu`, `dot_thu_id`, `ho_khau_id`, `tong_tien_nop`, `hinh_thuc_nop`, `ngay_nop`, `nguoi_thu_id`, `trang_thai`, `ly_do_huy`, `phieu_goc_id`, `idempotency_key` | Một lần thu. Khóa idempotency duy nhất nếu được cung cấp. Hủy phiếu bằng đổi trạng thái. |
 | `CHI_TIET_PHIEU_THU` | `id`, `phieu_thu_id`, `cong_no_id`, `khoan_thu_id`, `so_tien_phan_bo` | Dòng phân bổ của một phiếu. Dòng tự nguyện để `cong_no_id` trống. |
+
+
+## Phương tiện và chỉ số dịch vụ (Người 4 – Khanh)
+
+### `PHUONG_TIEN`
+
+| Cột | Kiểu PostgreSQL | Ý nghĩa / ràng buộc |
+|---|---|---|
+| `id` | INTEGER | Khóa chính tự tăng |
+| `ho_khau_id` | INTEGER | Bắt buộc, khóa ngoại đến `HO_KHAU.id`; xóa tham chiếu dùng RESTRICT |
+| `loai_xe` | VARCHAR(20) | Bắt buộc, `XE_MAY`, `O_TO` hoặc `XE_DIEN` |
+| `bien_so` | VARCHAR(20) | Bắt buộc, duy nhất trong các bản ghi `DANG_GUI` qua chỉ mục riêng phần |
+| `ngay_bat_dau` | DATE | Bắt buộc, ngày bắt đầu gửi |
+| `trang_thai` | VARCHAR(15) | Bắt buộc, `DANG_GUI` hoặc `DA_HUY`; mặc định ORM là `DANG_GUI` |
+
+### `CHI_SO_DICH_VU`
+
+| Cột | Kiểu PostgreSQL | Ý nghĩa / ràng buộc |
+|---|---|---|
+| `id` | INTEGER | Khóa chính tự tăng |
+| `can_ho_id` | INTEGER | Bắt buộc, khóa ngoại đến `CAN_HO.id`; xóa tham chiếu dùng RESTRICT |
+| `ky_thang` | CHAR(7) | Kỳ ghi nhận theo dạng `YYYY-MM`, bắt buộc |
+| `loai_dich_vu` | VARCHAR(15) | Bắt buộc, `DIEN`, `NUOC` hoặc `INTERNET` |
+| `chi_so_cu` | INTEGER | Bắt buộc, từ 0 trở lên, mặc định ORM là 0 |
+| `chi_so_moi` | INTEGER | Bắt buộc, lớn hơn hoặc bằng chỉ số cũ |
+| `ghi_chu_goi` | VARCHAR(100) | Có thể để trống; ghi tên gói Internet khi áp dụng |
+
+Mỗi bộ ba `can_ho_id`, `ky_thang`, `loai_dich_vu` có tối đa một bản ghi. Nguồn: [ORM xe](../../backend/app/modules/residence/adapters/outbound/models.py), [ORM chỉ số](../../backend/app/modules/billing/adapters/outbound/models.py).
