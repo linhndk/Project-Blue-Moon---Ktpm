@@ -105,7 +105,7 @@
 | Báo cáo kiểm thử (mục 5) | [docs/08-kiem-thu/bao-cao-kiem-thu.md](docs/08-kiem-thu/bao-cao-kiem-thu.md) |
 | Regression checklist (mục 5) | [docs/08-kiem-thu/regression-checklist.md](docs/08-kiem-thu/regression-checklist.md) |
 | Design pattern Observer / Outbox | [docs/09-design-pattern/observer-outbox.md](docs/09-design-pattern/observer-outbox.md) |
-| Hướng dẫn & Môi trường triển khai | [docs/10-trien-khai/huong-dan-trien-khai.md](docs/10-trien-khai/huong-dan-trien-khai.md), [docs/10-trien-khai/moi-truong.md](docs/10-trien-khai/moi-truong.md) |
+| Hướng dẫn & Môi trường triển khai | [docs/10-trien-khai/huong-dan-trien-khai.md](docs/10-trien-khai/huong-dan-trien-khai.md), [docs/10-trien-khai/moi-truong.md](docs/10-trien-khai/moi-truong.md), [docs/10-trien-khai/demo.md](docs/10-trien-khai/demo.md) |
 | Sprint 1 / Sprint 2 (mục 5) | [docs/03-sprint/sprint-1-backlog.md](docs/03-sprint/sprint-1-backlog.md), [docs/03-sprint/sprint-2-backlog.md](docs/03-sprint/sprint-2-backlog.md) |
 | Tổng hợp API / giao diện | [docs/11-tong-hop/api-05-tam-tru-bao-cao-trien-khai.md](docs/11-tong-hop/api-05-tam-tru-bao-cao-trien-khai.md), [docs/11-tong-hop/ui-05-tam-tru-bao-cao-trien-khai.md](docs/11-tong-hop/ui-05-tam-tru-bao-cao-trien-khai.md) |
 | Slide (3 trang) | [slides/05-tam-tru-bao-cao-trien-khai.md](slides/05-tam-tru-bao-cao-trien-khai.md) |
