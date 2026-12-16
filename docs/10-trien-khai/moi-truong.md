@@ -45,4 +45,6 @@ docker compose logs -f api nginx
 docker compose down
 ```
 
-*(Ảnh chụp `docker compose ps` sẽ bổ sung sau khi repo nhóm gộp đủ 5 phân hệ để build full stack.)*
+*(Ảnh chụp `docker compose ps` thực tế với 8 container đang chạy `Up` / `healthy` trên Windows 11, ngày 16/12/2026:)*
+
+![Trạng thái 8 container docker compose ps](images/docker-compose-ps.png)
