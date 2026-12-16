@@ -100,3 +100,30 @@ Kết quả giao diện gồm 24 ca kiểm tra trên trình duyệt và 1 ca ph�
 ### Số liệu chuyển Người 4 tổng hợp
 
 Có **3 file test chuyên biệt Thu phí**, gồm 2 file đơn vị và 1 file E2E. Phần đọc hiểu còn có **4 file test chung**. Bộ ca Người 3 thiết kế gồm **10 ca chức năng, 25 ca giao diện và 5 tình huống tích hợp**. Tổng là **40 ca**, không cộng lại số hàm pytest vì chúng đã bao phủ các ca tương ứng trong bảng.
+
+
+## Phần 4 – Phương tiện, chỉ số và nhập Excel (Khanh)
+
+Phạm vi UC11, UC12 và UC20. Đợt kiểm thử ngày 16/12/2026 dùng dữ liệu giả, Chrome và PostgreSQL 16.16. Đã kiểm chứng 15/40 ca. Chi tiết phân biệt lần chạy trên repo nhóm và repo tham khảo ở [kết quả Phần 4](ket-qua/04-xe-chi-so-import.md).
+
+| Loại | Số ca | Đã chạy | Đạt | Lỗi | Chưa chạy |
+|---|---:|---:|---:|---:|---:|
+| Chức năng | 11 | 6 | 6 | 0 | 5 |
+| Giao diện | 25 | 5 | 5 | 0 | 20 |
+| Tích hợp | 4 | 4 | 4 | 0 | 0 |
+| **Tổng** | **40** | **15** | **15** | **0** | **25** |
+
+Bản repo nhóm gặp lỗi nạp Excel adapter khi chạy cả bộ backend. Hai bài E2E Sprint 2/4 đạt trên repo mẫu `958ef52`. Kết quả trên repo mẫu dùng để đối chiếu luồng nghiệp vụ. [Báo cáo lỗi](bug-report.md) · [Ảnh và kết quả chạy](evidence/evidence.md).
+
+## Tổng số ca kiểm thử của nhóm
+
+| Phần | Người phụ trách | Chức năng | Giao diện | Tích hợp | Tổng ca | Đã chạy | Đạt | Lỗi | Chưa chạy |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | Nguyễn Văn Lưu | 16 | 40 | 10 | 66 | 25 | 25 | 0 | 41 |
+| 2 | Linh | 22 | 30 | 8 | 60 | 8 | 8 | 0 | 52 |
+| 3 | Huỳnh Thanh Tuấn | 10 | 25 | 5 | 40 | 40 | 40 | 0 | 0 |
+| 4 | Khanh | 11 | 25 | 4 | 40 | 15 | 15 | 0 | 25 |
+| 5 | Đỗ Tuấn Anh | 14 | 16 | 4 | 34 | 16 | 16 | 0 | 18 |
+| **Tổng nhóm** | | **73** | **136** | **31** | **240** | **104** | **104** | **0** | **136** |
+
+Số liệu Phần 1, 2, 3 và 5 lấy từ các mục đã có trong báo cáo này. Bảng tính theo mã ca kiểm thử do từng người thiết kế. Các hàm pytest đã dùng làm bằng chứng cho những ca đó và không cộng thêm vào tổng. Lỗi nạp bộ test ở repo nhóm được ghi trong báo cáo lỗi, tách khỏi kết quả của từng ca đã chạy.
