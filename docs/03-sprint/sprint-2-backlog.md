@@ -53,3 +53,10 @@ Theo Product Backlog, Người 3 phụ trách PBI-08 (5 SP), PBI-09 (8 SP), PBI-
 ### Kiểm tra trạng thái Sprint 2 theo phạm vi Thu phí
 
 Không có PBI Thu phí để đánh dấu trong Sprint 2. Dữ liệu cư dân và mẫu nhập đầu kỳ là đầu vào. Các PBI-08, PBI-09, PBI-10 và PBI-19 của Người 3 bắt đầu ở Sprint 3.
+
+
+### Cập nhật PBI-20 – Người 4 (Khanh)
+
+Đã chuẩn hóa và chuyển bộ ba mẫu vào `templates/migration/`. Luồng nhập tồn đầu kỳ có endpoint `POST /api/v1/dot-thu/import-ton-dau-ky` và hộp thoại trong tab Đợt thu. Người kiểm thử chạy dry-run, soát mã hộ và số tiền trước khi xác nhận ghi.
+
+Ngày 16/12/2026, ca tích hợp tồn đầu kỳ đạt trên repo tham khảo với PostgreSQL 16.16. Trạng thái nghiệm thu trên repo nhóm còn phụ thuộc vào việc khôi phục Excel adapter. [Kết quả kiểm thử Phần 4](../08-kiem-thu/ket-qua/04-xe-chi-so-import.md).
