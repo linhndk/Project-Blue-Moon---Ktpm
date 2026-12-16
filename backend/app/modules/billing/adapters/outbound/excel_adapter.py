@@ -2,103 +2,245 @@ from io import BytesIO
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.worksheet.datavalidation import DataValidation
 
-from app.modules.billing.application.ports import BillingExcelParserPort
-from app.modules.billing.domain.excel_imports import (
-    METER_REQUIRED_HEADERS,
-    OPENING_DEBT_REQUIRED_HEADERS,
-    VEHICLE_REQUIRED_HEADERS,
-    BillingImportError,
-    ParsedMeterRow,
-    ParsedOpeningDebtRow,
-    ParsedVehicleRow,
-    validate_meter_rows,
-    validate_opening_debt_rows,
-    validate_vehicle_rows,
+from app.modules.residence.application.ports import ResidenceExcelParserPort
+from app.modules.residence.domain.excel_migration import (
+    OPENING_DEBT_TEMPLATE_HEADERS,
+    RESIDENCE_IMPORT_HEADERS,
+    VEHICLE_TEMPLATE_HEADERS,
+    ImportRowError,
+    ParsedResidenceRow,
+    validate_residence_rows,
 )
 from app.shared.adapters.files.excel_guard import open_safe_excel_sheet
+from app.shared.domain.exceptions import ValidationError
 
 
-def parse_vehicles_excel(
+def parse_residence_excel(
     file_bytes: bytes,
-) -> tuple[list[ParsedVehicleRow], list[BillingImportError]]:
-    """Open and parse UC11/UC20 vehicle Excel workbook."""
-    _headers, idx, raw_rows = open_safe_excel_sheet(file_bytes, VEHICLE_REQUIRED_HEADERS)
-    return validate_vehicle_rows(idx, raw_rows)
+) -> tuple[list[ParsedResidenceRow], list[ImportRowError]]:
+    """Open and validate UC05/UC20 Căn hộ – Hộ khẩu – Nhân khẩu Excel workbook."""
+    _headers, col_idx, raw_rows = open_safe_excel_sheet(file_bytes, RESIDENCE_IMPORT_HEADERS)
+    return validate_residence_rows(col_idx, raw_rows)
 
 
-def parse_meter_readings_excel(
-    file_bytes: bytes,
-) -> tuple[list[ParsedMeterRow], list[BillingImportError]]:
-    """Open and parse UC12 utility meter Excel workbook."""
-    all_headers, idx, raw_rows = open_safe_excel_sheet(file_bytes, METER_REQUIRED_HEADERS)
-    return validate_meter_rows(all_headers, idx, raw_rows)
+def _style_sheet(ws, headers: list[str], widths: dict[str, int]) -> None:  # type: ignore[no-untyped-def]
+    header_fill = PatternFill(start_color="1F4E79", end_color="1F4E79", fill_type="solid")
+    header_font = Font(color="FFFFFF", bold=True, size=11)
+    for idx, col_name in enumerate(headers, start=1):
+        c = ws.cell(row=1, column=idx, value=col_name)
+        c.fill = header_fill
+        c.font = header_font
+        c.alignment = Alignment(horizontal="center", vertical="center")
+        ws.column_dimensions[c.column_letter].width = widths.get(col_name, 18)
+    ws.freeze_panes = "A2"
 
 
-def parse_opening_debt_excel(
-    file_bytes: bytes,
-) -> tuple[list[ParsedOpeningDebtRow], list[BillingImportError]]:
-    """Open and parse UC20 opening debt Excel workbook."""
-    all_headers, idx, raw_rows = open_safe_excel_sheet(file_bytes, OPENING_DEBT_REQUIRED_HEADERS)
-    return validate_opening_debt_rows(all_headers, idx, raw_rows)
+def _add_instructions_sheet(wb: Workbook, lines: list[tuple[str, str]]) -> None:
+    guide = wb.create_sheet("Huong_dan")
+    guide.column_dimensions["A"].width = 28
+    guide.column_dimensions["B"].width = 72
+    guide.append(["Trường dữ liệu", "Quy định nhập liệu chuẩn BlueMoon-FMS"])
+    guide["A1"].font = Font(bold=True)
+    guide["B1"].font = Font(bold=True)
+    for field_name, desc in lines:
+        guide.append([field_name, desc])
 
 
-def build_meter_template_bytes(
+def _populate_residence_template(
+    wb: Workbook, ws, *, include_samples: bool, apt_sample: str  # type: ignore[no-untyped-def]
+) -> None:
+    widths = {
+        "ma_can_ho": 14,
+        "tang": 8,
+        "dien_tich_m2": 14,
+        "ngay_lap": 14,
+        "ho_ten": 26,
+        "ngay_sinh": 14,
+        "gioi_tinh": 12,
+        "so_cccd": 16,
+        "quan_he_chu_ho": 16,
+        "email_lien_he": 28,
+        "trang_thai": 16,
+    }
+    _style_sheet(ws, RESIDENCE_IMPORT_HEADERS, widths)
+    sample_rows = [
+        [
+            apt_sample, 5, 76.5, "15/01/2026", "Phạm Minh Tuấn", "10/04/1985",
+            "NAM", "001085001122", "Chủ hộ", "tuan.pham@example.local", "THUONG_TRU",
+        ],
+        [
+            apt_sample, 5, 76.5, "15/01/2026", "Lê Thu Hương", "22/09/1989",
+            "NU", "001189003344", "Vợ", "", "THUONG_TRU",
+        ],
+        [
+            apt_sample, 5, 76.5, "15/01/2026", "Phạm Gia Bảo", "05/03/2018",
+            "NAM", "", "Con", "", "THUONG_TRU",
+        ],
+    ]
+    if include_samples:
+        for r_idx, row_vals in enumerate(sample_rows, start=2):
+            for c_idx, val in enumerate(row_vals, start=1):
+                ws.cell(row=r_idx, column=c_idx, value=val)
+    for r_idx in range(2, 502):
+        ws.cell(row=r_idx, column=8).number_format = "@"
+
+    dv_gender = DataValidation(type="list", formula1='"NAM,NU,KHAC"', allow_blank=False)
+    dv_status = DataValidation(
+        type="list", formula1='"THUONG_TRU,TAM_TRU,TAM_VANG"', allow_blank=False
+    )
+    dv_cccd = DataValidation(type="textLength", operator="equal", formula1="12", allow_blank=True)
+    dv_cccd.error = "Số CCCD phải gồm đúng 12 chữ số (định dạng Text giữ số 0 đầu)."
+    dv_tang = DataValidation(type="whole", operator="greaterThan", formula1="0", allow_blank=False)
+    dv_area = DataValidation(
+        type="decimal", operator="greaterThan", formula1="0", allow_blank=False
+    )
+
+    for dv in (dv_gender, dv_status, dv_cccd, dv_tang, dv_area):
+        ws.add_data_validation(dv)
+    dv_tang.add("B2:B501")
+    dv_area.add("C2:C501")
+    dv_gender.add("G2:G501")
+    dv_cccd.add("H2:H501")
+    dv_status.add("K2:K501")
+
+    _add_instructions_sheet(
+        wb,
+        [
+            (
+                "ma_can_ho",
+                "Mã căn hộ duy nhất (VD: A-1205). Mỗi căn hộ chỉ lập 1 hộ khẩu hiệu lực.",
+            ),
+            ("ngay_lap / ngay_sinh", "Nhập theo định dạng dd/MM/yyyy hoặc yyyy-MM-dd."),
+            ("so_cccd", "Định dạng Text (@), đủ 12 chữ số; trẻ em chưa có CCCD để trống."),
+            ("quan_he_chu_ho", "Dòng có giá trị 'Chủ hộ' sẽ được gán làm chu_ho_id của hộ khẩu."),
+            ("dry_run", "Luôn tải lên với chế độ Kiểm tra thử (Dry-run) trước khi ghi chính thức."),
+        ],
+    )
+
+
+def _populate_vehicle_template(
+    wb: Workbook, ws, *, include_samples: bool, apt_sample: str  # type: ignore[no-untyped-def]
+) -> None:
+    _style_sheet(
+        ws,
+        VEHICLE_TEMPLATE_HEADERS,
+        {"ma_can_ho": 16, "loai_xe": 14, "bien_so": 18, "ngay_bat_dau": 16, "ghi_chu": 32},
+    )
+    if include_samples:
+        ws.append([apt_sample, "XE_MAY", "29E2-123.45", "01/02/2026", "Xe chính chủ"])
+        ws.append([apt_sample, "O_TO", "30H-888.99", "01/02/2026", "Hầm B1"])
+    dv_type = DataValidation(type="list", formula1='"XE_MAY,O_TO,XE_DIEN"', allow_blank=False)
+    ws.add_data_validation(dv_type)
+    dv_type.add("B2:B501")
+    _add_instructions_sheet(
+        wb,
+        [
+            ("loai_xe", "Chọn một trong các giá trị: XE_MAY, O_TO, XE_DIEN."),
+            (
+                "bien_so",
+                "Biển số xe đang gửi (duy nhất trên toàn chung cư khi ở trạng thái DANG_GUI).",
+            ),
+            ("ngay_bat_dau", "Định dạng dd/MM/yyyy."),
+        ],
+    )
+
+
+def _populate_opening_debt_template(
+    wb: Workbook, ws, *, include_samples: bool, apt_sample: str  # type: ignore[no-untyped-def]
+) -> None:
+    _style_sheet(
+        ws,
+        OPENING_DEBT_TEMPLATE_HEADERS,
+        {
+            "ma_can_ho": 14,
+            "ma_ho_khau": 18,
+            "ten_chu_ho": 24,
+            "so_tien_ton_no_vnd": 22,
+            "ngay_chot_so": 16,
+            "dien_giai": 36,
+        },
+    )
+    if include_samples:
+        ws.append(
+            [
+                apt_sample,
+                f"HK-{apt_sample}",
+                "Trần Quốc Bảo",
+                450000,
+                "31/12/2025",
+                "Công nợ tồn đầu kỳ",
+            ]
+        )
+    dv_amt = DataValidation(
+        type="decimal", operator="greaterThanOrEqual", formula1="0", allow_blank=False
+    )
+    ws.add_data_validation(dv_amt)
+    dv_amt.add("D2:D501")
+    _add_instructions_sheet(
+        wb,
+        [
+            (
+                "so_tien_ton_no_vnd",
+                "Số tiền VNĐ >= 0 chốt tại thời điểm bàn giao trước Go-live (UC20).",
+            ),
+            (
+                "ngay_chot_so",
+                "Định dạng dd/MM/yyyy. Kế toán & BQT ký biên bản đối soát trước khi nạp.",
+            ),
+        ],
+    )
+
+
+def build_migration_template_bytes(
+    kind: str,
     *,
     include_samples: bool = True,
-    sample_apartment_code: str = "A-1205",
-    sample_period_hint: str = "2026-11",
+    sample_apartment_code: str | None = None,
 ) -> bytes:
-    """Generate sample Excel template for UC12 utility meter import."""
+    """Generate one of the 3 standardized Excel workbooks with validation rules."""
     wb = Workbook()
     ws = wb.active
     assert ws is not None
     ws.title = "Du_lieu"
-    headers = ["ma_can_ho", "ky_thang", "loai_dich_vu", "chi_so_cu", "chi_so_moi", "ghi_chu_goi"]
-    fill = PatternFill(start_color="1F4E79", end_color="1F4E79", fill_type="solid")
-    font = Font(color="FFFFFF", bold=True)
-    for col_i, h in enumerate(headers, start=1):
-        c = ws.cell(row=1, column=col_i, value=h)
-        c.fill = fill
-        c.font = font
-        c.alignment = Alignment(horizontal="center")
-        ws.column_dimensions[c.column_letter].width = 18
-    if include_samples:
-        apt = sample_apartment_code.strip() or "A-1205"
-        period = sample_period_hint.strip() or "2026-11"
-        ws.append([apt, period, "DIEN", 1200, 1340, ""])
-        ws.append([apt, period, "NUOC", 450, 468, ""])
-        ws.append([apt, period, "INTERNET", 0, 0, "FPT_GIGA"])
+    clean_sample = (sample_apartment_code or "").strip()
+
+    if kind == "residence":
+        _populate_residence_template(
+            wb, ws, include_samples=include_samples, apt_sample=clean_sample or "B-0501"
+        )
+    elif kind == "vehicle":
+        _populate_vehicle_template(
+            wb, ws, include_samples=include_samples, apt_sample=clean_sample or "A-1205"
+        )
+    elif kind == "opening_debt":
+        _populate_opening_debt_template(
+            wb, ws, include_samples=include_samples, apt_sample=clean_sample or "A-1205"
+        )
+    else:
+        raise ValidationError(f"Loại mẫu Excel '{kind}' không được hỗ trợ.")
+
     buf = BytesIO()
     wb.save(buf)
     return buf.getvalue()
 
 
-class OpenpyxlBillingParser(BillingExcelParserPort):
-    def parse_vehicles(
+class OpenpyxlResidenceParser(ResidenceExcelParserPort):
+    def parse_residence(
         self, file_bytes: bytes
-    ) -> tuple[list[ParsedVehicleRow], list[BillingImportError]]:
-        return parse_vehicles_excel(file_bytes)
+    ) -> tuple[list[ParsedResidenceRow], list[ImportRowError]]:
+        return parse_residence_excel(file_bytes)
 
-    def parse_meter_readings(
-        self, file_bytes: bytes
-    ) -> tuple[list[ParsedMeterRow], list[BillingImportError]]:
-        return parse_meter_readings_excel(file_bytes)
-
-    def parse_opening_debts(
-        self, file_bytes: bytes
-    ) -> tuple[list[ParsedOpeningDebtRow], list[BillingImportError]]:
-        return parse_opening_debt_excel(file_bytes)
-
-    def build_meter_template(
+    def build_migration_template(
         self,
+        kind: str,
         *,
         include_samples: bool = True,
-        sample_apartment_code: str = "A-1205",
-        sample_period_hint: str = "2026-11",
+        sample_apartment_code: str | None = None,
     ) -> bytes:
-        return build_meter_template_bytes(
+        return build_migration_template_bytes(
+            kind,
             include_samples=include_samples,
             sample_apartment_code=sample_apartment_code,
-            sample_period_hint=sample_period_hint,
         )
