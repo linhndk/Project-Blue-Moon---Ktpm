@@ -1,0 +1,66 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='760' viewBox='0 0 1200 760' font-family='Segoe UI, Arial, sans-serif'>
+<rect width='1200' height='760' fill='#f5f6f8'/>
+<rect x='0' y='0' width='1200' height='56' rx='0' fill='#1e3a8a' stroke='#1e3a8a'/>
+<text x='24' y='35' font-size='20' fill='#ffffff' font-weight='700' text-anchor='start'>BlueMoon-FMS</text>
+<text x='1176' y='35' font-size='13' fill='#dbeafe' font-weight='400' text-anchor='end'>Nguyễn Văn Quản Trị (ADMIN)  ▾  Đăng xuất</text>
+<rect x='0' y='56' width='240' height='704' rx='0' fill='#ffffff' stroke='#e5e7eb'/>
+<text x='28' y='98' font-size='14' fill='#374151' font-weight='400' text-anchor='start'>Tổng quan</text>
+<rect x='8' y='142' width='224' height='38' rx='4' fill='#e0e7ff' stroke='#e0e7ff'/>
+<text x='28' y='166' font-size='14' fill='#1e3a8a' font-weight='700' text-anchor='start'>Quản trị Hệ thống</text>
+<text x='268' y='108' font-size='22' fill='#111827' font-weight='700' text-anchor='start'>Quản trị Hệ thống &amp; Phân quyền</text>
+<rect x='984' y='88' width='196' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='1082.0' y='109.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='middle'>Bảng điều khiển hệ thống</text>
+<text x='268' y='160' font-size='14' fill='#1e3a8a' font-weight='700' text-anchor='start'>Tài khoản nội bộ</text>
+<line x1='268' y1='171' x2='391.20000000000005' y2='171' stroke='#1e3a8a' stroke-width='3'/>
+<text x='435.20000000000005' y='160' font-size='14' fill='#6b7280' font-weight='400' text-anchor='start'>Phân quyền theo vai trò</text>
+<text x='656.3000000000001' y='160' font-size='14' fill='#6b7280' font-weight='400' text-anchor='start'>Nhật ký hoạt động</text>
+<text x='831.2' y='160' font-size='14' fill='#6b7280' font-weight='400' text-anchor='start'>Cài đặt hệ thống</text>
+<rect x='268' y='194' width='152' height='32' rx='4' fill='#1e3a8a' stroke='#1e3a8a'/>
+<text x='344.0' y='215.0' font-size='13' fill='#ffffff' font-weight='400' text-anchor='middle'>Thêm tài khoản</text>
+<rect x='268' y='244' width='912' height='212' rx='4' fill='#ffffff' stroke='#c9ced6'/>
+<rect x='268' y='244' width='912' height='36' rx='4' fill='#eef2f7' stroke='#c9ced6'/>
+<text x='278' y='267' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Email</text>
+<text x='500' y='267' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Họ tên</text>
+<text x='680' y='267' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Vai trò</text>
+<text x='1010' y='267' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Hoạt động</text>
+<line x1='268' y1='280' x2='1180' y2='280' stroke='#e5e7eb'/>
+<text x='278' y='307.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>admin@bluemoon-fms.local</text>
+<text x='500' y='307.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>Nguyễn Văn Quản Trị</text>
+<rect x='680' y='289.0' width='170' height='26' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='688' y='306.0' font-size='12' fill='#1f2937' font-weight='400' text-anchor='start'>Quản trị viên  ▾</text>
+<rect x='1010' y='293.0' width='36' height='18' rx='9' fill='#16a34a' stroke='#16a34a'/>
+<circle cx='1037' cy='302.0' r='7' fill='#ffffff' stroke='#ffffff'/>
+<line x1='268' y1='324' x2='1180' y2='324' stroke='#e5e7eb'/>
+<text x='278' y='351.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>totruong@bluemoon-fms.local</text>
+<text x='500' y='351.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>Lê Thị Tổ Trưởng</text>
+<rect x='680' y='333.0' width='170' height='26' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='688' y='350.0' font-size='12' fill='#1f2937' font-weight='400' text-anchor='start'>Tổ trưởng dân phố  ▾</text>
+<rect x='1010' y='337.0' width='36' height='18' rx='9' fill='#16a34a' stroke='#16a34a'/>
+<circle cx='1037' cy='346.0' r='7' fill='#ffffff' stroke='#ffffff'/>
+<line x1='268' y1='368' x2='1180' y2='368' stroke='#e5e7eb'/>
+<text x='278' y='395.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>ketoan@bluemoon-fms.local</text>
+<text x='500' y='395.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>Trần Thị Kế Toán</text>
+<rect x='680' y='377.0' width='170' height='26' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='688' y='394.0' font-size='12' fill='#1f2937' font-weight='400' text-anchor='start'>Kế toán BQT  ▾</text>
+<rect x='1010' y='381.0' width='36' height='18' rx='9' fill='#d1d5db' stroke='#9ca3af'/>
+<circle cx='1019' cy='390.0' r='7' fill='#ffffff' stroke='#ffffff'/>
+<line x1='268' y1='412' x2='1180' y2='412' stroke='#e5e7eb'/>
+<text x='278' y='439.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>ketoan2@bluemoon-fms.local</text>
+<text x='500' y='439.0' font-size='13' fill='#1f2937' font-weight='400' text-anchor='start'>Phạm Văn Thủ Quỹ</text>
+<rect x='680' y='421.0' width='170' height='26' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='688' y='438.0' font-size='12' fill='#1f2937' font-weight='400' text-anchor='start'>Kế toán BQT  ▾</text>
+<rect x='1010' y='425.0' width='36' height='18' rx='9' fill='#16a34a' stroke='#16a34a'/>
+<circle cx='1037' cy='434.0' r='7' fill='#ffffff' stroke='#ffffff'/>
+<circle cx='280' cy='496' r='11' fill='#dc2626'/>
+<text x='280' y='501' font-size='12' fill='#ffffff' font-weight='700' text-anchor='middle'>1</text>
+<text x='298' y='501' font-size='12' fill='#b91c1c' font-weight='400' text-anchor='start'>"Thêm tài khoản" mở hộp thoại Tạo tài khoản mới (Email, Họ và tên, Vai trò, Mật khẩu &gt;= 8 ký tự).</text>
+<circle cx='280' cy='524' r='11' fill='#dc2626'/>
+<text x='280' y='529' font-size='12' fill='#ffffff' font-weight='700' text-anchor='middle'>2</text>
+<text x='298' y='529' font-size='12' fill='#b91c1c' font-weight='400' text-anchor='start'>Đổi ô Vai trò gọi PATCH /api/v1/admin/users/{id}, đồng bộ lại quyền trong CASBIN_RULE và thu hồi phiên cũ.</text>
+<circle cx='280' cy='552' r='11' fill='#dc2626'/>
+<text x='280' y='557' font-size='12' fill='#ffffff' font-weight='700' text-anchor='middle'>3</text>
+<text x='298' y='557' font-size='12' fill='#b91c1c' font-weight='400' text-anchor='start'>Công tắc Hoạt động = khóa/mở khóa tài khoản; bật lại thì đặt failed_attempts = 0 và xóa locked_until.</text>
+<circle cx='280' cy='580' r='11' fill='#dc2626'/>
+<text x='280' y='585' font-size='12' fill='#ffffff' font-weight='700' text-anchor='middle'>4</text>
+<text x='298' y='585' font-size='12' fill='#b91c1c' font-weight='400' text-anchor='start'>Mọi thao tác ghi nhật ký NHAT_KY_TRUY_CAP với hành động CREATE / UPDATE.</text>
+</svg>

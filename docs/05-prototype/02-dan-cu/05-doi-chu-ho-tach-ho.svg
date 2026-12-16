@@ -1,0 +1,53 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='760' viewBox='0 0 1200 760' font-family='Segoe UI, Arial, sans-serif'>
+<rect width='1200' height='760' fill='#f5f6f8'/>
+<rect x='0' y='0' width='1200' height='56' rx='0' fill='#1e3a8a' stroke='#1e3a8a'/>
+<text x='24' y='35' font-size='20' fill='#ffffff' font-weight='700' text-anchor='start'>BlueMoon-FMS</text>
+<text x='1176' y='35' font-size='13' fill='#dbeafe' text-anchor='end'>Nguyễn Văn A (TO_TRUONG)  ▾  Đăng xuất</text>
+<rect x='0' y='56' width='220' height='704' rx='0' fill='#ffffff' stroke='#e5e7eb'/>
+<text x='28' y='98' font-size='14' fill='#374151' text-anchor='start'>Tổng quan</text>
+<rect x='8' y='118' width='204' height='38' rx='4' fill='#e0e7ff' stroke='#e0e7ff'/>
+<text x='28' y='142' font-size='14' fill='#1e3a8a' font-weight='700' text-anchor='start'>Hộ khẩu &amp; Căn hộ</text>
+<text x='28' y='186' font-size='14' fill='#374151' text-anchor='start'>Tạm trú / Tạm vắng</text>
+<text x='244' y='96' font-size='22' fill='#111827' font-weight='700' text-anchor='start'>Hộ khẩu &amp; Căn hộ</text>
+<rect x='230' y='56' width='970' height='704' rx='0' fill='#000000' fill-opacity='0.25' stroke='#000000'/>
+<rect x='250' y='90' width='420' height='330' rx='8' fill='#ffffff' stroke='#c9ced6'/>
+<text x='274' y='126' font-size='17' fill='#111827' font-weight='700' text-anchor='start'>Đổi chủ hộ (DOI_CHU_HO)</text>
+<text x='274' y='160' font-size='13' fill='#374151' text-anchor='start'>Chủ hộ mới *</text>
+<rect x='274' y='168' width='372' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='284' y='189' font-size='12' fill='#9ca3af' text-anchor='start'>Chọn nhân khẩu trong hộ ▾</text>
+<text x='274' y='230' font-size='13' fill='#374151' text-anchor='start'>Lý do</text>
+<rect x='274' y='238' width='372' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='284' y='259' font-size='12' fill='#9ca3af' text-anchor='start'>Chủ hộ cũ chuyển công tác...</text>
+<rect x='500' y='360' width='60' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='530.0' y='381' font-size='13' fill='#1f2937' text-anchor='middle'>Hủy</text>
+<rect x='570' y='360' width='76' height='32' rx='4' fill='#1e3a8a' stroke='#1e3a8a'/>
+<text x='608.0' y='381' font-size='13' fill='#ffffff' text-anchor='middle'>Đồng ý</text>
+<rect x='690' y='90' width='490' height='560' rx='8' fill='#ffffff' stroke='#c9ced6'/>
+<text x='714' y='126' font-size='17' fill='#111827' font-weight='700' text-anchor='start'>Tách hộ sang căn hộ trống (TACH_HO)</text>
+<text x='714' y='160' font-size='13' fill='#374151' text-anchor='start'>Căn hộ đích (đang trống) *</text>
+<rect x='714' y='168' width='442' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='724' y='189' font-size='12' fill='#9ca3af' text-anchor='start'>Chọn căn hộ ▾</text>
+<text x='714' y='230' font-size='13' fill='#374151' text-anchor='start'>Nhân khẩu chuyển sang hộ mới *</text>
+<text x='724' y='260' font-size='13' fill='#1f2937' text-anchor='start'>☑ Trần Minh Khôi (Con)</text>
+<text x='724' y='286' font-size='13' fill='#1f2937' text-anchor='start'>☑ Đỗ Thu Hà (Con dâu)</text>
+<text x='724' y='312' font-size='13' fill='#1f2937' text-anchor='start'>☐ Nguyễn Thị Lan (Vợ)</text>
+<text x='714' y='350' font-size='13' fill='#374151' text-anchor='start'>Chủ hộ mới (thuộc danh sách trên) *</text>
+<rect x='714' y='358' width='442' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='724' y='379' font-size='12' fill='#9ca3af' text-anchor='start'>Trần Minh Khôi ▾</text>
+<text x='714' y='420' font-size='13' fill='#374151' text-anchor='start'>Ngày lập hộ mới *</text>
+<rect x='714' y='428' width='442' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='724' y='449' font-size='12' fill='#9ca3af' text-anchor='start'>dd/MM/yyyy</text>
+<rect x='1010' y='590' width='60' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='1040.0' y='611' font-size='13' fill='#1f2937' text-anchor='middle'>Hủy</text>
+<rect x='1080' y='590' width='80' height='32' rx='4' fill='#1e3a8a' stroke='#1e3a8a'/>
+<text x='1120.0' y='611' font-size='13' fill='#ffffff' text-anchor='middle'>Đồng ý</text>
+<circle cx='262' cy='470' r='11' fill='#dc2626'/>
+<text x='262' y='475' font-size='12' fill='#ffffff' font-weight='700' text-anchor='middle'>1</text>
+<text x='280' y='475' font-size='12' fill='#b91c1c' text-anchor='start'>Chọn người đã chuyển đi / đã mất → backend báo lỗi.</text>
+<circle cx='262' cy='500' r='11' fill='#dc2626'/>
+<text x='262' y='505' font-size='12' fill='#ffffff' font-weight='700' text-anchor='middle'>2</text>
+<text x='280' y='505' font-size='12' fill='#b91c1c' text-anchor='start'>Căn hộ đích đã có hộ hiệu lực → báo lỗi BR01.</text>
+<circle cx='262' cy='530' r='11' fill='#dc2626'/>
+<text x='262' y='535' font-size='12' fill='#ffffff' font-weight='700' text-anchor='middle'>3</text>
+<text x='280' y='535' font-size='12' fill='#b91c1c' text-anchor='start'>Danh sách tách phải gồm chủ hộ mới; không có chủ hộ hiện tại.</text>
+</svg>

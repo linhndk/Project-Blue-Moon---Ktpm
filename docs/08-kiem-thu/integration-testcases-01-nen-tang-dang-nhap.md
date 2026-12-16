@@ -1,0 +1,20 @@
+# Integration test case – Phần 1: Nền tảng, Đăng nhập & Phân quyền
+
+> Người viết: **Nguyễn Văn Lưu (Người 1)** · Kiểm thử cả luồng qua API thật + PostgreSQL 16.
+> Test tự động tương ứng: `backend/tests/integration/test_sprint1_e2e.py::test_sprint1_identity_casbin_and_households_e2e` (fixture `client` chạy `alembic downgrade base` → `upgrade head`, seed bằng `seed_session`, chỉ chạy khi có biến môi trường `BLUEMOON_INTEGRATION_DB_URL`).
+> Cột cuối ghi rõ ca có nằm trong hàm test tự động hay chỉ đề xuất. Kết quả chạy 14/12/2026 (PostgreSQL trong Docker, `uv run pytest tests/integration/test_sprint1_e2e.py`): hàm test **pass** nên 9 ca IT-N1-01…09 **đạt**; ca IT-N1-10 chưa có test tự động — xem `ket-qua/01-nen-tang-dang-nhap.md`.
+
+| Mã | Luồng | Các bước | Kết quả mong đợi | Có trong test tự động? |
+|---|---|---|---|---|
+| IT-N1-01 | Đăng nhập ADMIN bằng tài khoản seed (UC01) | 1. Chạy migration + `seed_session` · 2. `POST /api/v1/auth/jwt/login` với `admin@bluemoon-fms.local` / `BlueMoon@Admin2026!` | 200; trả `access_token` dùng được cho các request sau; nhật ký có bản ghi `LOGIN` cho tài khoản ADMIN | Có (bước 1) |
+| IT-N1-02 | Tách nhiệm vụ: ADMIN không được xem hộ khẩu (BR06) | Dùng token ADMIN gọi `GET /api/v1/ho-khau` | 403 — ADMIN không có policy `GET /api/v1/ho-khau` trong `CASBIN_RULE` | Có (bước 1) |
+| IT-N1-03 | ADMIN tạo tài khoản Tổ trưởng và Kế toán (UC03) | `POST /api/v1/admin/users` lần lượt với `vai_tro = TO_TRUONG` và `KE_TOAN` (mật khẩu `UserPass123`) | Cả hai trả 201; mỗi tài khoản có thêm bản ghi `g` (gán vai trò) trong `CASBIN_RULE`; nhật ký ghi `CREATE` cho `TAI_KHOAN:{id}` | Có (bước 2) |
+| IT-N1-04 | Khóa tài khoản sau 5 lần sai mật khẩu (NFR01) | Gọi `POST /api/v1/auth/jwt/login` với `ketoan@bluemoon-fms.local` / `WrongPass1` 5 lần | Lần 1–4: 401 "Email hoặc mật khẩu không đúng."; lần 5: 403 "Tài khoản tạm khóa 15 phút do đăng nhập sai quá 5 lần."; `TAI_KHOAN.locked_until` = now + 15 phút | Có (bước 3) |
+| IT-N1-05 | ADMIN mở khóa tài khoản rồi tài khoản đó đăng nhập lại | `PATCH /api/v1/admin/users/{kt_id}` body `{"is_active": true}`; sau đó `POST /api/v1/auth/jwt/login` với mật khẩu đúng | PATCH trả 200, `failed_attempts` về 0 và `locked_until` = NULL; đăng nhập lại thành công, nhận `access_token` | Có (bước 3–4) |
+| IT-N1-06 | Phân quyền ngược: Tổ trưởng không vào được API quản trị (BR06) | Dùng token TO_TRUONG gọi `GET /api/v1/admin/users` | 403 "Bạn không có quyền truy cập chức năng này theo chính sách PyCasbin." | Có (bước 4) |
+| IT-N1-07 | Che CCCD theo vai trò khi xem hộ khẩu (NFR02) | `GET /api/v1/ho-khau/{hk_id}` bằng token TO_TRUONG, sau đó bằng token KE_TOAN | TO_TRUONG thấy `so_cccd = "001085012345"`; KE_TOAN thấy `so_cccd = "********2345"`; cả hai đều 200 | Có (bước 6) |
+| IT-N1-08 | CCCD được mã hóa trong CSDL và không lộ trong nhật ký | Đọc `NHAN_KHAU.so_cccd_enc`, `so_cccd_last4` và toàn bộ `NHAT_KY_TRUY_CAP.du_lieu_thay_doi` bằng SQLAlchemy | `so_cccd_enc` khác NULL, bắt đầu bằng `v1:` và **không** chứa `001085012345`; `so_cccd_last4 = "2345"`; không dòng nhật ký nào chứa số CCCD thô | Có (bước 6) |
+| IT-N1-09 | Đăng xuất thu hồi phiên tức thì (UC02) | `POST /api/v1/auth/logout` với token TO_TRUONG, sau đó gọi `GET /api/v1/auth/me` bằng chính token đó | Logout trả 204; `PHIEN_DANG_NHAP.revoked_at` được đặt; `/auth/me` trả 401 "Phiên làm việc đã hết hạn do không thao tác hoặc bị thu hồi."; nhật ký có `LOGOUT` | Có (bước 7) |
+| IT-N1-10 | Đổi mật khẩu thu hồi mọi phiên đang mở (UC02) | `POST /api/v1/auth/change-password` body `{"old_password": "UserPass123", "new_password": "NewPass2026"}`; sau đó dùng token cũ gọi `/api/v1/auth/me` và thử đăng nhập bằng mật khẩu cũ | Đổi mật khẩu trả 204; mọi phiên cũ bị 401; đăng nhập bằng mật khẩu cũ thất bại, bằng mật khẩu mới thành công; mật khẩu yếu (không có chữ hoa/số) bị 422 | Chưa – đề xuất bổ sung (use case `change_password` đã có, chưa có test tích hợp) |
+
+**Tổng:** 10 ca · 9 ca có trong `test_sprint1_e2e.py` (đã chạy 14/12/2026: **9 đạt**) · 1 ca đề xuất bổ sung (chưa chạy).

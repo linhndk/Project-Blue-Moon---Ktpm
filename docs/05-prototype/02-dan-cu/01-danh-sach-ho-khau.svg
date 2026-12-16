@@ -1,0 +1,82 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='760' viewBox='0 0 1200 760' font-family='Segoe UI, Arial, sans-serif'>
+<rect width='1200' height='760' fill='#f5f6f8'/>
+<rect x='0' y='0' width='1200' height='56' rx='0' fill='#1e3a8a' stroke='#1e3a8a'/>
+<text x='24' y='35' font-size='20' fill='#ffffff' font-weight='700' text-anchor='start'>BlueMoon-FMS</text>
+<text x='1176' y='35' font-size='13' fill='#dbeafe' text-anchor='end'>Nguyễn Văn A (TO_TRUONG)  ▾  Đăng xuất</text>
+<rect x='0' y='56' width='220' height='704' rx='0' fill='#ffffff' stroke='#e5e7eb'/>
+<text x='28' y='98' font-size='14' fill='#374151' text-anchor='start'>Tổng quan</text>
+<rect x='8' y='118' width='204' height='38' rx='4' fill='#e0e7ff' stroke='#e0e7ff'/>
+<text x='28' y='142' font-size='14' fill='#1e3a8a' font-weight='700' text-anchor='start'>Hộ khẩu &amp; Căn hộ</text>
+<text x='28' y='186' font-size='14' fill='#374151' text-anchor='start'>Tạm trú / Tạm vắng</text>
+<text x='244' y='96' font-size='22' fill='#111827' font-weight='700' text-anchor='start'>Hộ khẩu &amp; Căn hộ</text>
+<rect x='1000' y='74' width='166' height='32' rx='4' fill='#1e3a8a' stroke='#1e3a8a'/>
+<text x='1083.0' y='95' font-size='13' fill='#ffffff' text-anchor='middle'>+ Lập hộ khẩu mới</text>
+<rect x='872' y='74' width='118' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='931.0' y='95' font-size='13' fill='#1f2937' text-anchor='middle'>Thêm căn hộ</text>
+<rect x='728' y='74' width='134' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='795.0' y='95' font-size='13' fill='#1f2937' text-anchor='middle'>Nhập từ Excel</text>
+<rect x='552' y='74' width='166' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='635.0' y='95' font-size='13' fill='#1f2937' text-anchor='middle'>Xuất Excel Dân cư</text>
+<rect x='244' y='120' width='300' height='40' rx='0' fill='#f5f6f8' stroke='#f5f6f8'/>
+<text x='250' y='145' font-size='14' fill='#1e3a8a' font-weight='700' text-anchor='start'>Hộ khẩu &amp; Căn hộ</text>
+<line x1='244' y1='156' x2='392' y2='156' stroke='#1e3a8a' stroke-width='3'/>
+<text x='420' y='145' font-size='14' fill='#6b7280' text-anchor='start'>Tra cứu Nhân khẩu</text>
+<text x='244' y='176' font-size='13' fill='#374151' text-anchor='start'></text>
+<rect x='244' y='184' width='560' height='32' rx='4' fill='#ffffff' stroke='#9aa4b2'/>
+<text x='254' y='205' font-size='12' fill='#9ca3af' text-anchor='start'>Tìm theo số căn hộ (A101), mã hộ (HK-A101) hoặc tên chủ hộ...</text>
+<rect x='244' y='236' width='930' height='172' rx='4' fill='#ffffff' stroke='#c9ced6'/>
+<rect x='244' y='236' width='930' height='36' rx='4' fill='#eef2f7' stroke='#c9ced6'/>
+<text x='254' y='259' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Mã hộ khẩu</text>
+<text x='384' y='259' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Căn hộ</text>
+<text x='474' y='259' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Diện tích (m²)</text>
+<text x='594' y='259' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Chủ hộ</text>
+<text x='774' y='259' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Ngày lập</text>
+<text x='894' y='259' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Trạng thái</text>
+<text x='1024' y='259' font-size='13' fill='#111827' font-weight='700' text-anchor='start'>Thao tác</text>
+<line x1='244' y1='272' x2='1174' y2='272' stroke='#e5e7eb'/>
+<text x='254' y='294' font-size='13' fill='#1f2937' text-anchor='start'>HK-A101</text>
+<text x='384' y='294' font-size='13' fill='#1f2937' text-anchor='start'>A101</text>
+<text x='474' y='294' font-size='13' fill='#1f2937' text-anchor='start'>75.50</text>
+<text x='594' y='294' font-size='13' fill='#1f2937' text-anchor='start'>Trần Văn Bình</text>
+<text x='774' y='294' font-size='13' fill='#1f2937' text-anchor='start'>17/11/2026</text>
+<rect x='892' y='280' width='76.0' height='20' rx='3' fill='#e8f5e9' stroke='#a5d6a7'/>
+<text x='900' y='294' font-size='12' fill='#14532d' text-anchor='start'>Hiệu lực</text>
+<text x='1024' y='294' font-size='13' fill='#1d4ed8' text-anchor='start'>Chi tiết</text>
+<line x1='244' y1='306' x2='1174' y2='306' stroke='#e5e7eb'/>
+<text x='254' y='328' font-size='13' fill='#1f2937' text-anchor='start'>HK-A102</text>
+<text x='384' y='328' font-size='13' fill='#1f2937' text-anchor='start'>A102</text>
+<text x='474' y='328' font-size='13' fill='#1f2937' text-anchor='start'>68.00</text>
+<text x='594' y='328' font-size='13' fill='#1f2937' text-anchor='start'>Lê Thị Hoa</text>
+<text x='774' y='328' font-size='13' fill='#1f2937' text-anchor='start'>17/11/2026</text>
+<rect x='892' y='314' width='76.0' height='20' rx='3' fill='#e8f5e9' stroke='#a5d6a7'/>
+<text x='900' y='328' font-size='12' fill='#14532d' text-anchor='start'>Hiệu lực</text>
+<text x='1024' y='328' font-size='13' fill='#1d4ed8' text-anchor='start'>Chi tiết</text>
+<line x1='244' y1='340' x2='1174' y2='340' stroke='#e5e7eb'/>
+<text x='254' y='362' font-size='13' fill='#1f2937' text-anchor='start'>HK-B205</text>
+<text x='384' y='362' font-size='13' fill='#1f2937' text-anchor='start'>B205</text>
+<text x='474' y='362' font-size='13' fill='#1f2937' text-anchor='start'>90.20</text>
+<text x='594' y='362' font-size='13' fill='#1f2937' text-anchor='start'>Phạm Minh Quân</text>
+<text x='774' y='362' font-size='13' fill='#1f2937' text-anchor='start'>18/11/2026</text>
+<rect x='892' y='348' width='76.0' height='20' rx='3' fill='#e8f5e9' stroke='#a5d6a7'/>
+<text x='900' y='362' font-size='12' fill='#14532d' text-anchor='start'>Hiệu lực</text>
+<text x='1024' y='362' font-size='13' fill='#1d4ed8' text-anchor='start'>Chi tiết</text>
+<line x1='244' y1='374' x2='1174' y2='374' stroke='#e5e7eb'/>
+<text x='254' y='396' font-size='13' fill='#1f2937' text-anchor='start'>HK-B301</text>
+<text x='384' y='396' font-size='13' fill='#1f2937' text-anchor='start'>B301</text>
+<text x='474' y='396' font-size='13' fill='#1f2937' text-anchor='start'>55.00</text>
+<text x='594' y='396' font-size='13' fill='#1f2937' text-anchor='start'>—</text>
+<text x='774' y='396' font-size='13' fill='#1f2937' text-anchor='start'>01/10/2026</text>
+<rect x='892' y='382' width='68.5' height='20' rx='3' fill='#f3f4f6' stroke='#d1d5db'/>
+<text x='900' y='396' font-size='12' fill='#374151' text-anchor='start'>Đã đóng</text>
+<text x='1024' y='396' font-size='13' fill='#1d4ed8' text-anchor='start'>Chi tiết</text>
+<text x='1176' y='440' font-size='13' fill='#374151' text-anchor='end'>‹ 1 ›   10 / trang</text>
+<circle cx='260' cy='500' r='11' fill='#dc2626'/>
+<text x='260' y='505' font-size='12' fill='#ffffff' font-weight='700' text-anchor='middle'>1</text>
+<text x='278' y='505' font-size='12' fill='#b91c1c' text-anchor='start'>Chỉ Tổ trưởng thấy 4 nút. Nhập từ Excel thuộc phần Người 4, Xuất Excel Dân cư thuộc Người 5.</text>
+<circle cx='260' cy='530' r='11' fill='#dc2626'/>
+<text x='260' y='535' font-size='12' fill='#ffffff' font-weight='700' text-anchor='middle'>2</text>
+<text x='278' y='535' font-size='12' fill='#b91c1c' text-anchor='start'>Bấm &#x27;Chi tiết&#x27; mở ngăn kéo chi tiết hộ (màn hình 03).</text>
+<circle cx='260' cy='560' r='11' fill='#dc2626'/>
+<text x='260' y='565' font-size='12' fill='#ffffff' font-weight='700' text-anchor='middle'>3</text>
+<text x='278' y='565' font-size='12' fill='#b91c1c' text-anchor='start'>Kế toán chỉ thấy tab này (không có tab Tra cứu Nhân khẩu), không có nút thao tác.</text>
+</svg>
