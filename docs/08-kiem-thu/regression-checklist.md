@@ -76,3 +76,16 @@
 - [ ] Đối chiếu bản in phiếu với chi tiết hiển thị và công nợ sau khi thu.
 - [ ] Hủy phiếu với lý do hợp lệ, kiểm tra trạng thái và số dư hoàn lại.
 - [ ] Khóa đợt, kiểm tra chặn thu mới và hủy phiếu có phân bổ vào đợt đó.
+
+
+## Phần 4 – Phương tiện, chỉ số và nhập Excel (Khanh)
+
+- [ ] Kiểm tra đăng ký xe cho hộ hiệu lực và chặn biển đang gửi bị trùng.
+- [ ] Ngưng gửi một xe và kiểm tra xe vẫn truy được theo trạng thái đã hủy.
+- [ ] Tìm theo biển số hoặc căn hộ và đối chiếu kết quả.
+- [ ] Nhập và cập nhật chỉ số theo căn hộ, dịch vụ và kỳ.
+- [ ] Chặn chỉ số mới nhỏ hơn chỉ số cũ và kiểm tra lại bản ghi đã lưu.
+- [ ] Tải và mở mẫu dân cư, xe, chỉ số và nợ đầu kỳ.
+- [ ] Kiểm tra tệp có dòng sai, xác nhận lỗi theo dòng và không ghi dở.
+- [ ] Chạy dry-run rồi nhập chính thức, đối soát số hộ, xe và số tiền nợ.
+- [ ] Chạy lại Sprint 2 và Sprint 4 trên PostgreSQL test và lưu kết quả.

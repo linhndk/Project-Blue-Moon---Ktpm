@@ -73,6 +73,25 @@
 | Tổng hợp API / giao diện | [docs/11-tong-hop/api-02-dan-cu.md](docs/11-tong-hop/api-02-dan-cu.md), [docs/11-tong-hop/ui-02-dan-cu.md](docs/11-tong-hop/ui-02-dan-cu.md) |
 | Slide (3 trang) | [slides/02-dan-cu.md](slides/02-dan-cu.md) |
 
+## Nội dung – Phần 4 của Khanh về xe, chỉ số và nhập Excel
+
+| Mã nguồn | Đường dẫn |
+|---|---|
+| Xe và chỉ số | `backend/app/modules/billing/application/vehicles_meters.py` |
+| Nhập dân cư và tồn đầu kỳ | `backend/app/modules/residence/application/resident_import.py`, `backend/app/modules/billing/application/opening_debt_import.py` |
+| Giao diện | `frontend/src/features/billing/`, `frontend/src/features/residence/ResidenceImportModal.tsx` |
+| Kiểm thử tự động | `backend/tests/unit/`, `backend/tests/integration/test_sprint2_e2e.py`, `backend/tests/integration/test_sprint4_e2e.py` |
+
+| Tài liệu | File |
+|---|---|
+| Ghi chú đọc hiểu | [Phần 4](docs/doc-hieu/04-xe-chi-so-import.md) |
+| User Stories | [Xe, chỉ số, nhập đầu kỳ](docs/04-user-stories/04-xe-chi-so-import.md) |
+| Danh mục API và UI | [API](docs/11-tong-hop/api-04-xe-chi-so-import.md), [UI](docs/11-tong-hop/ui-04-xe-chi-so-import.md) |
+| Prototype và thiết kế | [5 màn hình](docs/05-prototype/04-xe-chi-so-import/README.md), [Sơ đồ tuần tự](docs/06-uml/sequence.md), [ERD](docs/07-database/erd.md) |
+| Ca kiểm thử | [Chức năng](docs/08-kiem-thu/functional-testcases-04-xe-chi-so-import.md), [Giao diện](docs/08-kiem-thu/ui-testcases-04-xe-chi-so-import.md), [Tích hợp](docs/08-kiem-thu/integration-testcases-04-xe-chi-so-import.md) |
+| Dữ liệu và kết quả | [Ba tệp Excel giả](docs/08-kiem-thu/test-data/test-data.md), [Kết quả](docs/08-kiem-thu/ket-qua/04-xe-chi-so-import.md), [Ảnh kiểm thử](docs/08-kiem-thu/evidence/evidence.md) |
+| Slide | [BlueMoon.pptx](slides/BlueMoon.pptx) |
+
 ## Nội dung – Phần 5: Tạm trú/vắng, Báo cáo & Triển khai (Người 5 – Đỗ Tuấn Anh)
 
 ### Mã nguồn đã đọc (giữ nguyên từ repo tham khảo)
