@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from "./app/authContext";
 import { AdminPage } from "./features/admin/AdminPage";
 import { LoginPage } from "./features/auth/LoginPage";
 import { BillingPage } from "./features/billing/BillingPage";
+import { ChatAssistant } from "./features/chat/ChatAssistant";
 import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { HouseholdsPage } from "./features/residence/HouseholdsPage";
 import { TempResidencePage } from "./features/residence/TempResidencePage";
@@ -24,6 +25,11 @@ function RequireAuth({ children }: { children: ReactNode }) {
     return <Navigate to="/login" replace />;
   }
   return <>{children}</>;
+}
+
+function AuthenticatedChat() {
+  const { user } = useAuth();
+  return user ? <ChatAssistant key={user.id} /> : null;
 }
 
 function RequireRole({ roles, children }: { roles: string[]; children: ReactNode }) {
@@ -110,6 +116,7 @@ export function App() {
                     <Route path="*" element={<NotFoundView />} />
                   </Routes>
                 </AppLayout>
+                <AuthenticatedChat />
               </RequireAuth>
             }
           />
