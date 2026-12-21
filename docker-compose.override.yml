@@ -1,0 +1,80 @@
+services:
+  nginx:
+    container_name: bluemoon_ktpm_nginx
+
+  api:
+    container_name: bluemoon_ktpm_api
+    secrets: !reset []
+    volumes:
+      - api_local_secrets:/run/secrets:ro
+    depends_on:
+      prepare_local_secrets:
+        condition: service_completed_successfully
+
+  db:
+    container_name: bluemoon_ktpm_db
+
+  loki:
+    container_name: bluemoon_ktpm_loki
+
+  promtail:
+    container_name: bluemoon_ktpm_promtail
+
+  prometheus:
+    container_name: bluemoon_ktpm_prometheus
+
+  postgres_exporter:
+    container_name: bluemoon_ktpm_pg_exporter
+    secrets: !reset []
+    volumes:
+      - exporter_local_secrets:/run/secrets:ro
+    depends_on:
+      prepare_local_secrets:
+        condition: service_completed_successfully
+
+  grafana:
+    container_name: bluemoon_ktpm_grafana
+    secrets: !reset []
+    volumes:
+      - grafana_local_secrets:/run/secrets:ro
+    depends_on:
+      prometheus:
+        condition: service_started
+      loki:
+        condition: service_started
+      prepare_local_secrets:
+        condition: service_completed_successfully
+
+  prepare_local_secrets:
+    image: python:3.12-slim
+    network_mode: none
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./secrets:/source:ro
+      - api_local_secrets:/api
+      - grafana_local_secrets:/grafana
+      - exporter_local_secrets:/exporter
+    command:
+      - sh
+      - -ec
+      - |
+        install -d -m 0700 -o 10001 -g 10001 /api
+        for name in cccd_enc_key cccd_hmac_key jwt_secret db_password smtp_password; do
+          install -m 0400 -o 10001 -g 10001 "/source/$$name" "/api/$$name"
+        done
+        if [ -f /source/gemini_api_key ]; then
+          install -m 0400 -o 10001 -g 10001 /source/gemini_api_key /api/gemini_api_key
+        else
+          rm -f /api/gemini_api_key
+        fi
+        install -d -m 0700 -o 472 -g 472 /grafana
+        install -m 0400 -o 472 -g 472 /source/grafana_admin_password /grafana/grafana_admin_password
+        install -d -m 0700 -o 65534 -g 65534 /exporter
+        install -m 0400 -o 65534 -g 65534 /source/db_password /exporter/db_password
+
+volumes:
+  api_local_secrets:
+  grafana_local_secrets:
+  exporter_local_secrets:

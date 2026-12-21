@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -37,6 +38,9 @@ class Settings(BaseSettings):
     login_max_failed_attempts: int = 5
     login_lockout_minutes: int = 15
 
+    gemini_model: str = Field(
+        default="gemini-3.5-flash-lite", pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    )
     secrets_dir: str = "/run/secrets"
     casbin_model_path: str = str(Path(__file__).with_name("casbin_model.conf"))
 
