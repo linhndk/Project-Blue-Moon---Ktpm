@@ -14,7 +14,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import { apiClient } from "../../app/apiClient";
 import { useAuth } from "../../app/authContext";
-import { ChatAssistant } from "../../features/chat/ChatAssistant";
 import { useSystemConfig } from "../api/systemConfig";
 import { ROLE_LABELS } from "../utils/format";
 
@@ -116,8 +115,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
           {children}
         </Content>
       </Layout>
-
-      {user && <ChatAssistant key={user.id} />}
 
       <Modal
         title="Đổi mật khẩu"

@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
-const FEATURES = ["admin", "auth", "billing", "dashboard", "residence"];
+const FEATURES = ["admin", "auth", "billing", "chat", "dashboard", "residence"];
 
 const featureBoundaryConfigs = FEATURES.map((feature) => {
   const forbidden = FEATURES.filter((other) => other !== feature).flatMap((other) => [

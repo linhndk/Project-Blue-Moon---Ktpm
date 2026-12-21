@@ -195,7 +195,7 @@ export function ChatAssistant() {
           ))}
           {pending && (
             <div className="bm-chat-bubble bm-chat-assistant bm-chat-pending" role="status">
-              <Spin size="small" /> <span>Gemini đang trả lời…</span>
+              <Spin size="small" /> <span>Đang soạn phản hồi…</span>
             </div>
           )}
           {error && <Alert type="error" showIcon message={error} />}
