@@ -62,7 +62,7 @@ def test_chat_forwards_valid_image_and_rejects_mismatched_type() -> None:
     with patch.object(chat, "_generate") as generate:
         generate.return_value = {"candidates": [{"content": {"parts": [{"text": "Ảnh PNG"}]}}]}
         response = client.post("/api/v1/chat", json={"messages": [message]})
-        assert response.json() == {"reply": "Ảnh PNG"}
+        assert response.json() == {"reply": "Chào senpai!\n\nẢnh PNG"}
         assert generate.call_args.args[1]["contents"] == [
             {
                 "role": "user",
@@ -72,6 +72,18 @@ def test_chat_forwards_valid_image_and_rejects_mismatched_type() -> None:
                 ],
             }
         ]
+
+        response = client.post(
+            "/api/v1/chat",
+            json={
+                "messages": [
+                    message,
+                    {"role": "assistant", "text": "Chào senpai!\n\nẢnh PNG"},
+                    {"role": "user", "text": "Mô tả thêm"},
+                ]
+            },
+        )
+        assert response.json() == {"reply": "Ảnh PNG"}
 
         generate.reset_mock()
         image["mime_type"] = "image/jpeg"

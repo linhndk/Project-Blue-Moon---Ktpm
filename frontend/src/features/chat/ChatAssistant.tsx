@@ -1,5 +1,14 @@
-import { CloseOutlined, MessageOutlined, PlusOutlined, SendOutlined } from "@ant-design/icons";
-import { Alert, Button, Drawer, FloatButton, Input, Spin, Typography } from "antd";
+import {
+  ArrowRightOutlined,
+  CloseOutlined,
+  FileTextOutlined,
+  MessageOutlined,
+  PlusOutlined,
+  SendOutlined,
+  ThunderboltOutlined,
+  WalletOutlined,
+} from "@ant-design/icons";
+import { Alert, Button, Drawer, FloatButton, Input, Spin, type GetRef } from "antd";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
 import { apiClient } from "../../app/apiClient";
@@ -29,6 +38,7 @@ export function ChatAssistant() {
   const [pending, setPending] = useState<ChatMessage | null>(null);
   const [error, setError] = useState("");
   const imageInput = useRef<HTMLInputElement>(null);
+  const composer = useRef<GetRef<typeof Input.TextArea>>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const request = useRef<AbortController | null>(null);
 
@@ -99,6 +109,7 @@ export function ChatAssistant() {
   return (
     <>
       <FloatButton
+        className="bm-chat-launcher"
         icon={<MessageOutlined />}
         type="primary"
         aria-label="Mở trợ lý AI"
@@ -106,34 +117,72 @@ export function ChatAssistant() {
         onClick={() => setOpen(true)}
       />
       <Drawer
-        title="Trợ lý AI"
+        rootClassName="bm-chat"
+        title={
+          <div className="bm-chat-heading">
+            <span className="bm-chat-mark"><ThunderboltOutlined aria-hidden="true" /></span>
+            <span>Trợ lý AI</span>
+          </div>
+        }
         open={open}
-        width="min(100vw, 460px)"
+        width="min(100vw, 480px)"
+        closable={false}
         onClose={() => setOpen(false)}
-        styles={{ body: { padding: 0, display: "flex", flexDirection: "column" } }}
         extra={
-          <Button
-            type="text"
-            disabled={busy || (!messages.length && !draft && !image)}
-            onClick={() => {
-              setMessages([]);
-              setDraft("");
-              setImage(undefined);
-              setError("");
-            }}
-          >
-            Chat mới
-          </Button>
+          <div className="bm-chat-toolbar">
+            <Button
+              type="text"
+              className="bm-chat-reset"
+              disabled={busy || (!messages.length && !draft && !image)}
+              onClick={() => {
+                setMessages([]);
+                setDraft("");
+                setImage(undefined);
+                setError("");
+                composer.current?.focus();
+              }}
+            >
+              Chat mới
+            </Button>
+            <Button
+              type="text"
+              className="bm-chat-close"
+              icon={<CloseOutlined />}
+              aria-label="Đóng trợ lý AI"
+              onClick={() => setOpen(false)}
+            />
+          </div>
         }
       >
         <div className="bm-chat-history" role="log" aria-label="Lịch sử trò chuyện" aria-live="polite">
           {messages.length === 0 && !pending && (
             <div className="bm-chat-welcome">
-              <MessageOutlined aria-hidden="true" />
-              <Typography.Title level={4}>Chào senpai!</Typography.Title>
-              <Typography.Text type="secondary">
-                Hỏi về cách dùng BlueMoon hoặc một chủ đề khác.
-              </Typography.Text>
+              <span className="bm-chat-mark bm-chat-mark-large">
+                <MessageOutlined aria-hidden="true" />
+              </span>
+              <h2>Bạn muốn hỏi gì?</h2>
+              <p>Hỏi về cách dùng BlueMoon hoặc một chủ đề bạn quan tâm.</p>
+              <div className="bm-chat-suggestions">
+                {[
+                  { icon: <WalletOutlined />, text: "Khoản thu được tính thế nào?" },
+                  { icon: <FileTextOutlined />, text: "Cách lập phiếu thu?" },
+                ].map(({ icon, text }) => (
+                  <Button
+                    key={text}
+                    className="bm-chat-suggestion"
+                    icon={icon}
+                    disabled={busy}
+                    onClick={() => {
+                      setDraft(text);
+                      setError("");
+                      composer.current?.focus();
+                    }}
+                  >
+                    <span>{text}</span>
+                    <ArrowRightOutlined aria-hidden="true" />
+                  </Button>
+                ))}
+              </div>
             </div>
           )}
           {(pending ? [...messages, pending] : messages).map((item, index) => (
@@ -141,11 +190,11 @@ export function ChatAssistant() {
               {item.image && (
                 <img className="bm-chat-image" src={`data:${item.image.mime_type};base64,${item.image.data}`} alt="Ảnh đính kèm" />
               )}
-              {item.text}
+              <span>{item.text}</span>
             </div>
           ))}
           {pending && (
-            <div className="bm-chat-bubble bm-chat-assistant">
+            <div className="bm-chat-bubble bm-chat-assistant bm-chat-pending" role="status">
               <Spin size="small" /> <span>Gemini đang trả lời…</span>
             </div>
           )}
@@ -166,6 +215,8 @@ export function ChatAssistant() {
             </div>
           )}
           <Input.TextArea
+            ref={composer}
+            variant="borderless"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder="Nhập câu hỏi"
@@ -183,12 +234,14 @@ export function ChatAssistant() {
               hidden
             />
             <Button
+              className="bm-chat-add"
               icon={<PlusOutlined />}
               aria-label="Thêm ảnh"
               disabled={busy}
               onClick={() => imageInput.current?.click()}
             />
             <Button
+              className="bm-chat-send"
               type="primary"
               htmlType="submit"
               icon={<SendOutlined />}
