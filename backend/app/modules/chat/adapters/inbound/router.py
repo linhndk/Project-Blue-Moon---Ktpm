@@ -70,6 +70,9 @@ def build_chat_router(chat: ChatPort) -> APIRouter:
             turns.append(turn)
         if turns[-1]["role"] != "user":
             raise ValidationError("Hãy nhập câu hỏi mới cho trợ lý.")
-        return ChatResponse(reply=chat.reply(turns))
+        answer = chat.reply(turns)
+        if len(turns) == 1 and not answer.casefold().startswith("chào senpai!"):
+            answer = f"Chào senpai!\n\n{answer}"
+        return ChatResponse(reply=answer[:8000])
 
     return router
