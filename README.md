@@ -140,3 +140,23 @@ uv run pytest tests/unit/test_residence_and_identity.py tests/unit/test_residenc
 Repo này chỉ chứa phần Dân cư nên muốn chạy test cần mã nguồn đầy đủ của repo tham khảo. Kết quả nhóm đã chạy: **6 passed, 1 skipped** (xem `docs/08-kiem-thu/ket-qua/02-dan-cu.md`).
 
 Dữ liệu trong tài liệu (họ tên, CCCD, email) đều là **dữ liệu giả**.
+
+## Trợ lý AI Gemini
+
+Sau khi đăng nhập, dùng nút **Trợ lý AI** ở góc dưới bên phải. Trợ lý trả lời câu hỏi chung và hướng dẫn sử dụng BlueMoon. Nội dung chat được gửi đến Google Gemini. Chỉ nhập thông tin phù hợp để chia sẻ với dịch vụ AI.
+
+Để bật trên Docker Desktop, tạo khóa trong [Google AI Studio](https://aistudio.google.com/apikey) và lưu khóa ở một dòng trong `secrets/gemini_api_key`. Tệp nằm trong thư mục secrets đã được Git bỏ qua. Từ gốc repo, chạy trong PowerShell:
+
+```powershell
+if (-not (Test-Path .\secrets\gemini_api_key)) { New-Item -ItemType File .\secrets\gemini_api_key }
+notepad .\secrets\gemini_api_key
+```
+
+Lưu khóa và đóng cửa sổ soạn thảo. Cấu hình Docker cục bộ `docker-compose.override.yml` cấp tệp riêng cho backend. Sau khi thêm hoặc đổi khóa, chạy:
+
+```powershell
+docker compose up -d --build
+docker compose restart api
+```
+
+Mặc định dùng `gemini-3.5-flash-lite`. Đặt biến cấu hình `GEMINI_MODEL` trong `.env` nếu tài khoản của bạn dùng model Gemini khác. Khi triển khai ngoài Docker Desktop, cung cấp tệp khóa tại `/run/secrets/gemini_api_key` với quyền đọc cho tiến trình API.
