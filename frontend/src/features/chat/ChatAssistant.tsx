@@ -130,7 +130,7 @@ export function ChatAssistant() {
           {messages.length === 0 && !pending && (
             <div className="bm-chat-welcome">
               <MessageOutlined aria-hidden="true" />
-              <Typography.Title level={4}>Bạn muốn hỏi gì?</Typography.Title>
+              <Typography.Title level={4}>Chào senpai!</Typography.Title>
               <Typography.Text type="secondary">
                 Hỏi về cách dùng BlueMoon hoặc một chủ đề khác.
               </Typography.Text>
