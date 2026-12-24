@@ -1,3 +1,4 @@
+import { t, translateDetail } from "../../app/preferences";
 import { PlusOutlined } from "@ant-design/icons";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { Alert, Button, DatePicker, Form, Input, InputNumber, Modal, Select, Space, Table, Upload } from "antd";
@@ -61,7 +62,7 @@ export function VehiclesMetersModals({
   return (
     <>
       <Modal
-        title="Đăng ký phương tiện mới"
+        title={t("Đăng ký phương tiện mới")}
         open={vehModalOpen}
         onCancel={onCloseVehModal}
         onOk={() => vehForm.submit()}
@@ -80,7 +81,7 @@ export function VehiclesMetersModals({
             })
           }
         >
-          <Form.Item label="Hộ khẩu" name="ho_khau_id" rules={[{ required: true }]}>
+          <Form.Item label={t("Hộ khẩu")} name="ho_khau_id" rules={[{ required: true }]}>
             <Select
               showSearch
               optionFilterProp="label"
@@ -90,26 +91,26 @@ export function VehiclesMetersModals({
               }))}
             />
           </Form.Item>
-          <Form.Item label="Loại xe" name="loai_xe" rules={[{ required: true }]}>
+          <Form.Item label={t("Loại xe")} name="loai_xe" rules={[{ required: true }]}>
             <Select
               options={[
-                { value: "XE_MAY", label: "Xe máy" },
-                { value: "O_TO", label: "Ô tô" },
-                { value: "XE_DIEN", label: "Xe điện" },
+                { value: "XE_MAY", label: t("Xe máy") },
+                { value: "O_TO", label: t("Ô tô") },
+                { value: "XE_DIEN", label: t("Xe điện") },
               ]}
             />
           </Form.Item>
-          <Form.Item label="Biển số" name="bien_so" rules={[{ required: true, min: 4 }]}>
+          <Form.Item label={t("Biển số")} name="bien_so" rules={[{ required: true, min: 4 }]}>
             <Input placeholder={sysCfg.sample_vehicle_hint} />
           </Form.Item>
-          <Form.Item label="Ngày bắt đầu gửi" name="ngay_bat_dau" rules={[{ required: true }]}>
+          <Form.Item label={t("Ngày bắt đầu gửi")} name="ngay_bat_dau" rules={[{ required: true }]}>
             <DatePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
           </Form.Item>
         </Form>
       </Modal>
 
       <Modal
-        title="Nhập / Cập nhật chỉ số dịch vụ"
+        title={t("Nhập / Cập nhật chỉ số dịch vụ")}
         open={meterModalOpen}
         onCancel={onCloseMeterModal}
         onOk={() => meterForm.submit()}
@@ -133,7 +134,7 @@ export function VehiclesMetersModals({
             })
           }
         >
-          <Form.Item label="Căn hộ" name="can_ho_id" rules={[{ required: true }]}>
+          <Form.Item label={t("Căn hộ")} name="can_ho_id" rules={[{ required: true }]}>
             <Select
               showSearch
               optionFilterProp="label"
@@ -141,30 +142,30 @@ export function VehiclesMetersModals({
             />
           </Form.Item>
           <Space style={{ width: "100%" }} size={12}>
-            <Form.Item label="Kỳ tháng" name="ky_thang" rules={[{ required: true }]}>
-              <Input placeholder={`VD: ${sysCfg.sample_period_hint}`} />
+            <Form.Item label={t("Kỳ tháng")} name="ky_thang" rules={[{ required: true }]}>
+              <Input placeholder={t("VD: {}", sysCfg.sample_period_hint)} />
             </Form.Item>
-            <Form.Item label="Dịch vụ" name="loai_dich_vu" rules={[{ required: true }]}>
+            <Form.Item label={t("Dịch vụ")} name="loai_dich_vu" rules={[{ required: true }]}>
               <Select
                 style={{ width: 150 }}
                 options={[
-                  { value: "DIEN", label: "Điện" },
-                  { value: "NUOC", label: "Nước" },
-                  { value: "INTERNET", label: "Internet" },
+                  { value: "DIEN", label: t("Điện") },
+                  { value: "NUOC", label: t("Nước") },
+                  { value: "INTERNET", label: t("Internet") },
                 ]}
               />
             </Form.Item>
           </Space>
           {watchMeterService === "INTERNET" ? (
-            <Form.Item label="Tên gói Internet" name="ghi_chu_goi">
-              <Input placeholder="VD: Gói tốc độ cao 100Mbps" />
+            <Form.Item label={t("Tên gói Internet")} name="ghi_chu_goi">
+              <Input placeholder={t("VD: Gói tốc độ cao 100Mbps")} />
             </Form.Item>
           ) : (
             <Space style={{ width: "100%" }} size={12}>
-              <Form.Item label="Chỉ số cũ" name="chi_so_cu" rules={[{ required: true }]}>
+              <Form.Item label={t("Chỉ số cũ")} name="chi_so_cu" rules={[{ required: true }]}>
                 <InputNumber min={0} />
               </Form.Item>
-              <Form.Item label="Chỉ số mới" name="chi_so_moi" rules={[{ required: true }]}>
+              <Form.Item label={t("Chỉ số mới")} name="chi_so_moi" rules={[{ required: true }]}>
                 <InputNumber min={0} />
               </Form.Item>
             </Space>
@@ -173,7 +174,7 @@ export function VehiclesMetersModals({
       </Modal>
 
       <Modal
-        title={importKind === "vehicles" ? "Nhập phương tiện từ Excel" : "Nhập chỉ số từ Excel"}
+        title={importKind === "vehicles" ? t("Nhập phương tiện từ Excel") : t("Nhập chỉ số từ Excel")}
         open={importKind !== null}
         onCancel={() => {
           setImportFile(null);
@@ -195,7 +196,7 @@ export function VehiclesMetersModals({
             setImportReport(null);
           }}
         >
-          <Button icon={<PlusOutlined />}>Chọn tệp .xlsx</Button>
+          <Button icon={<PlusOutlined />}>{t("Chọn tệp .xlsx")}</Button>
         </Upload>
 
         <Space style={{ marginTop: 16, marginBottom: 16 }}>
@@ -210,7 +211,7 @@ export function VehiclesMetersModals({
               )
             }
           >
-            Kiểm tra dữ liệu trước
+            {t("Kiểm tra dữ liệu trước")}
           </Button>
           <Button
             type="primary"
@@ -224,7 +225,7 @@ export function VehiclesMetersModals({
               )
             }
           >
-            Xác nhận nhập dữ liệu
+            {t("Xác nhận nhập dữ liệu")}
           </Button>
         </Space>
 
@@ -236,10 +237,10 @@ export function VehiclesMetersModals({
               style={{ marginBottom: 12 }}
               message={
                 importReport.committed
-                  ? `Đã nhập thành công ${importReport.imported_count} dòng.`
+                  ? t("Đã nhập thành công {} dòng.", importReport.imported_count)
                   : importReport.errors.length === 0
-                    ? `Hợp lệ ${importReport.imported_count}/${importReport.total_rows} dòng (chưa lưu vào hệ thống).`
-                    : `Phát hiện ${importReport.errors.length} lỗi.`
+                    ? t("Hợp lệ {}/{} dòng (chưa lưu vào hệ thống).", importReport.imported_count, importReport.total_rows)
+                    : t("Phát hiện {} lỗi.", importReport.errors.length)
               }
             />
             {importReport.errors.length > 0 && (
@@ -249,9 +250,9 @@ export function VehiclesMetersModals({
                 pagination={{ pageSize: 5 }}
                 dataSource={importReport.errors}
                 columns={[
-                  { title: "Dòng", dataIndex: "row_number", width: 70 },
-                  { title: "Cột", dataIndex: "field", width: 120 },
-                  { title: "Lỗi", dataIndex: "message" },
+                  { title: t("Dòng"), dataIndex: "row_number", width: 70 },
+                  { title: t("Cột"), dataIndex: "field", width: 120 },
+                  { title: t("Lỗi"), dataIndex: "message", render: (v) => translateDetail(v) },
                 ]}
               />
             )}

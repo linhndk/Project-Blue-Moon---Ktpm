@@ -27,7 +27,7 @@ export function useLoginAction() {
       setSession(data.access_token, data.user);
       navigate("/", { replace: true });
     } catch (err) {
-      if (axios.isAxiosError(err) && err.response?.data?.detail) {
+      if (axios.isAxiosError(err) && typeof err.response?.data?.detail === "string") {
         setErrorMsg(String(err.response.data.detail));
       } else {
         setErrorMsg("Không thể kết nối tới máy chủ. Vui lòng thử lại.");

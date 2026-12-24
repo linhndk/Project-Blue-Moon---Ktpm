@@ -1,3 +1,4 @@
+import { t } from "../../app/preferences";
 import { Alert, Button, Progress, Skeleton, Statistic, Table, Typography } from "antd";
 import { useNavigate } from "react-router-dom";
 
@@ -6,10 +7,10 @@ import { GENDER_LABELS, RESIDENT_STATUS_LABELS, formatVND } from "../../shared/u
 import { useDashboardData } from "./useDashboardData";
 
 const AGE_BUCKET_LABELS: Record<string, string> = {
-  "0-5": "Mầm non (0–5 tuổi)",
-  "6-17": "Học sinh (6–17 tuổi)",
-  "18-59": "Lao động (18–59 tuổi)",
-  "60+": "Cao tuổi (60+ tuổi)",
+  get "0-5"() { return t("Mầm non (0–5 tuổi)"); },
+  get "6-17"() { return t("Học sinh (6–17 tuổi)"); },
+  get "18-59"() { return t("Lao động (18–59 tuổi)"); },
+  get "60+"() { return t("Cao tuổi (60+ tuổi)"); },
 };
 
 export function DashboardPage() {
@@ -34,36 +35,36 @@ export function DashboardPage() {
   return (
     <div>
       <Typography.Title level={1} className="bm-page-title">
-        {isAdmin ? "Tổng quan hệ thống" : isKeToan ? "Tổng quan thu phí" : "Tổng quan dân cư"}
+        {isAdmin ? t("Tổng quan hệ thống") : isKeToan ? t("Tổng quan thu phí") : t("Tổng quan dân cư")}
       </Typography.Title>
       {healthQuery.isError && (
         <Alert
           type="warning"
           showIcon
           style={{ marginBottom: 20 }}
-          message="Không thể kết nối tới máy chủ. Vui lòng kiểm tra lại kết nối mạng."
+          message={t("Không thể kết nối tới máy chủ. Vui lòng kiểm tra lại kết nối mạng.")}
         />
       )}
 
       {failed.length ? (
-        <Alert type="error" showIcon message="Không tải được số liệu tổng quan."
-          action={<Button onClick={() => failed.forEach((query) => void query.refetch())}>Thử lại</Button>} />
+        <Alert type="error" showIcon message={t("Không tải được số liệu tổng quan.")}
+          action={<Button onClick={() => failed.forEach((query) => void query.refetch())}>{t("Thử lại")}</Button>} />
       ) : queries.some((query) => query.isPending) ? (
         <Skeleton active />
       ) : isAdmin ? (
         <div className="bm-kpi-grid">
           <div className="bm-kpi-item">
-            <Statistic title="Tổng tài khoản nội bộ" value={totalUsers} />
+            <Statistic title={t("Tổng tài khoản nội bộ")} value={totalUsers} />
           </div>
           <div className="bm-kpi-item">
-            <Statistic title="Tài khoản đang hoạt động" value={activeUsers} />
+            <Statistic title={t("Tài khoản đang hoạt động")} value={activeUsers} />
           </div>
           <div className="bm-kpi-item">
-            <Statistic title="Nhật ký hoạt động ghi nhận" value={totalAuditLogs} />
+            <Statistic title={t("Nhật ký hoạt động ghi nhận")} value={totalAuditLogs} />
           </div>
           <div className="bm-kpi-item" style={{ display: "flex", alignItems: "center" }}>
             <Button type="primary" onClick={() => navigate("/quan-tri")}>
-              Mở trang quản trị
+              {t("Mở trang quản trị")}
             </Button>
           </div>
         </div>
@@ -71,20 +72,20 @@ export function DashboardPage() {
         <div className="bm-kpi-grid">
           <div className="bm-kpi-item">
             <Statistic
-              title={isKeToan ? "Tổng phải thu (toàn kỳ)" : "Hộ khẩu hiệu lực"}
+              title={isKeToan ? t("Tổng phải thu (toàn kỳ)") : t("Hộ khẩu hiệu lực")}
               value={isKeToan ? formatVND(b?.total_due ?? 0) : d?.active_households ?? 0}
-              suffix={!isKeToan && d ? `/ ${d.total_apartments} căn` : undefined}
+              suffix={!isKeToan && d ? `/ ${d.total_apartments} ${t("căn")}` : undefined}
             />
           </div>
           <div className="bm-kpi-item">
             <Statistic
-              title={isKeToan ? "Tổng đã thu" : "Nhân khẩu đang cư trú"}
+              title={isKeToan ? t("Tổng đã thu") : t("Nhân khẩu đang cư trú")}
               value={isKeToan ? formatVND(b?.total_paid ?? 0) : d?.active_total ?? 0}
             />
           </div>
           <div className="bm-kpi-item">
             <Statistic
-              title={isKeToan ? "Công nợ còn lại" : "Tạm trú / Tạm vắng hiệu lực"}
+              title={isKeToan ? t("Công nợ còn lại") : t("Tạm trú / Tạm vắng hiệu lực")}
               value={
                 isKeToan
                   ? formatVND(b?.total_remaining ?? 0)
@@ -94,14 +95,14 @@ export function DashboardPage() {
           </div>
           <div className="bm-kpi-item">
             <Statistic
-              title={isKeToan ? "Tỷ lệ thu hoàn thành" : "Hồ sơ sắp hết hạn (≤ 7 ngày)"}
+              title={isKeToan ? t("Tỷ lệ thu hoàn thành") : t("Hồ sơ sắp hết hạn (≤ 7 ngày)")}
               value={
                 isKeToan ? `${b?.collection_rate_pct ?? 0}%` : d?.expiring_soon_temp ?? 0
               }
             />
             {isKeToan && b && (
               <Progress percent={Number(b.collection_rate_pct)} showInfo={false}
-                strokeColor="#087b70" aria-label="Tỷ lệ đã thu" />
+                strokeColor="#087b70" aria-label={t("Tỷ lệ đã thu")} />
             )}
           </div>
         </div>
@@ -110,7 +111,7 @@ export function DashboardPage() {
       {isToTruong && d && (
         <div className="bm-stats-grid">
           <div className="bm-stats-section">
-            <Typography.Text strong>Theo trạng thái cư trú</Typography.Text>
+            <Typography.Text strong>{t("Theo trạng thái cư trú")}</Typography.Text>
             {Object.entries(d.by_status).map(([key, count]) => (
               <div className="bm-stats-row" key={key}>
                 <span>{RESIDENT_STATUS_LABELS[key]?.label ?? key}</span>
@@ -120,7 +121,7 @@ export function DashboardPage() {
           </div>
 
           <div className="bm-stats-section">
-            <Typography.Text strong>Theo giới tính (đang cư trú)</Typography.Text>
+            <Typography.Text strong>{t("Theo giới tính (đang cư trú)")}</Typography.Text>
             {Object.entries(d.by_gender).map(([key, count]) => (
               <div className="bm-stats-row" key={key}>
                 <span>{GENDER_LABELS[key] ?? key}</span>
@@ -130,7 +131,7 @@ export function DashboardPage() {
           </div>
 
           <div className="bm-stats-section">
-            <Typography.Text strong>Theo nhóm độ tuổi (đang cư trú)</Typography.Text>
+            <Typography.Text strong>{t("Theo nhóm độ tuổi (đang cư trú)")}</Typography.Text>
             {Object.entries(d.by_age_group).map(([key, count]) => (
               <div className="bm-stats-row" key={key}>
                 <span>{AGE_BUCKET_LABELS[key] ?? key}</span>
@@ -145,7 +146,7 @@ export function DashboardPage() {
         <div className="bm-billing-grid">
           <div>
             <Typography.Title level={2} style={{ fontSize: 16 }}>
-              Tình hình thu phí theo đợt
+              {t("Tình hình thu phí theo đợt")}
             </Typography.Title>
             <Table
               size="small" scroll={{ x: "max-content" }}
@@ -153,16 +154,16 @@ export function DashboardPage() {
               pagination={false}
               dataSource={b.by_period}
               columns={[
-                { title: "Đợt thu", dataIndex: "ten_dot" },
-                { title: "Phải thu", dataIndex: "phai_thu", align: "right", render: formatVND },
-                { title: "Đã thu", dataIndex: "da_thu", align: "right", render: formatVND },
-                { title: "Còn lại", dataIndex: "con_lai", align: "right", render: formatVND },
+                { title: t("Đợt thu"), dataIndex: "ten_dot" },
+                { title: t("Phải thu"), dataIndex: "phai_thu", align: "right", render: formatVND },
+                { title: t("Đã thu"), dataIndex: "da_thu", align: "right", render: formatVND },
+                { title: t("Còn lại"), dataIndex: "con_lai", align: "right", render: formatVND },
               ]}
             />
           </div>
           <div>
             <Typography.Title level={2} style={{ fontSize: 16 }}>
-              Hộ còn nợ nhiều nhất
+              {t("Hộ còn nợ nhiều nhất")}
             </Typography.Title>
             <Table
               size="small" scroll={{ x: "max-content" }}
@@ -170,8 +171,8 @@ export function DashboardPage() {
               pagination={false}
               dataSource={b.top_debtors}
               columns={[
-                { title: "Căn hộ", dataIndex: "ma_can_ho" },
-                { title: "Còn nợ", dataIndex: "con_lai", align: "right", render: formatVND },
+                { title: t("Căn hộ"), dataIndex: "ma_can_ho" },
+                { title: t("Còn nợ"), dataIndex: "con_lai", align: "right", render: formatVND },
               ]}
             />
           </div>
