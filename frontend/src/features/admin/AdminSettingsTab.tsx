@@ -1,3 +1,4 @@
+import { t } from "../../app/preferences";
 import { SaveOutlined } from "@ant-design/icons";
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { Button, Divider, Form, Input, Space, Switch } from "antd";
@@ -30,15 +31,15 @@ export function AdminSettingsTab({ settingsQuery, saveSettingsMut }: Props) {
       style={{ maxWidth: 760 }}
       onFinish={(v) => saveSettingsMut.mutate(v)}
     >
-      <Divider orientation="left">Thông tin tòa nhà &amp; Báo cáo</Divider>
-      <Form.Item label="Tên tòa nhà / chung cư" name="building_name" rules={[{ required: true }]}>
+      <Divider orientation="left">{t("Thông tin tòa nhà & Báo cáo")}</Divider>
+      <Form.Item label={t("Tên tòa nhà / chung cư")} name="building_name" rules={[{ required: true }]}>
         <Input />
       </Form.Item>
-      <Form.Item label="Phụ đề hệ thống" name="app_subtitle" rules={[{ required: true }]}>
+      <Form.Item label={t("Phụ đề hệ thống")} name="app_subtitle" rules={[{ required: true }]}>
         <Input />
       </Form.Item>
       <Form.Item
-        label="Tên Ban Quản trị (in phiếu thu & email)"
+        label={t("Tên Ban Quản trị (in phiếu thu & email)")}
         name="management_board_name"
         rules={[{ required: true }]}
       >
@@ -46,14 +47,14 @@ export function AdminSettingsTab({ settingsQuery, saveSettingsMut }: Props) {
       </Form.Item>
       <Space style={{ width: "100%" }} size={16}>
         <Form.Item
-          label="Tiền tố tên tệp báo cáo"
+          label={t("Tiền tố tên tệp báo cáo")}
           name="report_filename_prefix"
           rules={[{ required: true }]}
         >
           <Input style={{ width: 220 }} />
         </Form.Item>
         <Form.Item
-          label="Tiền tố tiêu đề email nhắc nợ"
+          label={t("Tiền tố tiêu đề email nhắc nợ")}
           name="reminder_subject_prefix"
           rules={[{ required: true }]}
         >
@@ -61,53 +62,53 @@ export function AdminSettingsTab({ settingsQuery, saveSettingsMut }: Props) {
         </Form.Item>
       </Space>
 
-      <Divider orientation="left">Email nhắc nợ &amp; Vận hành</Divider>
+      <Divider orientation="left">{t("Email nhắc nợ & Vận hành")}</Divider>
       <Space wrap style={{ width: "100%" }} size={16}>
-        <Form.Item label="Máy chủ SMTP" name="smtp_host" rules={[{ required: true }]}>
+        <Form.Item label={t("Máy chủ SMTP")} name="smtp_host" rules={[{ required: true }]}>
           <Input style={{ width: 240 }} />
         </Form.Item>
-        <Form.Item label="Cổng SMTP" name="smtp_port" rules={[{ required: true }]}>
+        <Form.Item label={t("Cổng SMTP")} name="smtp_port" rules={[{ required: true }]}>
           <Input style={{ width: 100 }} />
         </Form.Item>
         <Form.Item
-          label="Email người gửi"
+          label={t("Email người gửi")}
           name="smtp_from_email"
           rules={[{ required: true, type: "email" }]}
         >
           <Input style={{ width: 240 }} />
         </Form.Item>
-        <Form.Item label="Giới hạn email / ngày" name="smtp_daily_quota" rules={[{ required: true }]}>
+        <Form.Item label={t("Giới hạn email / ngày")} name="smtp_daily_quota" rules={[{ required: true }]}>
           <Input style={{ width: 140 }} />
         </Form.Item>
       </Space>
-      <Form.Item label="Đường dẫn bảng điều khiển giám sát" name="grafana_url" rules={[{ required: true }]}>
+      <Form.Item label={t("Đường dẫn bảng điều khiển giám sát")} name="grafana_url" rules={[{ required: true }]}>
         <Input />
       </Form.Item>
 
-      <Divider orientation="left">Gợi ý nhập liệu &amp; Mẫu Excel</Divider>
+      <Divider orientation="left">{t("Gợi ý nhập liệu & Mẫu Excel")}</Divider>
       <Space wrap style={{ width: "100%" }} size={16}>
         <Form.Item
-          label="Gợi ý Email đăng nhập"
+          label={t("Gợi ý Email đăng nhập")}
           name="login_email_placeholder"
           rules={[{ required: true }]}
         >
           <Input style={{ width: 220 }} />
         </Form.Item>
-        <Form.Item label="Mã căn hộ mẫu" name="sample_apartment_code" rules={[{ required: true }]}>
+        <Form.Item label={t("Mã căn hộ mẫu")} name="sample_apartment_code" rules={[{ required: true }]}>
           <Input style={{ width: 140 }} />
         </Form.Item>
-        <Form.Item label="Kỳ tháng mẫu" name="sample_period_hint" rules={[{ required: true }]}>
+        <Form.Item label={t("Kỳ tháng mẫu")} name="sample_period_hint" rules={[{ required: true }]}>
           <Input style={{ width: 140 }} />
         </Form.Item>
-        <Form.Item label="Biển số xe mẫu" name="sample_vehicle_hint" rules={[{ required: true }]}>
+        <Form.Item label={t("Biển số xe mẫu")} name="sample_vehicle_hint" rules={[{ required: true }]}>
           <Input style={{ width: 160 }} />
         </Form.Item>
       </Space>
-      <Form.Item label="Tên khoản thu mẫu" name="sample_fee_hint" rules={[{ required: true }]}>
+      <Form.Item label={t("Tên khoản thu mẫu")} name="sample_fee_hint" rules={[{ required: true }]}>
         <Input />
       </Form.Item>
       <Form.Item
-        label="Kèm dòng dữ liệu ví dụ khi tải tệp Excel mẫu"
+        label={t("Kèm dòng dữ liệu ví dụ khi tải tệp Excel mẫu")}
         name="include_template_samples"
         valuePropName="checked"
       >
@@ -119,7 +120,7 @@ export function AdminSettingsTab({ settingsQuery, saveSettingsMut }: Props) {
         icon={<SaveOutlined />}
         loading={saveSettingsMut.isPending}
       >
-        Lưu cấu hình hệ thống
+        {t("Lưu cấu hình hệ thống")}
       </Button>
     </Form>
   );

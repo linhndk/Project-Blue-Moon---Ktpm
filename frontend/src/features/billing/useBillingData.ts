@@ -1,3 +1,4 @@
+import { t } from "../../app/preferences";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { message } from "antd";
 import type dayjs from "dayjs";
@@ -71,20 +72,20 @@ export function useBillingCatalogData() {
       return res.data;
     },
     onSuccess: (_data, vars) => {
-      message.success(vars.editingId ? "Đã cập nhật khoản thu." : "Đã tạo khoản thu mới.");
+      message.success(vars.editingId ? t("Đã cập nhật khoản thu.") : t("Đã tạo khoản thu mới."));
       void qc.invalidateQueries({ queryKey: ["khoan-thu"] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể lưu khoản thu.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể lưu khoản thu."))),
   });
 
   const toggleFeeMut = useMutation({
     mutationFn: ({ id, is_active }: { id: number; is_active: boolean }) =>
       apiClient.patch(`/khoan-thu/${id}`, { is_active }),
     onSuccess: () => {
-      message.success("Đã cập nhật trạng thái khoản thu.");
+      message.success(t("Đã cập nhật trạng thái khoản thu."));
       void qc.invalidateQueries({ queryKey: ["khoan-thu"] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể đổi trạng thái.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể đổi trạng thái."))),
   });
 
   const createPeriodMut = useMutation({
@@ -102,20 +103,20 @@ export function useBillingCatalogData() {
         khoan_thu_ids: vals.khoan_thu_ids,
       }),
     onSuccess: (res) => {
-      message.success(`Đã mở đợt thu mới và sinh ${res.data.created_debts} dòng công nợ.`);
+      message.success(t("Đã mở đợt thu mới và sinh {} dòng công nợ.", res.data.created_debts));
       void qc.invalidateQueries({ queryKey: ["dot-thu"] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể tạo đợt thu.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể tạo đợt thu."))),
   });
 
   const lockPeriodMut = useMutation({
     mutationFn: (id: number) => apiClient.post(`/dot-thu/${id}/khoa`),
     onSuccess: (_res, id) => {
-      message.success("Đã khóa sổ đợt thu.");
+      message.success(t("Đã khóa sổ đợt thu."));
       void qc.invalidateQueries({ queryKey: ["dot-thu"] });
       void qc.invalidateQueries({ queryKey: ["dot-thu-detail", id] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể khóa sổ đợt thu.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể khóa sổ đợt thu."))),
   });
 
   return {
@@ -152,11 +153,11 @@ export function usePeriodDetailData(selectedDotId: number | null, reminderDotId:
       ),
     onSuccess: (res) => {
       message.success(
-        `Đã xếp hàng ${res.data.queued} email nhắc nợ (bỏ qua ${res.data.skipped_no_email} hộ thiếu email).`
+        t("Đã xếp hàng {} email nhắc nợ (bỏ qua {} hộ thiếu email).", res.data.queued, res.data.skipped_no_email)
       );
       void qc.invalidateQueries({ queryKey: ["nhac-no", reminderDotId] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể gửi nhắc nợ.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể gửi nhắc nợ."))),
   });
 
   const openingDebtMut = useMutation({
@@ -178,7 +179,7 @@ export function usePeriodDetailData(selectedDotId: number | null, reminderDotId:
         void qc.invalidateQueries({ queryKey: ["dot-thu"] });
       }
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể import tồn đầu kỳ.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể import tồn đầu kỳ."))),
   });
 
   return { periodDetailQuery, remindersQuery, triggerRemindMut, openingDebtMut };
@@ -235,24 +236,24 @@ export function usePaymentsData(
       );
     },
     onSuccess: (res) => {
-      message.success(`Đã lập phiếu thu ${res.data.ma_phieu_thu}.`);
+      message.success(t("Đã lập phiếu thu {}.", res.data.ma_phieu_thu));
       void qc.invalidateQueries({ queryKey: ["cong-no-hk"] });
       void qc.invalidateQueries({ queryKey: ["phieu-thu"] });
       void qc.invalidateQueries({ queryKey: ["dot-thu-detail"] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể lập phiếu thu.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể lập phiếu thu."))),
   });
 
   const cancelReceiptMut = useMutation({
     mutationFn: ({ id, ly_do_huy }: { id: number; ly_do_huy: string }) =>
       apiClient.post(`/phieu-thu/${id}/huy`, { ly_do_huy }),
     onSuccess: () => {
-      message.success("Đã hủy phiếu thu và hoàn trả công nợ.");
+      message.success(t("Đã hủy phiếu thu và hoàn trả công nợ."));
       void qc.invalidateQueries({ queryKey: ["phieu-thu"] });
       void qc.invalidateQueries({ queryKey: ["cong-no-hk"] });
       void qc.invalidateQueries({ queryKey: ["dot-thu-detail"] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể hủy phiếu thu.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể hủy phiếu thu."))),
   });
 
   return { householdDebtQuery, receiptsQuery, createReceiptMut, cancelReceiptMut };

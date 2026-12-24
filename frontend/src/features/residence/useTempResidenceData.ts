@@ -1,3 +1,4 @@
+import { t } from "../../app/preferences";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { message } from "antd";
 import type dayjs from "dayjs";
@@ -116,12 +117,12 @@ export function useTempResidenceData({
         gioi_tinh_khach: vals.gioi_tinh_khach || null,
       }),
     onSuccess: () => {
-      message.success("Đã đăng ký hồ sơ tạm trú / tạm vắng.");
+      message.success(t("Đã đăng ký hồ sơ tạm trú / tạm vắng."));
       void qc.invalidateQueries({ queryKey: ["tam-tru-vang"] });
       void qc.invalidateQueries({ queryKey: ["nhan-khau"] });
       void qc.invalidateQueries({ queryKey: ["resident-demographics"] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể tạo hồ sơ.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể tạo hồ sơ."))),
   });
 
   const updateMut = useMutation({
@@ -135,12 +136,12 @@ export function useTempResidenceData({
       trang_thai?: string;
     }) => apiClient.patch(`/tam-tru-vang/${id}`, body),
     onSuccess: () => {
-      message.success("Đã cập nhật hồ sơ.");
+      message.success(t("Đã cập nhật hồ sơ."));
       void qc.invalidateQueries({ queryKey: ["tam-tru-vang"] });
       void qc.invalidateQueries({ queryKey: ["nhan-khau"] });
       void qc.invalidateQueries({ queryKey: ["resident-demographics"] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể cập nhật hồ sơ.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể cập nhật hồ sơ."))),
   });
 
   return { listQuery, apartmentsQuery, activeResidentsQuery, createMut, updateMut };

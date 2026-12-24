@@ -1,3 +1,6 @@
+import { TranslatedText } from "../../shared/components/TranslatedText";
+import { Preferences } from "../../shared/components/Preferences";
+import { t, translateDetail } from "../../app/preferences";
 import { LockOutlined, MailOutlined, MoonFilled } from "@ant-design/icons";
 import { Alert, Button, Form, Input, Typography } from "antd";
 
@@ -12,8 +15,8 @@ export function LoginPage() {
   return (
     <main className="bm-login">
       <section className="bm-night">
-        <div className="bm-brand"><MoonFilled />{sysCfg.building_name}</div>
-        <p>{sysCfg.app_subtitle}</p>
+        <div className="bm-brand"><MoonFilled />{t(sysCfg.building_name)}</div>
+        <p>{t(sysCfg.app_subtitle)}</p>
         <svg viewBox="0 0 600 480" aria-hidden="true">
           <circle cx="398" cy="155" r="106" fill="#fff4d1" />
           {[76, 128, 62, 174, 109, 154, 102, 126].map((height, i) => (
@@ -39,12 +42,13 @@ export function LoginPage() {
         </svg>
       </section>
       <section className="bm-login-panel">
-        <Typography.Title level={1}>Đăng nhập</Typography.Title>
+        <Preferences />
+        <Typography.Title level={1}>{t("Đăng nhập")}</Typography.Title>
         <Typography.Paragraph type="secondary">
-          Sử dụng tài khoản nội bộ của bạn.
+          {t("Sử dụng tài khoản nội bộ của bạn.")}
         </Typography.Paragraph>
         {errorMsg && (
-          <Alert type="error" message={errorMsg} showIcon style={{ marginBottom: 16 }} />
+          <Alert type="error" message={translateDetail(errorMsg)} showIcon style={{ marginBottom: 16 }} />
         )}
         <Form<LoginFormValues>
           layout="vertical" size="large" requiredMark={false}
@@ -52,9 +56,9 @@ export function LoginPage() {
           className="bm-login-form"
         >
           <Form.Item
-            label="Email"
+            label={t("Email")}
             name="email"
-            rules={[{ required: true, message: "Vui lòng nhập email." }]}
+            rules={[{ required: true, message: <TranslatedText text="Vui lòng nhập email." /> }]}
           >
             <Input
               autoComplete="username" inputMode="email" prefix={<MailOutlined />}
@@ -62,14 +66,14 @@ export function LoginPage() {
             />
           </Form.Item>
           <Form.Item
-            label="Mật khẩu"
+            label={t("Mật khẩu")}
             name="password"
-            rules={[{ required: true, message: "Vui lòng nhập mật khẩu." }]}
+            rules={[{ required: true, message: <TranslatedText text="Vui lòng nhập mật khẩu." /> }]}
           >
             <Input.Password autoComplete="current-password" prefix={<LockOutlined />} placeholder="••••••••" />
           </Form.Item>
           <Button type="primary" htmlType="submit" block size="large" loading={submitting}>
-            Đăng nhập
+            {t("Đăng nhập")}
           </Button>
         </Form>
       </section>

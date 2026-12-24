@@ -1,3 +1,4 @@
+import { t } from "../../app/preferences";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { DatePicker, Form, Input, InputNumber, Modal, Select } from "antd";
 import dayjs from "dayjs";
@@ -77,7 +78,7 @@ export function HouseholdActionModals({
   return (
     <>
       <Modal
-        title="Thêm căn hộ mới"
+        title={t("Thêm căn hộ mới")}
         open={aptModalOpen}
         onCancel={onCloseAptModal}
         onOk={() => aptForm.submit()}
@@ -95,20 +96,20 @@ export function HouseholdActionModals({
             })
           }
         >
-          <Form.Item label="Mã căn hộ" name="ma_can_ho" rules={[{ required: true }]}>
+          <Form.Item label={t("Mã căn hộ")} name="ma_can_ho" rules={[{ required: true }]}>
             <Input placeholder={sysCfg.sample_apartment_code} />
           </Form.Item>
-          <Form.Item label="Tầng" name="tang" rules={[{ required: true }]}>
+          <Form.Item label={t("Tầng")} name="tang" rules={[{ required: true }]}>
             <InputNumber min={1} style={{ width: "100%" }} />
           </Form.Item>
-          <Form.Item label="Diện tích (m²)" name="dien_tich_m2" rules={[{ required: true }]}>
+          <Form.Item label={t("Diện tích (m²)")} name="dien_tich_m2" rules={[{ required: true }]}>
             <InputNumber min={10} step={0.5} style={{ width: "100%" }} />
           </Form.Item>
         </Form>
       </Modal>
 
       <Modal
-        title="Lập hộ khẩu mới kèm Chủ hộ"
+        title={t("Lập hộ khẩu mới kèm Chủ hộ")}
         open={hkModalOpen}
         onCancel={onCloseHkModal}
         onOk={() => hkForm.submit()}
@@ -127,47 +128,47 @@ export function HouseholdActionModals({
             })
           }
         >
-          <Form.Item label="Căn hộ trống" name="can_ho_id" rules={[{ required: true }]}>
+          <Form.Item label={t("Căn hộ trống")} name="can_ho_id" rules={[{ required: true }]}>
             <Select
-              placeholder="Chọn căn hộ chưa có hộ khẩu hiệu lực"
+              placeholder={t("Chọn căn hộ chưa có hộ khẩu hiệu lực")}
               options={emptyApartments.map((a) => ({
                 value: a.id,
                 label: `${a.ma_can_ho} (${a.dien_tich_m2} m²)`,
               }))}
             />
           </Form.Item>
-          <Form.Item label="Ngày lập hộ" name="ngay_lap" rules={[{ required: true }]}>
+          <Form.Item label={t("Ngày lập hộ")} name="ngay_lap" rules={[{ required: true }]}>
             <DatePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
           </Form.Item>
-          <Form.Item label="Họ tên chủ hộ" name="ho_ten" rules={[{ required: true }]}>
+          <Form.Item label={t("Họ tên chủ hộ")} name="ho_ten" rules={[{ required: true }]}>
             <Input />
           </Form.Item>
-          <Form.Item label="Ngày sinh chủ hộ" name="ngay_sinh" rules={[{ required: true }]}>
+          <Form.Item label={t("Ngày sinh chủ hộ")} name="ngay_sinh" rules={[{ required: true }]}>
             <DatePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
           </Form.Item>
-          <Form.Item label="Giới tính" name="gioi_tinh" rules={[{ required: true }]}>
+          <Form.Item label={t("Giới tính")} name="gioi_tinh" rules={[{ required: true }]}>
             <Select
               options={[
-                { value: "NAM", label: "Nam" },
-                { value: "NU", label: "Nữ" },
-                { value: "KHAC", label: "Khác" },
+                { value: "NAM", label: t("Nam") },
+                { value: "NU", label: t("Nữ") },
+                { value: "KHAC", label: t("Khác") },
               ]}
             />
           </Form.Item>
-          <Form.Item label="Số CCCD (12 chữ số)" name="so_cccd">
+          <Form.Item label={t("Số CCCD (12 chữ số)")} name="so_cccd">
             <Input maxLength={12} placeholder="001099012345" />
           </Form.Item>
-          <Form.Item label="Email liên hệ nhận nhắc nợ" name="email_lien_he">
+          <Form.Item label={t("Email liên hệ nhận nhắc nợ")} name="email_lien_he">
             <Input type="email" />
           </Form.Item>
-          <Form.Item label="Ghi chú" name="ghi_chu">
+          <Form.Item label={t("Ghi chú")} name="ghi_chu">
             <Input />
           </Form.Item>
         </Form>
       </Modal>
 
       <Modal
-        title="Đổi chủ hộ (DOI_CHU_HO)"
+        title={t("Đổi chủ hộ (DOI_CHU_HO)")}
         open={changeHeadOpen}
         onCancel={onCloseChangeHead}
         onOk={() => headForm.submit()}
@@ -185,22 +186,22 @@ export function HouseholdActionModals({
             })
           }
         >
-          <Form.Item label="Chủ hộ mới" name="new_chu_ho_id" rules={[{ required: true }]}>
+          <Form.Item label={t("Chủ hộ mới")} name="new_chu_ho_id" rules={[{ required: true }]}>
             <Select
               options={(detail?.nhan_khau ?? []).map((m) => ({
                 value: m.id,
-                label: `${m.ho_ten} (${m.quan_he_chu_ho ?? ""})`,
+                label: `${m.ho_ten} (${t(m.quan_he_chu_ho ?? "")})`,
               }))}
             />
           </Form.Item>
-          <Form.Item label="Lý do" name="ly_do">
+          <Form.Item label={t("Lý do")} name="ly_do">
             <Input />
           </Form.Item>
         </Form>
       </Modal>
 
       <Modal
-        title="Tách hộ sang căn hộ trống (TACH_HO)"
+        title={t("Tách hộ sang căn hộ trống (TACH_HO)")}
         open={splitOpen}
         onCancel={onCloseSplit}
         onOk={() => splitForm.submit()}
@@ -219,7 +220,7 @@ export function HouseholdActionModals({
             })
           }
         >
-          <Form.Item label="Căn hộ đích (đang trống)" name="target_can_ho_id" rules={[{ required: true }]}>
+          <Form.Item label={t("Căn hộ đích (đang trống)")} name="target_can_ho_id" rules={[{ required: true }]}>
             <Select
               options={emptyApartments.map((a) => ({
                 value: a.id,
@@ -227,7 +228,7 @@ export function HouseholdActionModals({
               }))}
             />
           </Form.Item>
-          <Form.Item label="Nhân khẩu chuyển sang hộ mới" name="member_ids" rules={[{ required: true }]}>
+          <Form.Item label={t("Nhân khẩu chuyển sang hộ mới")} name="member_ids" rules={[{ required: true }]}>
             <Select
               mode="multiple"
               options={(detail?.nhan_khau ?? [])
@@ -236,7 +237,7 @@ export function HouseholdActionModals({
             />
           </Form.Item>
           <Form.Item
-            label="Chủ hộ mới (thuộc danh sách trên)"
+            label={t("Chủ hộ mới (thuộc danh sách trên)")}
             name="new_chu_ho_id"
             rules={[{ required: true }]}
           >
@@ -246,7 +247,7 @@ export function HouseholdActionModals({
                 .map((m) => ({ value: m.id, label: m.ho_ten }))}
             />
           </Form.Item>
-          <Form.Item label="Ngày lập hộ mới" name="ngay_lap" rules={[{ required: true }]}>
+          <Form.Item label={t("Ngày lập hộ mới")} name="ngay_lap" rules={[{ required: true }]}>
             <DatePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
           </Form.Item>
         </Form>

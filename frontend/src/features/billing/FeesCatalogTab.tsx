@@ -1,3 +1,4 @@
+import { t } from "../../app/preferences";
 import { EditOutlined, PlusOutlined } from "@ant-design/icons";
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { Button, Form, Input, InputNumber, Modal, Select, Space, Switch, Table, Tag, Typography } from "antd";
@@ -51,7 +52,7 @@ export function FeesCatalogTab({ feesQuery, saveFeeMut, toggleFeeMut }: Props) {
             setFeeModalOpen(true);
           }}
         >
-          Tạo khoản thu mới
+          {t("Tạo khoản thu mới")}
         </Button>
       </Space>
 
@@ -61,32 +62,32 @@ export function FeesCatalogTab({ feesQuery, saveFeeMut, toggleFeeMut }: Props) {
         dataSource={feesQuery.data ?? []}
         pagination={false}
         columns={[
-          { title: "Tên khoản thu", dataIndex: "ten_khoan_thu" },
+          { title: t("Tên khoản thu"), dataIndex: "ten_khoan_thu" },
           {
-            title: "Loại",
+            title: t("Loại"),
             dataIndex: "loai",
             render: (v: string) => (
               <Tag color={v === "BAT_BUOC" ? "blue" : "purple"}>
-                {v === "BAT_BUOC" ? "Bắt buộc" : "Tự nguyện"}
+                {v === "BAT_BUOC" ? t("Bắt buộc") : t("Tự nguyện")}
               </Tag>
             ),
           },
           {
-            title: "Cách tính",
+            title: t("Cách tính"),
             dataIndex: "cach_tinh",
             render: (v: string) => CALC_METHOD_LABELS[v] ?? v,
           },
           {
-            title: "Đơn giá mặc định",
+            title: t("Đơn giá mặc định"),
             dataIndex: "don_gia_mac_dinh",
             render: (v: number, row) => `${formatVND(v)}${row.don_vi ? ` (${row.don_vi})` : ""}`,
           },
           {
-            title: "Bậc giá",
-            render: (_, r) => (r.tiers.length > 0 ? `${r.tiers.length} mức` : "—"),
+            title: t("Bậc giá"),
+            render: (_, r) => (r.tiers.length > 0 ? t("{} mức", r.tiers.length) : "—"),
           },
           {
-            title: "Sử dụng",
+            title: t("Sử dụng"),
             dataIndex: "is_active",
             render: (val: boolean, row) => (
               <Switch
@@ -96,7 +97,7 @@ export function FeesCatalogTab({ feesQuery, saveFeeMut, toggleFeeMut }: Props) {
             ),
           },
           {
-            title: "Thao tác",
+            title: t("Thao tác"),
             render: (_, row) => (
               <Button
                 size="small"
@@ -107,7 +108,7 @@ export function FeesCatalogTab({ feesQuery, saveFeeMut, toggleFeeMut }: Props) {
                   setFeeModalOpen(true);
                 }}
               >
-                Sửa giá
+                {t("Sửa giá")}
               </Button>
             ),
           },
@@ -115,7 +116,7 @@ export function FeesCatalogTab({ feesQuery, saveFeeMut, toggleFeeMut }: Props) {
       />
 
       <Modal
-        title={editingFee ? `Cập nhật ${editingFee.ten_khoan_thu}` : "Tạo khoản thu mới"}
+        title={editingFee ? t("Cập nhật {}", editingFee.ten_khoan_thu) : t("Tạo khoản thu mới")}
         open={feeModalOpen}
         width={640}
         onCancel={() => {
@@ -141,12 +142,12 @@ export function FeesCatalogTab({ feesQuery, saveFeeMut, toggleFeeMut }: Props) {
             );
           }}
         >
-          <Form.Item label="Tên khoản thu" name="ten_khoan_thu" rules={[{ required: true }]}>
-            <Input placeholder={sysCfg.sample_fee_hint} />
+          <Form.Item label={t("Tên khoản thu")} name="ten_khoan_thu" rules={[{ required: true }]}>
+            <Input placeholder={t(sysCfg.sample_fee_hint)} />
           </Form.Item>
           {!editingFee && (
             <Space style={{ width: "100%" }} size={12}>
-              <Form.Item label="Loại khoản thu" name="loai" rules={[{ required: true }]}>
+              <Form.Item label={t("Loại khoản thu")} name="loai" rules={[{ required: true }]}>
                 <Select
                   style={{ width: 180 }}
                   onChange={(val) => {
@@ -155,32 +156,32 @@ export function FeesCatalogTab({ feesQuery, saveFeeMut, toggleFeeMut }: Props) {
                     }
                   }}
                   options={[
-                    { value: "BAT_BUOC", label: "Bắt buộc" },
-                    { value: "TU_NGUYEN", label: "Tự nguyện" },
+                    { value: "BAT_BUOC", label: t("Bắt buộc") },
+                    { value: "TU_NGUYEN", label: t("Tự nguyện") },
                   ]}
                 />
               </Form.Item>
-              <Form.Item label="Cách tính" name="cach_tinh" rules={[{ required: true }]}>
+              <Form.Item label={t("Cách tính")} name="cach_tinh" rules={[{ required: true }]}>
                 <Select
                   style={{ width: 200 }}
                   disabled={watchLoai === "TU_NGUYEN"}
                   options={[
-                    { value: "CO_DINH", label: "Cố định theo hộ" },
-                    { value: "THEO_M2", label: "Theo diện tích (m²)" },
-                    { value: "THEO_XE", label: "Theo loại xe" },
-                    { value: "THEO_CHI_SO", label: "Theo chỉ số / gói" },
-                    { value: "TU_NGUYEN", label: "Tự nguyện" },
+                    { value: "CO_DINH", label: t("Cố định theo hộ") },
+                    { value: "THEO_M2", label: t("Theo diện tích (m²)") },
+                    { value: "THEO_XE", label: t("Theo loại xe") },
+                    { value: "THEO_CHI_SO", label: t("Theo chỉ số / gói") },
+                    { value: "TU_NGUYEN", label: t("Tự nguyện") },
                   ]}
                 />
               </Form.Item>
               {watchCachTinh === "THEO_CHI_SO" && (
-                <Form.Item label="Dịch vụ" name="loai_dich_vu" rules={[{ required: true }]}>
+                <Form.Item label={t("Dịch vụ")} name="loai_dich_vu" rules={[{ required: true }]}>
                   <Select
                     style={{ width: 140 }}
                     options={[
-                      { value: "DIEN", label: "Điện" },
-                      { value: "NUOC", label: "Nước" },
-                      { value: "INTERNET", label: "Internet" },
+                      { value: "DIEN", label: t("Điện") },
+                      { value: "NUOC", label: t("Nước") },
+                      { value: "INTERNET", label: t("Internet") },
                     ]}
                   />
                 </Form.Item>
@@ -188,38 +189,38 @@ export function FeesCatalogTab({ feesQuery, saveFeeMut, toggleFeeMut }: Props) {
             </Space>
           )}
           <Space style={{ width: "100%" }} size={12}>
-            <Form.Item label="Đơn giá mặc định (VNĐ)" name="don_gia_mac_dinh">
+            <Form.Item label={t("Đơn giá mặc định (VNĐ)")} name="don_gia_mac_dinh">
               <InputNumber min={0} style={{ width: 200 }} />
             </Form.Item>
-            <Form.Item label="Đơn vị tính" name="don_vi">
-              <Input placeholder="VNĐ/m2, VNĐ/tháng..." />
+            <Form.Item label={t("Đơn vị tính")} name="don_vi">
+              <Input placeholder={t("VNĐ/m2, VNĐ/tháng...")} />
             </Form.Item>
           </Space>
 
           <Form.List name="tiers">
             {(fields, { add, remove }) => (
               <>
-                <Typography.Text strong>Bảng giá chi tiết / Bậc thang (nếu có):</Typography.Text>
+                <Typography.Text strong>{t("Bảng giá chi tiết / Bậc thang (nếu có):")}</Typography.Text>
                 {fields.map(({ key, name }) => (
                   <Space key={key} style={{ display: "flex", marginTop: 8 }} align="baseline">
                     <Form.Item name={[name, "doi_tuong"]}>
-                      <Input placeholder="Đối tượng (XE_MAY...)" style={{ width: 140 }} />
+                      <Input placeholder={t("Đối tượng (XE_MAY...)")} style={{ width: 140 }} />
                     </Form.Item>
                     <Form.Item name={[name, "bac_tu"]}>
-                      <InputNumber min={0} placeholder="Từ" style={{ width: 80 }} />
+                      <InputNumber min={0} placeholder={t("Từ")} style={{ width: 80 }} />
                     </Form.Item>
                     <Form.Item name={[name, "bac_den"]}>
-                      <InputNumber min={0} placeholder="Đến" style={{ width: 80 }} />
+                      <InputNumber min={0} placeholder={t("Đến")} style={{ width: 80 }} />
                     </Form.Item>
                     <Form.Item name={[name, "don_gia"]} rules={[{ required: true }]}>
-                      <InputNumber min={0} placeholder="Đơn giá" style={{ width: 130 }} />
+                      <InputNumber min={0} placeholder={t("Đơn giá")} style={{ width: 130 }} />
                     </Form.Item>
-                    <Button onClick={() => remove(name)}>Xóa</Button>
+                    <Button onClick={() => remove(name)}>{t("Xóa")}</Button>
                   </Space>
                 ))}
                 <div style={{ marginTop: 8 }}>
                   <Button type="dashed" onClick={() => add({ bac_tu: 0, don_gia: 0 })}>
-                    + Thêm bậc / mức giá
+                    {t("+ Thêm bậc / mức giá")}
                   </Button>
                 </div>
               </>
