@@ -1,3 +1,4 @@
+import { t } from "../../app/preferences";
 import { LineChartOutlined } from "@ant-design/icons";
 import { Button, Space, Table, Tabs, Tag, Typography } from "antd";
 
@@ -37,10 +38,10 @@ export function AdminPage() {
     <div>
       <Space style={{ width: "100%", justifyContent: "space-between", marginBottom: 16 }}>
         <Typography.Title level={1} className="bm-page-title" style={{ margin: 0 }}>
-          Quản trị Hệ thống &amp; Phân quyền
+          {t("Quản trị Hệ thống & Phân quyền")}
         </Typography.Title>
         <Button icon={<LineChartOutlined />} href={grafanaHref} target="_blank">
-          Bảng điều khiển hệ thống
+          {t("Bảng điều khiển hệ thống")}
         </Button>
       </Space>
 
@@ -48,7 +49,7 @@ export function AdminPage() {
         items={[
           {
             key: "users",
-            label: "Tài khoản nội bộ",
+            label: t("Tài khoản nội bộ"),
             children: (
               <AdminUsersTab
                 usersQuery={usersQuery}
@@ -59,7 +60,7 @@ export function AdminPage() {
           },
           {
             key: "policies",
-            label: "Phân quyền theo vai trò",
+            label: t("Phân quyền theo vai trò"),
             children: (
               <AdminPoliciesTab
                 policiesQuery={policiesQuery}
@@ -70,16 +71,16 @@ export function AdminPage() {
           },
           {
             key: "audit",
-            label: "Nhật ký hoạt động",
+            label: t("Nhật ký hoạt động"),
             children: (
               <Table<AuditLogItem>
                 rowKey="id"
                 loading={auditQuery.isLoading}
                 dataSource={auditQuery.data?.items ?? []}
                 columns={[
-                  { title: "Thời điểm", dataIndex: "thoi_diem", render: formatDateVN },
+                  { title: t("Thời điểm"), dataIndex: "thoi_diem", render: formatDateVN },
                   {
-                    title: "Hành động",
+                    title: t("Hành động"),
                     dataIndex: "hanh_dong",
                     render: (v: string) => {
                       const info = AUDIT_ACTION_LABELS[v];
@@ -87,13 +88,13 @@ export function AdminPage() {
                     },
                   },
                   {
-                    title: "Đối tượng",
+                    title: t("Đối tượng"),
                     dataIndex: "doi_tuong",
                     render: (v: string) => formatAuditTarget(v),
                   },
-                  { title: "Địa chỉ IP", dataIndex: "dia_chi_ip", render: (v) => v ?? "—" },
+                  { title: t("Địa chỉ IP"), dataIndex: "dia_chi_ip", render: (v) => v ?? "—" },
                   {
-                    title: "Chi tiết",
+                    title: t("Chi tiết"),
                     dataIndex: "du_lieu_thay_doi",
                     render: (v: Record<string, unknown> | null) => formatAuditDetails(v),
                   },
@@ -103,7 +104,7 @@ export function AdminPage() {
           },
           {
             key: "settings",
-            label: "Cài đặt hệ thống",
+            label: t("Cài đặt hệ thống"),
             children: (
               <AdminSettingsTab settingsQuery={settingsQuery} saveSettingsMut={saveSettingsMut} />
             ),

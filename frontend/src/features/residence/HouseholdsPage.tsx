@@ -1,3 +1,4 @@
+import { t } from "../../app/preferences";
 import {
   DownloadOutlined,
   EditOutlined,
@@ -68,7 +69,7 @@ export function HouseholdsPage() {
     <div>
       <Space style={{ width: "100%", justifyContent: "space-between", marginBottom: 16 }}>
         <Typography.Title level={1} className="bm-page-title" style={{ margin: 0 }}>
-          Quản lý Hộ khẩu &amp; Nhân khẩu
+          {t("Quản lý Hộ khẩu & Nhân khẩu")}
         </Typography.Title>
         {isToTruong && (
           <Space wrap>
@@ -78,16 +79,16 @@ export function HouseholdsPage() {
                 void downloadAuthenticatedBlob("/bao-cao/dan-cu.xlsx", "BaoCao_DanCu_BlueMoon.xlsx")
               }
             >
-              Xuất Excel Dân cư
+              {t("Xuất Excel Dân cư")}
             </Button>
             <Button icon={<UploadOutlined />} onClick={() => setImportOpen(true)}>
-              Nhập từ Excel
+              {t("Nhập từ Excel")}
             </Button>
             <Button icon={<HomeOutlined />} onClick={() => setAptModalOpen(true)}>
-              Thêm căn hộ
+              {t("Thêm căn hộ")}
             </Button>
             <Button type="primary" icon={<PlusOutlined />} onClick={() => setHkModalOpen(true)}>
-              Lập hộ khẩu mới
+              {t("Lập hộ khẩu mới")}
             </Button>
           </Space>
         )}
@@ -99,11 +100,11 @@ export function HouseholdsPage() {
         items={[
           {
             key: "households",
-            label: "Hộ khẩu & Căn hộ",
+            label: t("Hộ khẩu & Căn hộ"),
             children: (
               <>
                 <Input.Search
-                  placeholder={`Tìm theo số căn hộ (${sysCfg.sample_apartment_code}), mã hộ (HK-${sysCfg.sample_apartment_code}) hoặc tên chủ hộ...`}
+                  placeholder={t("Tìm theo số căn hộ ({}), mã hộ (HK-{}) hoặc tên chủ hộ...", sysCfg.sample_apartment_code, sysCfg.sample_apartment_code)}
                   allowClear
                   onSearch={(v) => {
                     setPage(1);
@@ -123,29 +124,29 @@ export function HouseholdsPage() {
                     onChange: (p) => setPage(p),
                   }}
                   columns={[
-                    { title: "Mã hộ khẩu", dataIndex: "ma_ho_khau" },
-                    { title: "Căn hộ", dataIndex: "ma_can_ho" },
-                    { title: "Diện tích (m²)", dataIndex: "dien_tich_m2" },
-                    { title: "Chủ hộ", dataIndex: "ten_chu_ho", render: (v) => v ?? "—" },
-                    { title: "Ngày lập", dataIndex: "ngay_lap", render: (v) => formatDateVN(v) },
+                    { title: t("Mã hộ khẩu"), dataIndex: "ma_ho_khau" },
+                    { title: t("Căn hộ"), dataIndex: "ma_can_ho" },
+                    { title: t("Diện tích (m²)"), dataIndex: "dien_tich_m2" },
+                    { title: t("Chủ hộ"), dataIndex: "ten_chu_ho", render: (v) => v ?? "—" },
+                    { title: t("Ngày lập"), dataIndex: "ngay_lap", render: (v) => formatDateVN(v) },
                     {
-                      title: "Trạng thái",
+                      title: t("Trạng thái"),
                       dataIndex: "trang_thai",
                       render: (v: string) => (
                         <Tag color={v === "HIEU_LUC" ? "green" : "default"}>
-                          {v === "HIEU_LUC" ? "Hiệu lực" : "Đã đóng"}
+                          {v === "HIEU_LUC" ? t("Hiệu lực") : t("Đã đóng")}
                         </Tag>
                       ),
                     },
                     {
-                      title: "Thao tác",
+                      title: t("Thao tác"),
                       render: (_, row) => (
                         <Button
                           size="small"
                           icon={<EyeOutlined />}
                           onClick={() => setSelectedHkId(row.id)}
                         >
-                          Chi tiết
+                          {t("Chi tiết")}
                         </Button>
                       ),
                     },
@@ -158,12 +159,12 @@ export function HouseholdsPage() {
             ? [
                 {
                   key: "residents",
-                  label: "Tra cứu Nhân khẩu",
+                  label: t("Tra cứu Nhân khẩu"),
                   children: (
                     <>
                       <Space wrap style={{ marginBottom: 16 }}>
                         <Input.Search
-                          placeholder="Tìm theo họ tên, 4 số cuối CCCD, căn hộ hoặc mã hộ..."
+                          placeholder={t("Tìm theo họ tên, 4 số cuối CCCD, căn hộ hoặc mã hộ...")}
                           allowClear
                           onSearch={(v) => {
                             setResPage(1);
@@ -173,7 +174,7 @@ export function HouseholdsPage() {
                         />
                         <Select
                           allowClear
-                          placeholder="Trạng thái cư trú"
+                          placeholder={t("Trạng thái cư trú")}
                           style={{ width: 180 }}
                           value={resStatus}
                           onChange={(v) => {
@@ -197,14 +198,14 @@ export function HouseholdsPage() {
                           onChange: (p) => setResPage(p),
                         }}
                         columns={[
-                          { title: "Căn hộ", dataIndex: "ma_can_ho" },
-                          { title: "Mã hộ", dataIndex: "ma_ho_khau" },
-                          { title: "Họ tên", dataIndex: "ho_ten" },
-                          { title: "Quan hệ", dataIndex: "quan_he_chu_ho", render: (v) => v ?? "—" },
-                          { title: "Ngày sinh", dataIndex: "ngay_sinh", render: formatDateVN },
-                          { title: "CCCD", dataIndex: "so_cccd", render: (v) => v ?? "—" },
+                          { title: t("Căn hộ"), dataIndex: "ma_can_ho" },
+                          { title: t("Mã hộ"), dataIndex: "ma_ho_khau" },
+                          { title: t("Họ tên"), dataIndex: "ho_ten" },
+                          { title: t("Quan hệ"), dataIndex: "quan_he_chu_ho", render: (v) => v ? t(v) : "—" },
+                          { title: t("Ngày sinh"), dataIndex: "ngay_sinh", render: formatDateVN },
+                          { title: t("CCCD"), dataIndex: "so_cccd", render: (v) => v ?? "—" },
                           {
-                            title: "Trạng thái",
+                            title: t("Trạng thái"),
                             dataIndex: "trang_thai",
                             render: (v: string) => {
                               const info = RESIDENT_STATUS_LABELS[v] ?? {
@@ -215,14 +216,14 @@ export function HouseholdsPage() {
                             },
                           },
                           {
-                            title: "Thao tác",
+                            title: t("Thao tác"),
                             render: (_, r) => (
                               <Button
                                 size="small"
                                 icon={<EditOutlined />}
                                 onClick={() => setEditResTarget(r)}
                               >
-                                Sửa / Biến động
+                                {t("Sửa / Biến động")}
                               </Button>
                             ),
                           },

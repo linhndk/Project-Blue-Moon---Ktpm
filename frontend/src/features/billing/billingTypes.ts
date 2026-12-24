@@ -1,3 +1,4 @@
+import { t } from "../../app/preferences";
 export interface PriceTier {
   id?: number;
   doi_tuong: string | null;
@@ -116,7 +117,7 @@ export interface ReminderLogItem {
 }
 
 export const DEBT_STATUS_MAP: Record<string, { label: string; color: string }> = {
-  CHUA_NOP: { label: "Chưa nộp", color: "red" },
-  NOP_MOT_PHAN: { label: "Nộp một phần", color: "orange" },
-  DA_DU: { label: "Đã đủ", color: "green" },
+  CHUA_NOP: { get label() { return t("Chưa nộp"); }, color: "red" },
+  NOP_MOT_PHAN: { get label() { return t("Nộp một phần"); }, color: "orange" },
+  DA_DU: { get label() { return t("Đã đủ"); }, color: "green" },
 };

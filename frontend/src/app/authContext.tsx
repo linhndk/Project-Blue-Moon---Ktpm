@@ -1,3 +1,4 @@
+import { t } from "./preferences";
 import { Modal } from "antd";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
@@ -94,9 +95,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else if (idle >= IDLE_WARN_MS && !warned) {
         warned = true;
         Modal.warning({
-          title: "Sắp hết phiên làm việc",
-          content: "Phiên đăng nhập sẽ tự động kết thúc sau 2 phút nếu không có thao tác.",
-          okText: "Tiếp tục làm việc",
+          title: t("Sắp hết phiên làm việc"),
+          content: t("Phiên đăng nhập sẽ tự động kết thúc sau 2 phút nếu không có thao tác."),
+          okText: t("Tiếp tục làm việc"),
           onOk: onActivity,
         });
       }

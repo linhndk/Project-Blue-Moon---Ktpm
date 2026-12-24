@@ -1,3 +1,4 @@
+import { t } from "../../app/preferences";
 import { Tabs, Typography } from "antd";
 import { useState } from "react";
 
@@ -27,7 +28,7 @@ export function BillingPage() {
   return (
     <div>
       <Typography.Title level={1} className="bm-page-title">
-        Quản lý Thu phí, Công nợ &amp; Phiếu thu
+        {t("Quản lý Thu phí, Công nợ & Phiếu thu")}
       </Typography.Title>
 
       <Tabs
@@ -36,7 +37,7 @@ export function BillingPage() {
         items={[
           {
             key: "fees",
-            label: "Khoản thu & Bảng giá",
+            label: t("Khoản thu & Bảng giá"),
             children: (
               <FeesCatalogTab
                 feesQuery={feesQuery}
@@ -47,7 +48,7 @@ export function BillingPage() {
           },
           {
             key: "periods",
-            label: "Đợt thu & Công nợ",
+            label: t("Đợt thu & Công nợ"),
             children: (
               <BillingCyclesTab
                 feesQuery={feesQuery}
@@ -64,7 +65,7 @@ export function BillingPage() {
           },
           {
             key: "receipts",
-            label: "Thu tiền & Phiếu thu",
+            label: t("Thu tiền & Phiếu thu"),
             children: (
               <ReceiptsPaymentTab
                 periodsQuery={periodsQuery}
@@ -79,7 +80,7 @@ export function BillingPage() {
           },
           {
             key: "vehicles-meters",
-            label: "Phương tiện & Chỉ số",
+            label: t("Phương tiện & Chỉ số"),
             children: <VehiclesAndMetersTab />,
           },
         ]}

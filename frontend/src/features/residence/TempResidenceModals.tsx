@@ -1,3 +1,5 @@
+import { TranslatedText } from "../../shared/components/TranslatedText";
+import { t } from "../../app/preferences";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { Checkbox, DatePicker, Form, type FormInstance, Input, Modal, Radio, Select, Space } from "antd";
 import dayjs from "dayjs";
@@ -66,7 +68,7 @@ export function TempResidenceModals({
   return (
     <>
       <Modal
-        title="Đăng ký Tạm trú / Tạm vắng"
+        title={t("Đăng ký Tạm trú / Tạm vắng")}
         open={createOpen}
         onCancel={onCloseCreate}
         onOk={() => form.submit()}
@@ -85,25 +87,25 @@ export function TempResidenceModals({
             })
           }
         >
-          <Form.Item label="Loại hồ sơ" name="loai" rules={[{ required: true }]}>
+          <Form.Item label={t("Loại hồ sơ")} name="loai" rules={[{ required: true }]}>
             <Radio.Group
               options={[
-                { value: "TAM_TRU", label: "Tạm trú (khách / người thuê)" },
-                { value: "TAM_VANG", label: "Tạm vắng (cư dân)" },
+                { value: "TAM_TRU", label: t("Tạm trú (khách / người thuê)") },
+                { value: "TAM_VANG", label: t("Tạm vắng (cư dân)") },
               ]}
             />
           </Form.Item>
 
           {watchLoai === "TAM_VANG" ? (
             <Form.Item
-              label="Chọn nhân khẩu tạm vắng"
+              label={t("Chọn nhân khẩu tạm vắng")}
               name="nhan_khau_id"
-              rules={[{ required: true, message: "Vui lòng chọn nhân khẩu." }]}
+              rules={[{ required: true, message: <TranslatedText text="Vui lòng chọn nhân khẩu." /> }]}
             >
               <Select
                 showSearch
                 optionFilterProp="label"
-                placeholder="Chọn cư dân thường trú"
+                placeholder={t("Chọn cư dân thường trú")}
                 options={activeResidents.map((r) => ({
                   value: r.id,
                   label: `${r.ho_ten} (${r.ma_can_ho})`,
@@ -113,9 +115,9 @@ export function TempResidenceModals({
           ) : (
             <>
               <Form.Item
-                label="Căn hộ liên quan"
+                label={t("Căn hộ liên quan")}
                 name="can_ho_id"
-                rules={[{ required: true, message: "Chọn căn hộ." }]}
+                rules={[{ required: true, message: <TranslatedText text="Chọn căn hộ." /> }]}
               >
                 <Select
                   showSearch
@@ -124,40 +126,40 @@ export function TempResidenceModals({
                 />
               </Form.Item>
               <Form.Item
-                label="Họ tên người tạm trú"
+                label={t("Họ tên người tạm trú")}
                 name="ho_ten_khach"
-                rules={[{ required: true, min: 2, message: "Nhập họ tên." }]}
+                rules={[{ required: true, min: 2, message: <TranslatedText text="Nhập họ tên." /> }]}
               >
-                <Input placeholder="Nguyễn Văn Khách" />
+                <Input placeholder={t("Nguyễn Văn Khách")} />
               </Form.Item>
-              <Form.Item label="Số CCCD (12 chữ số)" name="so_cccd_khach">
+              <Form.Item label={t("Số CCCD (12 chữ số)")} name="so_cccd_khach">
                 <Input maxLength={12} placeholder="001095007788" />
               </Form.Item>
               <Form.Item name="create_nhan_khau" valuePropName="checked">
                 <Checkbox>
-                  Người thuê dài hạn (tính vào danh sách nhân khẩu cư trú)
+                  {t("Người thuê dài hạn (tính vào danh sách nhân khẩu cư trú)")}
                 </Checkbox>
               </Form.Item>
               {watchCreateNk && (
                 <Space style={{ width: "100%" }} size={12}>
                   <Form.Item
-                    label="Ngày sinh"
+                    label={t("Ngày sinh")}
                     name="ngay_sinh_khach"
-                    rules={[{ required: true, message: "Chọn ngày sinh." }]}
+                    rules={[{ required: true, message: <TranslatedText text="Chọn ngày sinh." /> }]}
                   >
                     <DatePicker format="DD/MM/YYYY" />
                   </Form.Item>
                   <Form.Item
-                    label="Giới tính"
+                    label={t("Giới tính")}
                     name="gioi_tinh_khach"
                     rules={[{ required: true }]}
                   >
                     <Select
                       style={{ width: 120 }}
                       options={[
-                        { value: "NAM", label: "Nam" },
-                        { value: "NU", label: "Nữ" },
-                        { value: "KHAC", label: "Khác" },
+                        { value: "NAM", label: t("Nam") },
+                        { value: "NU", label: t("Nữ") },
+                        { value: "KHAC", label: t("Khác") },
                       ]}
                     />
                   </Form.Item>
@@ -167,20 +169,20 @@ export function TempResidenceModals({
           )}
 
           <Form.Item
-            label="Từ ngày – Đến ngày"
+            label={t("Từ ngày – Đến ngày")}
             name="range"
-            rules={[{ required: true, message: "Chọn khoảng thời gian." }]}
+            rules={[{ required: true, message: <TranslatedText text="Chọn khoảng thời gian." /> }]}
           >
             <DatePicker.RangePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
           </Form.Item>
-          <Form.Item label="Lý do" name="ly_do">
-            <Input placeholder="Thuê căn hộ / Công tác..." />
+          <Form.Item label={t("Lý do")} name="ly_do">
+            <Input placeholder={t("Thuê căn hộ / Công tác...")} />
           </Form.Item>
         </Form>
       </Modal>
 
       <Modal
-        title={`Gia hạn hồ sơ (${extendTarget?.ho_ten_khach ?? ""})`}
+        title={t("Gia hạn hồ sơ ({})", extendTarget?.ho_ten_khach ?? "")}
         open={extendTarget !== null}
         onCancel={onCloseExtend}
         onOk={() => extendForm.submit()}
@@ -206,10 +208,10 @@ export function TempResidenceModals({
             )
           }
         >
-          <Form.Item label="Đến ngày mới" name="den_ngay" rules={[{ required: true }]}>
+          <Form.Item label={t("Đến ngày mới")} name="den_ngay" rules={[{ required: true }]}>
             <DatePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
           </Form.Item>
-          <Form.Item label="Lý do cập nhật" name="ly_do">
+          <Form.Item label={t("Lý do cập nhật")} name="ly_do">
             <Input />
           </Form.Item>
         </Form>

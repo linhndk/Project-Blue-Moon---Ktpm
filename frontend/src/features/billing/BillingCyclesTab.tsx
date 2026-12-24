@@ -1,3 +1,4 @@
+import { t, translateDetail } from "../../app/preferences";
 import {
   DownloadOutlined,
   EyeOutlined,
@@ -69,7 +70,7 @@ export function BillingCyclesTab({
   const [reminderDot, setReminderDot] = useState<DotThuItem | null>(null);
   const [openingDebtOpen, setOpeningDebtOpen] = useState(false);
   const [openingDebtFile, setOpeningDebtFile] = useState<File | null>(null);
-  const [openingDebtMsg, setOpeningDebtMsg] = useState<string | null>(null);
+  const [openingDebtMsg, setOpeningDebtMsg] = useState<{ key: string; count: number; detail?: string } | null>(null);
 
   const { periodDetailQuery, remindersQuery, triggerRemindMut, openingDebtMut } =
     usePeriodDetailData(selectedDotId, reminderDot?.id ?? null);
@@ -85,7 +86,7 @@ export function BillingCyclesTab({
             setDotModalOpen(true);
           }}
         >
-          Mở đợt thu mới
+          {t("Mở đợt thu mới")}
         </Button>
         <Button
           icon={<UploadOutlined />}
@@ -95,7 +96,7 @@ export function BillingCyclesTab({
             setOpeningDebtOpen(true);
           }}
         >
-          Nhập tồn đầu kỳ
+          {t("Nhập tồn đầu kỳ")}
         </Button>
         <Button
           icon={<DownloadOutlined />}
@@ -103,7 +104,7 @@ export function BillingCyclesTab({
             void downloadAuthenticatedBlob("/bao-cao/thu-phi.xlsx", "BaoCao_ThuPhi_BlueMoon.xlsx")
           }
         >
-          Xuất Excel
+          {t("Xuất Excel")}
         </Button>
         <Button
           icon={<DownloadOutlined />}
@@ -111,7 +112,7 @@ export function BillingCyclesTab({
             void downloadAuthenticatedBlob("/bao-cao/thu-phi.pdf", "BaoCao_ThuPhi_BlueMoon.pdf")
           }
         >
-          Xuất PDF
+          {t("Xuất PDF")}
         </Button>
       </Space>
 
@@ -121,27 +122,27 @@ export function BillingCyclesTab({
         dataSource={periodsQuery.data ?? []}
         pagination={false}
         columns={[
-          { title: "Tên đợt thu", dataIndex: "ten_dot" },
-          { title: "Kỳ tháng", dataIndex: "ky_thang", render: (v) => v ?? "—" },
+          { title: t("Tên đợt thu"), dataIndex: "ten_dot" },
+          { title: t("Kỳ tháng"), dataIndex: "ky_thang", render: (v) => v ?? "—" },
           {
-            title: "Thời gian thu",
+            title: t("Thời gian thu"),
             render: (_, r) => `${formatDateVN(r.ngay_bat_dau)} – ${formatDateVN(r.han_nop)}`,
           },
           {
-            title: "Trạng thái",
+            title: t("Trạng thái"),
             dataIndex: "trang_thai",
             render: (v: string) => (
               <Tag color={v === "DANG_THU" ? "green" : "default"}>
-                {v === "DANG_THU" ? "Đang thu" : "Đã khóa sổ"}
+                {v === "DANG_THU" ? t("Đang thu") : t("Đã khóa sổ")}
               </Tag>
             ),
           },
           {
-            title: "Thao tác",
+            title: t("Thao tác"),
             render: (_, row) => (
               <Space>
                 <Button size="small" icon={<EyeOutlined />} onClick={() => setSelectedDotId(row.id)}>
-                  Chi tiết &amp; Công nợ
+                  {t("Chi tiết & Công nợ")}
                 </Button>
                 {row.trang_thai === "DANG_THU" && (
                   <>
@@ -150,14 +151,14 @@ export function BillingCyclesTab({
                       icon={<MailOutlined />}
                       onClick={() => setReminderDot(row)}
                     >
-                      Nhắc nợ
+                      {t("Nhắc nợ")}
                     </Button>
                     <Popconfirm
-                      title="Khóa sổ đợt thu này? Sau khi khóa không thể thu thêm hoặc hủy phiếu."
+                      title={t("Khóa sổ đợt thu này? Sau khi khóa không thể thu thêm hoặc hủy phiếu.")}
                       onConfirm={() => lockPeriodMut.mutate(row.id)}
                     >
                       <Button size="small" icon={<LockOutlined />}>
-                        Khóa sổ
+                        {t("Khóa sổ")}
                       </Button>
                     </Popconfirm>
                   </>
@@ -169,7 +170,7 @@ export function BillingCyclesTab({
       />
 
       <Modal
-        title="Mở đợt thu mới"
+        title={t("Mở đợt thu mới")}
         open={dotModalOpen}
         onCancel={() => setDotModalOpen(false)}
         onOk={() => dotForm.submit()}
@@ -187,16 +188,16 @@ export function BillingCyclesTab({
             })
           }
         >
-          <Form.Item label="Tên đợt thu" name="ten_dot" rules={[{ required: true }]}>
-            <Input placeholder="Đợt thu tháng 11/2026" />
+          <Form.Item label={t("Tên đợt thu")} name="ten_dot" rules={[{ required: true }]}>
+            <Input placeholder={t("Đợt thu tháng 11/2026")} />
           </Form.Item>
-          <Form.Item label="Kỳ tháng (tùy chọn)" name="ky_thang">
-            <Input placeholder={`VD: ${sysCfg.sample_period_hint}`} />
+          <Form.Item label={t("Kỳ tháng (tùy chọn)")} name="ky_thang">
+            <Input placeholder={t("VD: {}", sysCfg.sample_period_hint)} />
           </Form.Item>
-          <Form.Item label="Ngày bắt đầu – Hạn nộp" name="range" rules={[{ required: true }]}>
+          <Form.Item label={t("Ngày bắt đầu – Hạn nộp")} name="range" rules={[{ required: true }]}>
             <DatePicker.RangePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
           </Form.Item>
-          <Form.Item label="Chọn khoản thu áp dụng" name="khoan_thu_ids" rules={[{ required: true }]}>
+          <Form.Item label={t("Chọn khoản thu áp dụng")} name="khoan_thu_ids" rules={[{ required: true }]}>
             <Select
               mode="multiple"
               optionFilterProp="label"
@@ -204,7 +205,7 @@ export function BillingCyclesTab({
                 .filter((f) => f.is_active)
                 .map((f) => ({
                   value: f.id,
-                  label: `${f.ten_khoan_thu} (${f.loai === "BAT_BUOC" ? "Bắt buộc" : "Tự nguyện"})`,
+                  label: `${f.ten_khoan_thu} (${f.loai === "BAT_BUOC" ? t("Bắt buộc") : t("Tự nguyện")})`,
                 }))}
             />
           </Form.Item>
@@ -212,7 +213,7 @@ export function BillingCyclesTab({
       </Modal>
 
       <Drawer
-        title={`Chi tiết ${periodDetailQuery.data?.dot_thu.ten_dot ?? ""}`}
+        title={t("Chi tiết {}", periodDetailQuery.data?.dot_thu.ten_dot ?? "")}
         open={selectedDotId !== null}
         width={820}
         onClose={() => setSelectedDotId(null)}
@@ -220,22 +221,22 @@ export function BillingCyclesTab({
         {periodDetailQuery.data && (
           <>
             <Descriptions size="small" bordered column={2} style={{ marginBottom: 16 }}>
-              <Descriptions.Item label="Kỳ tháng">
+              <Descriptions.Item label={t("Kỳ tháng")}>
                 {periodDetailQuery.data.dot_thu.ky_thang ?? "—"}
               </Descriptions.Item>
-              <Descriptions.Item label="Trạng thái">
+              <Descriptions.Item label={t("Trạng thái")}>
                 <Tag
                   color={periodDetailQuery.data.dot_thu.trang_thai === "DANG_THU" ? "green" : "default"}
                 >
                   {periodDetailQuery.data.dot_thu.trang_thai === "DANG_THU"
-                    ? "Đang thu"
-                    : "Đã khóa sổ"}
+                    ? t("Đang thu")
+                    : t("Đã khóa sổ")}
                 </Tag>
               </Descriptions.Item>
             </Descriptions>
 
             <Typography.Title level={3} style={{ fontSize: 15 }}>
-              Đơn giá áp dụng trong đợt
+              {t("Đơn giá áp dụng trong đợt")}
             </Typography.Title>
             <Table
               size="small"
@@ -244,23 +245,23 @@ export function BillingCyclesTab({
               style={{ marginBottom: 20 }}
               dataSource={periodDetailQuery.data.items}
               columns={[
-                { title: "Khoản thu", dataIndex: "ten_khoan_thu" },
+                { title: t("Khoản thu"), dataIndex: "ten_khoan_thu" },
                 {
-                  title: "Loại",
+                  title: t("Loại"),
                   dataIndex: "loai",
-                  render: (v: string) => (v === "BAT_BUOC" ? "Bắt buộc" : "Tự nguyện"),
+                  render: (v: string) => (v === "BAT_BUOC" ? t("Bắt buộc") : t("Tự nguyện")),
                 },
                 {
-                  title: "Cách tính",
+                  title: t("Cách tính"),
                   dataIndex: "cach_tinh",
                   render: (v: string) => CALC_METHOD_LABELS[v] ?? v,
                 },
-                { title: "Đơn giá áp dụng", dataIndex: "don_gia_ap_dung", render: formatVND },
+                { title: t("Đơn giá áp dụng"), dataIndex: "don_gia_ap_dung", render: formatVND },
               ]}
             />
 
             <Typography.Title level={3} style={{ fontSize: 15 }}>
-              Danh sách công nợ phát sinh ({periodDetailQuery.data.debts.length})
+              {t("Danh sách công nợ phát sinh (")}{periodDetailQuery.data.debts.length})
             </Typography.Title>
             <Table
               size="small"
@@ -268,13 +269,13 @@ export function BillingCyclesTab({
               pagination={{ pageSize: 10 }}
               dataSource={periodDetailQuery.data.debts}
               columns={[
-                { title: "Căn hộ", dataIndex: "ma_can_ho" },
-                { title: "Khoản thu", dataIndex: "ten_khoan_thu" },
-                { title: "Phải nộp", dataIndex: "so_tien_phai_nop", render: formatVND },
-                { title: "Đã nộp", dataIndex: "so_tien_da_nop", render: formatVND },
-                { title: "Còn lại", dataIndex: "con_lai", render: formatVND },
+                { title: t("Căn hộ"), dataIndex: "ma_can_ho" },
+                { title: t("Khoản thu"), dataIndex: "ten_khoan_thu" },
+                { title: t("Phải nộp"), dataIndex: "so_tien_phai_nop", render: formatVND },
+                { title: t("Đã nộp"), dataIndex: "so_tien_da_nop", render: formatVND },
+                { title: t("Còn lại"), dataIndex: "con_lai", render: formatVND },
                 {
-                  title: "Thao tác",
+                  title: t("Thao tác"),
                   render: (_, row) =>
                     row.con_lai > 0 && periodDetailQuery.data?.dot_thu.trang_thai === "DANG_THU" ? (
                       <Button
@@ -285,7 +286,7 @@ export function BillingCyclesTab({
                           onNavigateToPay(targetDotId, row.ho_khau_id);
                         }}
                       >
-                        Thu tiền
+                        {t("Thu tiền")}
                       </Button>
                     ) : (
                       "—"
@@ -298,13 +299,13 @@ export function BillingCyclesTab({
       </Drawer>
 
       <Modal
-        title={`Nhắc nợ Email – ${reminderDot?.ten_dot ?? ""}`}
+        title={t("Nhắc nợ Email – {}", reminderDot?.ten_dot ?? "")}
         open={reminderDot !== null}
         width={680}
         onCancel={() => setReminderDot(null)}
         footer={[
           <Button key="close" onClick={() => setReminderDot(null)}>
-            Đóng
+            {t("Đóng")}
           </Button>,
           <Button
             key="send"
@@ -313,7 +314,7 @@ export function BillingCyclesTab({
             loading={triggerRemindMut.isPending}
             onClick={() => reminderDot && triggerRemindMut.mutate(reminderDot.id)}
           >
-            Kích hoạt gửi nhắc nợ
+            {t("Kích hoạt gửi nhắc nợ")}
           </Button>,
         ]}
       >
@@ -324,23 +325,23 @@ export function BillingCyclesTab({
           dataSource={remindersQuery.data ?? []}
           pagination={{ pageSize: 6 }}
           columns={[
-            { title: "Email nhận", dataIndex: "email_nhan" },
-            { title: "Số nợ nhắc", dataIndex: "tong_no_nhac", render: formatVND },
+            { title: t("Email nhận"), dataIndex: "email_nhan" },
+            { title: t("Số nợ nhắc"), dataIndex: "tong_no_nhac", render: formatVND },
             {
-              title: "Trạng thái",
+              title: t("Trạng thái"),
               dataIndex: "trang_thai",
               render: (v: string) => {
                 const info = REMINDER_STATUS_LABELS[v] ?? { label: v, color: "default" };
                 return <Tag color={info.color}>{info.label}</Tag>;
               },
             },
-            { title: "Thời điểm", dataIndex: "thoi_diem_gui", render: formatDateVN },
+            { title: t("Thời điểm"), dataIndex: "thoi_diem_gui", render: formatDateVN },
           ]}
         />
       </Modal>
 
       <Modal
-        title="Nhập công nợ tồn đầu kỳ từ Excel"
+        title={t("Nhập công nợ tồn đầu kỳ từ Excel")}
         open={openingDebtOpen}
         onCancel={() => setOpeningDebtOpen(false)}
         footer={null}
@@ -354,7 +355,7 @@ export function BillingCyclesTab({
             return false;
           }}
         >
-          <Button icon={<UploadOutlined />}>Chọn tệp Excel tồn đầu kỳ</Button>
+          <Button icon={<UploadOutlined />}>{t("Chọn tệp Excel tồn đầu kỳ")}</Button>
         </Upload>
         <Space style={{ marginTop: 16, marginBottom: 12 }}>
           <Button
@@ -367,10 +368,10 @@ export function BillingCyclesTab({
                 {
                   onSuccess: (r) => {
                     if (r.errors.length > 0) {
-                      setOpeningDebtMsg(`Lỗi dòng ${r.errors[0].row_number}: ${r.errors[0].message}`);
+                      setOpeningDebtMsg({ key: "Lỗi dòng {}: {}", count: r.errors[0].row_number, detail: r.errors[0].message });
                     } else {
                       setOpeningDebtMsg(
-                        `Kiểm tra hợp lệ ${r.imported_count} hộ tồn đầu kỳ (chưa lưu vào hệ thống).`
+                        { key: "Kiểm tra hợp lệ {} hộ tồn đầu kỳ (chưa lưu vào hệ thống).", count: r.imported_count }
                       );
                     }
                   },
@@ -378,7 +379,7 @@ export function BillingCyclesTab({
               )
             }
           >
-            Kiểm tra dữ liệu trước
+            {t("Kiểm tra dữ liệu trước")}
           </Button>
           <Button
             type="primary"
@@ -391,19 +392,19 @@ export function BillingCyclesTab({
                 {
                   onSuccess: (r) => {
                     if (r.errors.length > 0) {
-                      setOpeningDebtMsg(`Lỗi dòng ${r.errors[0].row_number}: ${r.errors[0].message}`);
+                      setOpeningDebtMsg({ key: "Lỗi dòng {}: {}", count: r.errors[0].row_number, detail: r.errors[0].message });
                     } else if (r.committed) {
-                      setOpeningDebtMsg(`Đã tạo đợt Công nợ tồn đầu kỳ với ${r.imported_count} hộ.`);
+                      setOpeningDebtMsg({ key: "Đã tạo đợt Công nợ tồn đầu kỳ với {} hộ.", count: r.imported_count });
                     }
                   },
                 }
               )
             }
           >
-            Chốt công nợ đầu kỳ
+            {t("Chốt công nợ đầu kỳ")}
           </Button>
         </Space>
-        {openingDebtMsg && <Alert type="info" showIcon message={openingDebtMsg} />}
+        {openingDebtMsg && <Alert type="info" showIcon message={t(openingDebtMsg.key, openingDebtMsg.count, translateDetail(openingDebtMsg.detail ?? ""))} />}
       </Modal>
     </>
   );

@@ -3,7 +3,7 @@
   min-height: 100dvh;
   display: grid;
   grid-template-columns: 46% 1fr;
-  background: white;
+  background: var(--bm-paper);
 }
 
 .bm-night {

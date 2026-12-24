@@ -1,3 +1,4 @@
+import { t } from "../../app/preferences";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { message } from "antd";
 import type dayjs from "dayjs";
@@ -84,10 +85,10 @@ export function useHouseholdsData({
     mutationFn: (vals: { ma_can_ho: string; tang: number; dien_tich_m2: number }) =>
       apiClient.post("/can-ho", vals),
     onSuccess: () => {
-      message.success("Đã thêm căn hộ mới.");
+      message.success(t("Đã thêm căn hộ mới."));
       void qc.invalidateQueries({ queryKey: ["can-ho"] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể thêm căn hộ.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể thêm căn hộ."))),
   });
 
   const createHkMut = useMutation({
@@ -114,22 +115,22 @@ export function useHouseholdsData({
         },
       }),
     onSuccess: () => {
-      message.success("Đã lập hộ khẩu mới.");
+      message.success(t("Đã lập hộ khẩu mới."));
       void qc.invalidateQueries({ queryKey: ["ho-khau"] });
       void qc.invalidateQueries({ queryKey: ["can-ho"] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể lập hộ khẩu.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể lập hộ khẩu."))),
   });
 
   const changeHeadMut = useMutation({
     mutationFn: (vals: { new_chu_ho_id: number; ly_do?: string }) =>
       apiClient.post(`/ho-khau/${selectedHkId}/doi-chu-ho`, vals),
     onSuccess: () => {
-      message.success("Đã đổi chủ hộ thành công.");
+      message.success(t("Đã đổi chủ hộ thành công."));
       void qc.invalidateQueries({ queryKey: ["ho-khau"] });
       void qc.invalidateQueries({ queryKey: ["ho-khau-detail", selectedHkId] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể đổi chủ hộ.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể đổi chủ hộ."))),
   });
 
   const splitHkMut = useMutation({
@@ -144,12 +145,12 @@ export function useHouseholdsData({
         ngay_lap: vals.ngay_lap.format("YYYY-MM-DD"),
       }),
     onSuccess: () => {
-      message.success("Đã tách hộ khẩu sang căn hộ mới.");
+      message.success(t("Đã tách hộ khẩu sang căn hộ mới."));
       void qc.invalidateQueries({ queryKey: ["ho-khau"] });
       void qc.invalidateQueries({ queryKey: ["can-ho"] });
       void qc.invalidateQueries({ queryKey: ["ho-khau-detail", selectedHkId] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể tách hộ khẩu.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể tách hộ khẩu."))),
   });
 
   const createResMut = useMutation({
@@ -173,12 +174,12 @@ export function useHouseholdsData({
         trang_thai: vals.trang_thai,
       }),
     onSuccess: () => {
-      message.success("Đã thêm nhân khẩu vào hộ.");
+      message.success(t("Đã thêm nhân khẩu vào hộ."));
       void qc.invalidateQueries({ queryKey: ["ho-khau-detail", selectedHkId] });
       void qc.invalidateQueries({ queryKey: ["nhan-khau"] });
       void qc.invalidateQueries({ queryKey: ["resident-demographics"] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể thêm nhân khẩu.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể thêm nhân khẩu."))),
   });
 
   const updateResMut = useMutation({
@@ -209,12 +210,12 @@ export function useHouseholdsData({
         ly_do: vals.ly_do || null,
       }),
     onSuccess: () => {
-      message.success("Đã cập nhật thông tin nhân khẩu.");
+      message.success(t("Đã cập nhật thông tin nhân khẩu."));
       void qc.invalidateQueries({ queryKey: ["ho-khau-detail", selectedHkId] });
       void qc.invalidateQueries({ queryKey: ["nhan-khau"] });
       void qc.invalidateQueries({ queryKey: ["resident-demographics"] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể cập nhật nhân khẩu.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể cập nhật nhân khẩu."))),
   });
 
   const importMut = useMutation({
@@ -230,7 +231,7 @@ export function useHouseholdsData({
     onSuccess: (report) => {
       if (report.committed) {
         message.success(
-          `Đã import thành công ${report.created_residents} nhân khẩu (${report.created_households} hộ khẩu).`
+          t("Đã import thành công {} nhân khẩu ({} hộ khẩu).", report.created_residents, report.created_households)
         );
         void qc.invalidateQueries({ queryKey: ["ho-khau"] });
         void qc.invalidateQueries({ queryKey: ["can-ho"] });
@@ -238,7 +239,7 @@ export function useHouseholdsData({
         void qc.invalidateQueries({ queryKey: ["resident-demographics"] });
       }
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể đọc tệp Excel.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể đọc tệp Excel."))),
   });
 
   return {

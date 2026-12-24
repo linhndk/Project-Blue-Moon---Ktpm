@@ -1,3 +1,4 @@
+import { t, translateDetail } from "../../app/preferences";
 import {
   ArrowRightOutlined,
   CloseOutlined,
@@ -80,7 +81,7 @@ export function ChatAssistant() {
     const controller = new AbortController();
     const question: ChatMessage = {
       role: "user",
-      text: text || "Mô tả ảnh này.",
+      text: text || t("Mô tả ảnh này."),
       image,
     };
     const conversation = [...messages, question];
@@ -98,7 +99,7 @@ export function ChatAssistant() {
       setImage(undefined);
     } catch (err) {
       if (!controller.signal.aborted) {
-        setError(getApiErrorMessage(err, "Hiện không gửi được câu hỏi. Hãy thử lại."));
+        setError(getApiErrorMessage(err, "Hiện không gửi được câu hỏi. Hãy thử lại.", false));
       }
     } finally {
       request.current = null;
@@ -112,8 +113,8 @@ export function ChatAssistant() {
         className="bm-chat-launcher"
         icon={<MessageOutlined />}
         type="primary"
-        aria-label="Mở trợ lý AI"
-        tooltip="Trợ lý AI"
+        aria-label={t("Mở trợ lý AI")}
+        tooltip={t("Trợ lý AI")}
         onClick={() => setOpen(true)}
       />
       <Drawer
@@ -121,7 +122,7 @@ export function ChatAssistant() {
         title={
           <div className="bm-chat-heading">
             <span className="bm-chat-mark"><ThunderboltOutlined aria-hidden="true" /></span>
-            <span>Trợ lý AI</span>
+            <span>{t("Trợ lý AI")}</span>
           </div>
         }
         open={open}
@@ -142,30 +143,30 @@ export function ChatAssistant() {
                 composer.current?.focus();
               }}
             >
-              Chat mới
+              {t("Chat mới")}
             </Button>
             <Button
               type="text"
               className="bm-chat-close"
               icon={<CloseOutlined />}
-              aria-label="Đóng trợ lý AI"
+              aria-label={t("Đóng trợ lý AI")}
               onClick={() => setOpen(false)}
             />
           </div>
         }
       >
-        <div className="bm-chat-history" role="log" aria-label="Lịch sử trò chuyện" aria-live="polite">
+        <div className="bm-chat-history" role="log" aria-label={t("Lịch sử trò chuyện")} aria-live="polite">
           {messages.length === 0 && !pending && (
             <div className="bm-chat-welcome">
               <span className="bm-chat-mark bm-chat-mark-large">
                 <MessageOutlined aria-hidden="true" />
               </span>
-              <h2>Bạn muốn hỏi gì?</h2>
-              <p>Hỏi về cách dùng BlueMoon hoặc một chủ đề bạn quan tâm.</p>
+              <h2>{t("Bạn muốn hỏi gì?")}</h2>
+              <p>{t("Hỏi về cách dùng BlueMoon hoặc một chủ đề bạn quan tâm.")}</p>
               <div className="bm-chat-suggestions">
                 {[
-                  { icon: <WalletOutlined />, text: "Khoản thu được tính thế nào?" },
-                  { icon: <FileTextOutlined />, text: "Cách lập phiếu thu?" },
+                  { icon: <WalletOutlined />, text: t("Khoản thu được tính thế nào?") },
+                  { icon: <FileTextOutlined />, text: t("Cách lập phiếu thu?") },
                 ].map(({ icon, text }) => (
                   <Button
                     key={text}
@@ -188,27 +189,27 @@ export function ChatAssistant() {
           {(pending ? [...messages, pending] : messages).map((item, index) => (
             <div className={`bm-chat-bubble bm-chat-${item.role}`} key={index}>
               {item.image && (
-                <img className="bm-chat-image" src={`data:${item.image.mime_type};base64,${item.image.data}`} alt="Ảnh đính kèm" />
+                <img className="bm-chat-image" src={`data:${item.image.mime_type};base64,${item.image.data}`} alt={t("Ảnh đính kèm")} />
               )}
               <span>{item.text}</span>
             </div>
           ))}
           {pending && (
             <div className="bm-chat-bubble bm-chat-assistant bm-chat-pending" role="status">
-              <Spin size="small" /> <span>Đang soạn phản hồi…</span>
+              <Spin size="small" /> <span>{t("Đang soạn phản hồi…")}</span>
             </div>
           )}
-          {error && <Alert type="error" showIcon message={error} />}
+          {error && <Alert type="error" showIcon message={translateDetail(error)} />}
           <div ref={bottom} />
         </div>
         <form className="bm-chat-form" onSubmit={send}>
           {image && (
             <div className="bm-chat-attachment">
-              <img className="bm-chat-image" src={`data:${image.mime_type};base64,${image.data}`} alt="Ảnh đã chọn" />
+              <img className="bm-chat-image" src={`data:${image.mime_type};base64,${image.data}`} alt={t("Ảnh đã chọn")} />
               <Button
                 type="text"
                 icon={<CloseOutlined />}
-                aria-label="Gỡ ảnh đính kèm"
+                aria-label={t("Gỡ ảnh đính kèm")}
                 disabled={busy}
                 onClick={() => setImage(undefined)}
               />
@@ -219,8 +220,8 @@ export function ChatAssistant() {
             variant="borderless"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            placeholder="Nhập câu hỏi"
-            aria-label="Câu hỏi cho trợ lý AI"
+            placeholder={t("Nhập câu hỏi")}
+            aria-label={t("Câu hỏi cho trợ lý AI")}
             maxLength={2000}
             autoSize={{ minRows: 2, maxRows: 5 }}
             disabled={Boolean(pending)}
@@ -236,7 +237,7 @@ export function ChatAssistant() {
             <Button
               className="bm-chat-add"
               icon={<PlusOutlined />}
-              aria-label="Thêm ảnh"
+              aria-label={t("Thêm ảnh")}
               disabled={busy}
               onClick={() => imageInput.current?.click()}
             />
@@ -248,7 +249,7 @@ export function ChatAssistant() {
               loading={Boolean(pending)}
               disabled={busy || (!draft.trim() && !image)}
             >
-              Gửi
+              {t("Gửi")}
             </Button>
           </div>
         </form>

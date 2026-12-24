@@ -1,3 +1,5 @@
+import { TranslatedText } from "../../shared/components/TranslatedText";
+import { t } from "../../app/preferences";
 import { CloseCircleOutlined, DollarOutlined, PrinterOutlined } from "@ant-design/icons";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { Alert, Button, Form, Input, InputNumber, Modal, Select, Space, Table, Tag, Typography, message } from "antd";
@@ -41,7 +43,7 @@ export function ReceiptsPaymentTab({
       const { data } = await apiClient.get<PhieuThuDetail>(`/phieu-thu/${id}`);
       onOpenReceipt(data);
     } catch (e) {
-      message.error(getApiErrorMessage(e, "Không thể tải chi tiết phiếu thu."));
+      message.error(getApiErrorMessage(e, t("Không thể tải chi tiết phiếu thu.")));
     }
   };
 
@@ -49,20 +51,20 @@ export function ReceiptsPaymentTab({
     <>
       <div
         style={{
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--bm-line)",
           borderRadius: 8,
           padding: 20,
           marginBottom: 24,
-          background: "#f8fafc",
+          background: "var(--bm-inset)",
         }}
       >
         <Typography.Title level={2} style={{ marginTop: 0, fontSize: 17 }}>
-          Ghi nhận nộp tiền
+          {t("Ghi nhận nộp tiền")}
         </Typography.Title>
 
         <Space wrap style={{ marginBottom: 16 }}>
           <Select
-            placeholder="1. Chọn đợt thu đang mở"
+            placeholder={t("1. Chọn đợt thu đang mở")}
             style={{ width: 260 }}
             value={payDotId}
             onChange={setPayDotId}
@@ -73,13 +75,13 @@ export function ReceiptsPaymentTab({
           <Select
             showSearch
             optionFilterProp="label"
-            placeholder="2. Chọn căn hộ / hộ khẩu"
+            placeholder={t("2. Chọn căn hộ / hộ khẩu")}
             style={{ width: 320 }}
             value={payHkId}
             onChange={setPayHkId}
             options={(householdsQuery.data ?? []).map((h) => ({
               value: h.id,
-              label: `${h.ma_can_ho} – ${h.ma_ho_khau} (${h.ten_chu_ho ?? "Chưa rõ"})`,
+              label: `${h.ma_can_ho} – ${h.ma_ho_khau} (${h.ten_chu_ho ?? t("Chưa rõ")})`,
             }))}
           />
         </Space>
@@ -90,9 +92,9 @@ export function ReceiptsPaymentTab({
               type={householdDebtQuery.data.total_remaining > 0 ? "info" : "success"}
               showIcon
               style={{ marginBottom: 16 }}
-              message={`Tổng công nợ bắt buộc còn lại của ${householdDebtQuery.data.ma_can_ho}: ${formatVND(
+              message={t("Tổng công nợ bắt buộc còn lại của {}: {} (gồm {} khoản nợ cũ)", householdDebtQuery.data.ma_can_ho, formatVND(
                 householdDebtQuery.data.total_remaining
-              )} (gồm ${householdDebtQuery.data.previous_debts.length} khoản nợ cũ)`}
+              ), householdDebtQuery.data.previous_debts.length)}
             />
 
             <Table
@@ -105,13 +107,13 @@ export function ReceiptsPaymentTab({
                 ...householdDebtQuery.data.current_debts,
               ]}
               columns={[
-                { title: "Đợt thu", dataIndex: "ten_dot" },
-                { title: "Khoản thu", dataIndex: "ten_khoan_thu" },
-                { title: "Phải nộp", dataIndex: "so_tien_phai_nop", render: formatVND },
-                { title: "Đã nộp", dataIndex: "so_tien_da_nop", render: formatVND },
-                { title: "Còn lại", dataIndex: "con_lai", render: formatVND },
+                { title: t("Đợt thu"), dataIndex: "ten_dot" },
+                { title: t("Khoản thu"), dataIndex: "ten_khoan_thu" },
+                { title: t("Phải nộp"), dataIndex: "so_tien_phai_nop", render: formatVND },
+                { title: t("Đã nộp"), dataIndex: "so_tien_da_nop", render: formatVND },
+                { title: t("Còn lại"), dataIndex: "con_lai", render: formatVND },
                 {
-                  title: "Trạng thái",
+                  title: t("Trạng thái"),
                   dataIndex: "trang_thai",
                   render: (v: string) => {
                     const info = DEBT_STATUS_MAP[v] ?? { label: v, color: "default" };
@@ -134,7 +136,7 @@ export function ReceiptsPaymentTab({
                 })
               }
             >
-              <Form.Item label="Số tiền thu (VNĐ)" name="so_tien_nop_bat_buoc">
+              <Form.Item label={t("Số tiền thu (VNĐ)")} name="so_tien_nop_bat_buoc">
                 <InputNumber
                   min={0}
                   max={householdDebtQuery.data.total_remaining}
@@ -151,16 +153,16 @@ export function ReceiptsPaymentTab({
                       )
                     }
                   >
-                    Thu đủ
+                    {t("Thu đủ")}
                   </Button>
                 </Form.Item>
               )}
-              <Form.Item label="Hình thức" name="hinh_thuc_nop">
+              <Form.Item label={t("Hình thức")} name="hinh_thuc_nop">
                 <Select
                   style={{ width: 150 }}
                   options={[
-                    { value: "TIEN_MAT", label: "Tiền mặt" },
-                    { value: "CHUYEN_KHOAN", label: "Chuyển khoản" },
+                    { value: "TIEN_MAT", label: t("Tiền mặt") },
+                    { value: "CHUYEN_KHOAN", label: t("Chuyển khoản") },
                   ]}
                 />
               </Form.Item>
@@ -170,7 +172,7 @@ export function ReceiptsPaymentTab({
                   label={vol.ten_khoan_thu}
                   name={["voluntary_amounts", String(vol.khoan_thu_id)]}
                 >
-                  <InputNumber min={0} placeholder="0 VNĐ" style={{ width: 150 }} />
+                  <InputNumber min={0} placeholder={t("0 VNĐ")} style={{ width: 150 }} />
                 </Form.Item>
               ))}
               <Form.Item>
@@ -181,7 +183,7 @@ export function ReceiptsPaymentTab({
                   disabled={!payDotId || !payHkId}
                   loading={createReceiptMut.isPending}
                 >
-                  Thu tiền &amp; Lập phiếu
+                  {t("Thu tiền & Lập phiếu")}
                 </Button>
               </Form.Item>
             </Form>
@@ -190,7 +192,7 @@ export function ReceiptsPaymentTab({
       </div>
 
       <Typography.Title level={2} style={{ fontSize: 17 }}>
-        Lịch sử Phiếu thu
+        {t("Lịch sử Phiếu thu")}
       </Typography.Title>
       <Table<PhieuThuSummary>
         rowKey="id"
@@ -203,27 +205,27 @@ export function ReceiptsPaymentTab({
           onChange: setReceiptPage,
         }}
         columns={[
-          { title: "Mã phiếu", dataIndex: "ma_phieu_thu" },
-          { title: "Căn hộ", dataIndex: "ma_can_ho" },
-          { title: "Đợt thu", dataIndex: "ten_dot" },
-          { title: "Tổng thu", dataIndex: "tong_tien_nop", render: formatVND },
+          { title: t("Mã phiếu"), dataIndex: "ma_phieu_thu" },
+          { title: t("Căn hộ"), dataIndex: "ma_can_ho" },
+          { title: t("Đợt thu"), dataIndex: "ten_dot" },
+          { title: t("Tổng thu"), dataIndex: "tong_tien_nop", render: formatVND },
           {
-            title: "Hình thức",
+            title: t("Hình thức"),
             dataIndex: "hinh_thuc_nop",
-            render: (v: string) => (v === "CHUYEN_KHOAN" ? "Chuyển khoản" : "Tiền mặt"),
+            render: (v: string) => (v === "CHUYEN_KHOAN" ? t("Chuyển khoản") : t("Tiền mặt")),
           },
-          { title: "Ngày nộp", dataIndex: "ngay_nop", render: formatDateVN },
+          { title: t("Ngày nộp"), dataIndex: "ngay_nop", render: formatDateVN },
           {
-            title: "Trạng thái",
+            title: t("Trạng thái"),
             dataIndex: "trang_thai",
             render: (v: string) => (
               <Tag color={v === "HIEU_LUC" ? "green" : "red"}>
-                {v === "HIEU_LUC" ? "Hiệu lực" : "Đã hủy"}
+                {v === "HIEU_LUC" ? t("Hiệu lực") : t("Đã hủy")}
               </Tag>
             ),
           },
           {
-            title: "Thao tác",
+            title: t("Thao tác"),
             render: (_, row) => (
               <Space>
                 <Button
@@ -231,7 +233,7 @@ export function ReceiptsPaymentTab({
                   icon={<PrinterOutlined />}
                   onClick={() => void openPrintById(row.id)}
                 >
-                  Xem / In
+                  {t("Xem / In")}
                 </Button>
                 {row.trang_thai === "HIEU_LUC" && (
                   <Button
@@ -240,7 +242,7 @@ export function ReceiptsPaymentTab({
                     icon={<CloseCircleOutlined />}
                     onClick={() => setCancelTarget(row)}
                   >
-                    Hủy phiếu
+                    {t("Hủy phiếu")}
                   </Button>
                 )}
               </Space>
@@ -250,7 +252,7 @@ export function ReceiptsPaymentTab({
       />
 
       <Modal
-        title={`Hủy phiếu thu ${cancelTarget?.ma_phieu_thu ?? ""}`}
+        title={t("Hủy phiếu thu {}", cancelTarget?.ma_phieu_thu ?? "")}
         open={cancelTarget !== null}
         onCancel={() => setCancelTarget(null)}
         onOk={() => cancelForm.submit()}
@@ -273,11 +275,11 @@ export function ReceiptsPaymentTab({
           }
         >
           <Form.Item
-            label="Lý do hủy phiếu (bắt buộc)"
+            label={t("Lý do hủy phiếu (bắt buộc)")}
             name="ly_do_huy"
-            rules={[{ required: true, min: 3, message: "Nhập lý do tối thiểu 3 ký tự." }]}
+            rules={[{ required: true, min: 3, message: <TranslatedText text="Nhập lý do tối thiểu 3 ký tự." /> }]}
           >
-            <Input.TextArea rows={3} placeholder="Nhập nhầm số tiền / sai căn hộ..." />
+            <Input.TextArea rows={3} placeholder={t("Nhập nhầm số tiền / sai căn hộ...")} />
           </Form.Item>
         </Form>
       </Modal>

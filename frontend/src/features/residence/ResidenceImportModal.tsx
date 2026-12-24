@@ -1,3 +1,4 @@
+import { t, translateDetail } from "../../app/preferences";
 import { DownloadOutlined, UploadOutlined } from "@ant-design/icons";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { Alert, Button, Modal, Space, Table, Typography, Upload, message } from "antd";
@@ -30,13 +31,13 @@ export function ResidenceImportModal({ open, onClose, importMut }: Props) {
       a.click();
       window.URL.revokeObjectURL(url);
     } catch (e) {
-      message.error(getApiErrorMessage(e, "Không thể tải tệp mẫu."));
+      message.error(getApiErrorMessage(e, t("Không thể tải tệp mẫu.")));
     }
   };
 
   return (
     <Modal
-      title="Nhập dữ liệu dân cư từ Excel"
+      title={t("Nhập dữ liệu dân cư từ Excel")}
       open={open}
       width={720}
       onCancel={() => {
@@ -47,23 +48,23 @@ export function ResidenceImportModal({ open, onClose, importMut }: Props) {
       footer={null}
     >
       <Typography.Paragraph>
-        Tải bộ tệp Excel mẫu chuẩn (đã định dạng sẵn ngày sinh và 12 chữ số CCCD):
+        {t("Tải bộ tệp Excel mẫu chuẩn (đã định dạng sẵn ngày sinh và 12 chữ số CCCD):")}
       </Typography.Paragraph>
       <Space wrap style={{ marginBottom: 16 }}>
         <Button
           icon={<DownloadOutlined />}
           onClick={() => void handleDownloadTemplate("residence")}
         >
-          01. Căn hộ – Hộ khẩu – Nhân khẩu
+          {t("01. Căn hộ – Hộ khẩu – Nhân khẩu")}
         </Button>
         <Button icon={<DownloadOutlined />} onClick={() => void handleDownloadTemplate("vehicle")}>
-          02. Phương tiện
+          {t("02. Phương tiện")}
         </Button>
         <Button
           icon={<DownloadOutlined />}
           onClick={() => void handleDownloadTemplate("opening_debt")}
         >
-          03. Công nợ tồn đầu kỳ
+          {t("03. Công nợ tồn đầu kỳ")}
         </Button>
       </Space>
 
@@ -81,7 +82,7 @@ export function ResidenceImportModal({ open, onClose, importMut }: Props) {
             setImportReport(null);
           }}
         >
-          <Button icon={<UploadOutlined />}>Chọn tệp .xlsx để kiểm tra / nhập</Button>
+          <Button icon={<UploadOutlined />}>{t("Chọn tệp .xlsx để kiểm tra / nhập")}</Button>
         </Upload>
       </div>
 
@@ -97,7 +98,7 @@ export function ResidenceImportModal({ open, onClose, importMut }: Props) {
             )
           }
         >
-          Kiểm tra dữ liệu trước
+          {t("Kiểm tra dữ liệu trước")}
         </Button>
         <Button
           type="primary"
@@ -111,7 +112,7 @@ export function ResidenceImportModal({ open, onClose, importMut }: Props) {
             )
           }
         >
-          Xác nhận nhập dữ liệu
+          {t("Xác nhận nhập dữ liệu")}
         </Button>
       </Space>
 
@@ -123,10 +124,10 @@ export function ResidenceImportModal({ open, onClose, importMut }: Props) {
             style={{ marginBottom: 12 }}
             message={
               importReport.committed
-                ? `Đã ghi chính thức: ${importReport.created_apartments} căn hộ, ${importReport.created_households} hộ khẩu, ${importReport.created_residents} nhân khẩu.`
+                ? t("Đã ghi chính thức: {} căn hộ, {} hộ khẩu, {} nhân khẩu.", importReport.created_apartments, importReport.created_households, importReport.created_residents)
                 : importReport.errors.length === 0
-                  ? `Kiểm tra hợp lệ (${importReport.valid_rows}/${importReport.total_rows} dòng). Dự kiến tạo ${importReport.created_apartments} căn hộ, ${importReport.created_households} hộ khẩu, ${importReport.created_residents} nhân khẩu.`
-                  : `Phát hiện ${importReport.errors.length} lỗi trong ${importReport.total_rows} dòng. Không có dữ liệu nào bị ghi dở.`
+                  ? t("Kiểm tra hợp lệ ({}/{} dòng). Dự kiến tạo {} căn hộ, {} hộ khẩu, {} nhân khẩu.", importReport.valid_rows, importReport.total_rows, importReport.created_apartments, importReport.created_households, importReport.created_residents)
+                  : t("Phát hiện {} lỗi trong {} dòng. Không có dữ liệu nào bị ghi dở.", importReport.errors.length, importReport.total_rows)
             }
           />
           {importReport.errors.length > 0 && (
@@ -136,9 +137,9 @@ export function ResidenceImportModal({ open, onClose, importMut }: Props) {
               pagination={{ pageSize: 5 }}
               dataSource={importReport.errors}
               columns={[
-                { title: "Dòng", dataIndex: "row_number", width: 80 },
-                { title: "Cột", dataIndex: "field", width: 140 },
-                { title: "Chi tiết lỗi", dataIndex: "message" },
+                { title: t("Dòng"), dataIndex: "row_number", width: 80 },
+                { title: t("Cột"), dataIndex: "field", width: 140 },
+                { title: t("Chi tiết lỗi"), dataIndex: "message", render: (v) => translateDetail(v) },
               ]}
             />
           )}

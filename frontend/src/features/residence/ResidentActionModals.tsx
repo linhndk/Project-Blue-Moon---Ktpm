@@ -1,3 +1,4 @@
+import { t } from "../../app/preferences";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { DatePicker, Form, Input, Modal, Select, Space } from "antd";
 import dayjs from "dayjs";
@@ -72,7 +73,7 @@ export function ResidentActionModals({
   return (
     <>
       <Modal
-        title="Thêm nhân khẩu vào hộ"
+        title={t("Thêm nhân khẩu vào hộ")}
         open={addResOpen}
         onCancel={onCloseAddRes}
         onOk={() => addResForm.submit()}
@@ -81,7 +82,7 @@ export function ResidentActionModals({
         <Form
           form={addResForm}
           layout="vertical"
-          initialValues={{ gioi_tinh: "NAM", trang_thai: "THUONG_TRU", quan_he_chu_ho: "Thành viên" }}
+          initialValues={{ gioi_tinh: "NAM", trang_thai: "THUONG_TRU" }}
           onFinish={(v) =>
             createResMut.mutate(v, {
               onSuccess: () => {
@@ -91,38 +92,38 @@ export function ResidentActionModals({
             })
           }
         >
-          <Form.Item label="Họ tên" name="ho_ten" rules={[{ required: true, min: 2 }]}>
+          <Form.Item label={t("Họ tên")} name="ho_ten" rules={[{ required: true, min: 2 }]}>
             <Input />
           </Form.Item>
           <Space style={{ width: "100%" }} size={12}>
-            <Form.Item label="Ngày sinh" name="ngay_sinh" rules={[{ required: true }]}>
+            <Form.Item label={t("Ngày sinh")} name="ngay_sinh" rules={[{ required: true }]}>
               <DatePicker format="DD/MM/YYYY" />
             </Form.Item>
-            <Form.Item label="Giới tính" name="gioi_tinh" rules={[{ required: true }]}>
+            <Form.Item label={t("Giới tính")} name="gioi_tinh" rules={[{ required: true }]}>
               <Select
                 style={{ width: 120 }}
                 options={[
-                  { value: "NAM", label: "Nam" },
-                  { value: "NU", label: "Nữ" },
-                  { value: "KHAC", label: "Khác" },
+                  { value: "NAM", label: t("Nam") },
+                  { value: "NU", label: t("Nữ") },
+                  { value: "KHAC", label: t("Khác") },
                 ]}
               />
             </Form.Item>
           </Space>
-          <Form.Item label="Quan hệ với chủ hộ" name="quan_he_chu_ho">
-            <Input placeholder="Vợ / Chồng / Con / Thành viên" />
+          <Form.Item label={t("Quan hệ với chủ hộ")} name="quan_he_chu_ho">
+            <Input placeholder={t("Thành viên")} />
           </Form.Item>
-          <Form.Item label="Số CCCD (12 chữ số, để trống nếu là trẻ em)" name="so_cccd">
+          <Form.Item label={t("Số CCCD (12 chữ số, để trống nếu là trẻ em)")} name="so_cccd">
             <Input maxLength={12} placeholder="001099012345" />
           </Form.Item>
-          <Form.Item label="Email liên hệ" name="email_lien_he">
+          <Form.Item label={t("Email liên hệ")} name="email_lien_he">
             <Input type="email" />
           </Form.Item>
-          <Form.Item label="Trạng thái cư trú" name="trang_thai" rules={[{ required: true }]}>
+          <Form.Item label={t("Trạng thái cư trú")} name="trang_thai" rules={[{ required: true }]}>
             <Select
               options={[
-                { value: "THUONG_TRU", label: "Thường trú" },
-                { value: "TAM_TRU", label: "Tạm trú" },
+                { value: "THUONG_TRU", label: t("Thường trú") },
+                { value: "TAM_TRU", label: t("Tạm trú") },
               ]}
             />
           </Form.Item>
@@ -130,7 +131,7 @@ export function ResidentActionModals({
       </Modal>
 
       <Modal
-        title={`Cập nhật nhân khẩu (${editResTarget?.ho_ten ?? ""})`}
+        title={t("Cập nhật nhân khẩu ({})", editResTarget?.ho_ten ?? "")}
         open={editResTarget !== null}
         onCancel={onCloseEditRes}
         onOk={() => editResForm.submit()}
@@ -156,31 +157,31 @@ export function ResidentActionModals({
             )
           }
         >
-          <Form.Item label="Họ tên" name="ho_ten" rules={[{ required: true, min: 2 }]}>
+          <Form.Item label={t("Họ tên")} name="ho_ten" rules={[{ required: true, min: 2 }]}>
             <Input />
           </Form.Item>
           <Space style={{ width: "100%" }} size={12}>
-            <Form.Item label="Ngày sinh" name="ngay_sinh" rules={[{ required: true }]}>
+            <Form.Item label={t("Ngày sinh")} name="ngay_sinh" rules={[{ required: true }]}>
               <DatePicker format="DD/MM/YYYY" />
             </Form.Item>
-            <Form.Item label="Giới tính" name="gioi_tinh" rules={[{ required: true }]}>
+            <Form.Item label={t("Giới tính")} name="gioi_tinh" rules={[{ required: true }]}>
               <Select
                 style={{ width: 120 }}
                 options={[
-                  { value: "NAM", label: "Nam" },
-                  { value: "NU", label: "Nữ" },
-                  { value: "KHAC", label: "Khác" },
+                  { value: "NAM", label: t("Nam") },
+                  { value: "NU", label: t("Nữ") },
+                  { value: "KHAC", label: t("Khác") },
                 ]}
               />
             </Form.Item>
           </Space>
-          <Form.Item label="Quan hệ với chủ hộ" name="quan_he_chu_ho">
+          <Form.Item label={t("Quan hệ với chủ hộ")} name="quan_he_chu_ho">
             <Input />
           </Form.Item>
-          <Form.Item label="Số CCCD (12 chữ số)" name="so_cccd">
+          <Form.Item label={t("Số CCCD (12 chữ số)")} name="so_cccd">
             <Input maxLength={12} />
           </Form.Item>
-          <Form.Item label="Trạng thái cư trú" name="trang_thai">
+          <Form.Item label={t("Trạng thái cư trú")} name="trang_thai">
             <Select
               options={Object.entries(RESIDENT_STATUS_LABELS).map(([k, v]) => ({
                 value: k,
@@ -188,8 +189,8 @@ export function ResidentActionModals({
               }))}
             />
           </Form.Item>
-          <Form.Item label="Lý do biến động (khi chuyển đi / khai tử)" name="ly_do">
-            <Input placeholder="Chuyển sang địa phương khác..." />
+          <Form.Item label={t("Lý do biến động (khi chuyển đi / khai tử)")} name="ly_do">
+            <Input placeholder={t("Chuyển sang địa phương khác...")} />
           </Form.Item>
         </Form>
       </Modal>

@@ -1,3 +1,4 @@
+import { t } from "./app/preferences";
 import { Button, Result, Spin } from "antd";
 import type { ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from "react-router-dom";
@@ -39,11 +40,11 @@ function RequireRole({ roles, children }: { roles: string[]; children: ReactNode
     return (
       <Result
         status="403"
-        title="Không có quyền truy cập"
-        subTitle="Tài khoản hiện tại không được phân quyền truy cập trang này."
+        title={t("Không có quyền truy cập")}
+        subTitle={t("Tài khoản hiện tại không được phân quyền truy cập trang này.")}
         extra={
           <Button type="primary" onClick={() => navigate("/")}>
-            Về trang Tổng quan
+            {t("Về trang Tổng quan")}
           </Button>
         }
       />
@@ -57,11 +58,11 @@ function NotFoundView() {
   return (
     <Result
       status="404"
-      title="Không tìm thấy trang"
-      subTitle="Đường dẫn bạn truy cập không tồn tại trong hệ thống."
+      title={t("Không tìm thấy trang")}
+      subTitle={t("Đường dẫn bạn truy cập không tồn tại trong hệ thống.")}
       extra={
         <Button type="primary" onClick={() => navigate("/")}>
-          Về trang Tổng quan
+          {t("Về trang Tổng quan")}
         </Button>
       }
     />

@@ -1,3 +1,4 @@
+import { t } from "../../app/preferences";
 import { PlusOutlined } from "@ant-design/icons";
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { Button, Form, Input, Modal, Select, Switch, Table } from "antd";
@@ -32,17 +33,17 @@ export function AdminUsersTab({ usersQuery, createUserMut, updateUserMut }: Prop
         onClick={() => setUserModalOpen(true)}
         style={{ marginBottom: 12 }}
       >
-        Thêm tài khoản
+        {t("Thêm tài khoản")}
       </Button>
       <Table<AuthUser>
         rowKey="id"
         loading={usersQuery.isLoading}
         dataSource={usersQuery.data ?? []}
         columns={[
-          { title: "Email", dataIndex: "email" },
-          { title: "Họ tên", dataIndex: "ho_ten" },
+          { title: t("Email"), dataIndex: "email" },
+          { title: t("Họ tên"), dataIndex: "ho_ten" },
           {
-            title: "Vai trò",
+            title: t("Vai trò"),
             dataIndex: "vai_tro",
             render: (val: string, row) => (
               <Select
@@ -59,7 +60,7 @@ export function AdminUsersTab({ usersQuery, createUserMut, updateUserMut }: Prop
             ),
           },
           {
-            title: "Hoạt động",
+            title: t("Hoạt động"),
             dataIndex: "is_active",
             render: (active: boolean, row) => (
               <Switch
@@ -72,7 +73,7 @@ export function AdminUsersTab({ usersQuery, createUserMut, updateUserMut }: Prop
       />
 
       <Modal
-        title="Tạo tài khoản mới"
+        title={t("Tạo tài khoản mới")}
         open={userModalOpen}
         onCancel={() => setUserModalOpen(false)}
         onOk={() => userForm.submit()}
@@ -90,13 +91,13 @@ export function AdminUsersTab({ usersQuery, createUserMut, updateUserMut }: Prop
             })
           }
         >
-          <Form.Item label="Email" name="email" rules={[{ required: true, type: "email" }]}>
+          <Form.Item label={t("Email")} name="email" rules={[{ required: true, type: "email" }]}>
             <Input />
           </Form.Item>
-          <Form.Item label="Họ và tên" name="ho_ten" rules={[{ required: true }]}>
+          <Form.Item label={t("Họ và tên")} name="ho_ten" rules={[{ required: true }]}>
             <Input />
           </Form.Item>
-          <Form.Item label="Vai trò" name="vai_tro" rules={[{ required: true }]}>
+          <Form.Item label={t("Vai trò")} name="vai_tro" rules={[{ required: true }]}>
             <Select
               options={[
                 { value: "TO_TRUONG", label: ROLE_LABELS.TO_TRUONG.text },
@@ -106,7 +107,7 @@ export function AdminUsersTab({ usersQuery, createUserMut, updateUserMut }: Prop
             />
           </Form.Item>
           <Form.Item
-            label="Mật khẩu (tối thiểu 8 ký tự)"
+            label={t("Mật khẩu (tối thiểu 8 ký tự)")}
             name="password"
             rules={[{ required: true, min: 8 }]}
           >

@@ -1,3 +1,4 @@
+import { t } from "../../app/preferences";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { message } from "antd";
 import type dayjs from "dayjs";
@@ -99,19 +100,19 @@ export function useVehiclesMetersData({
         ngay_bat_dau: vals.ngay_bat_dau.format("YYYY-MM-DD"),
       }),
     onSuccess: () => {
-      message.success("Đã đăng ký phương tiện.");
+      message.success(t("Đã đăng ký phương tiện."));
       void qc.invalidateQueries({ queryKey: ["phuong-tien"] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể đăng ký xe.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể đăng ký xe."))),
   });
 
   const cancelVehMut = useMutation({
     mutationFn: (id: number) => apiClient.patch(`/phuong-tien/${id}`),
     onSuccess: () => {
-      message.success("Đã hủy đăng ký phương tiện.");
+      message.success(t("Đã hủy đăng ký phương tiện."));
       void qc.invalidateQueries({ queryKey: ["phuong-tien"] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể hủy xe.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể hủy xe."))),
   });
 
   const upsertMeterMut = useMutation({
@@ -124,10 +125,10 @@ export function useVehiclesMetersData({
       ghi_chu_goi?: string;
     }) => apiClient.post("/chi-so", vals),
     onSuccess: () => {
-      message.success("Đã cập nhật chỉ số dịch vụ.");
+      message.success(t("Đã cập nhật chỉ số dịch vụ."));
       void qc.invalidateQueries({ queryKey: ["chi-so"] });
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể lưu chỉ số.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể lưu chỉ số."))),
   });
 
   const importMut = useMutation({
@@ -143,12 +144,12 @@ export function useVehiclesMetersData({
     },
     onSuccess: (r) => {
       if (r.committed) {
-        message.success(`Đã import thành công ${r.imported_count} dòng.`);
+        message.success(t("Đã import thành công {} dòng.", r.imported_count));
         void qc.invalidateQueries({ queryKey: ["phuong-tien"] });
         void qc.invalidateQueries({ queryKey: ["chi-so"] });
       }
     },
-    onError: (e) => message.error(getApiErrorMessage(e, "Không thể import tệp Excel.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể import tệp Excel."))),
   });
 
   return {

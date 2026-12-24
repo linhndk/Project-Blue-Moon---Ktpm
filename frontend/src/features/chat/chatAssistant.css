@@ -9,7 +9,7 @@
 .bm-chat .ant-drawer-header {
   padding: 17px 22px;
   border-bottom-color: var(--chat-border);
-  background: #fff;
+  background: var(--bm-paper);
 }
 
 .bm-chat .ant-drawer-header-title {
@@ -44,7 +44,7 @@
   place-items: center;
   border: 1px solid #cfddf5;
   border-radius: 12px;
-  background: #eaf1ff;
+  background: var(--bm-inset);
   color: var(--chat-blue);
   font-size: 17px;
 }
@@ -71,7 +71,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 24px 22px 12px;
-  background: radial-gradient(ellipse at top, #eaf2ff, transparent 70%), var(--chat-paper);
+  background: radial-gradient(ellipse at top, var(--bm-inset), transparent 70%), var(--chat-paper);
 }
 
 .bm-chat-welcome {
@@ -147,7 +147,7 @@
 .bm-chat-user {
   align-self: flex-end;
   border-bottom-right-radius: 5px;
-  background: var(--chat-blue);
+  background: #2457bb;
   color: white;
 }
 
@@ -155,7 +155,7 @@
   align-self: flex-start;
   border: 1px solid var(--chat-border);
   border-bottom-left-radius: 5px;
-  background: white;
+  background: var(--bm-paper);
   color: var(--chat-ink);
   box-shadow: 0 2px 6px #132a4609;
 }
@@ -175,7 +175,7 @@
   padding: 8px;
   border: 1px solid var(--chat-border);
   border-radius: 18px;
-  background: white;
+  background: var(--bm-paper);
   box-shadow: 0 4px 18px #16335e0b;
 }
 
@@ -209,11 +209,11 @@
 }
 
 .bm-chat .bm-chat-add:disabled {
-  color: #62738a;
+  color: var(--chat-muted);
 }
 
 .bm-chat .bm-chat-send:not(:disabled) {
-  background: var(--chat-blue);
+  background: #2457bb;
 }
 
 .bm-chat .bm-chat-send:not(:disabled):hover {

@@ -1,6 +1,7 @@
+import { t } from "../../app/preferences";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { message } from "antd";
-import axios from "axios";
+import { getApiErrorMessage } from "../../shared/utils/format";
 
 import { apiClient } from "../../app/apiClient";
 import type { AuthUser } from "../../app/authContext";
@@ -25,12 +26,6 @@ export interface SystemSettingItem {
   key: string;
   value: string;
   description: string | null;
-}
-
-function getErrMsg(err: unknown, fallback: string): string {
-  return axios.isAxiosError(err) && err.response?.data?.detail
-    ? String(err.response.data.detail)
-    : fallback;
 }
 
 export function useAdminData() {
@@ -61,43 +56,43 @@ export function useAdminData() {
     mutationFn: (vals: { email: string; password: string; ho_ten: string; vai_tro: string }) =>
       apiClient.post("/admin/users", vals),
     onSuccess: () => {
-      message.success("Đã tạo tài khoản.");
+      message.success(t("Đã tạo tài khoản."));
       void qc.invalidateQueries({ queryKey: ["admin-users"] });
       void qc.invalidateQueries({ queryKey: ["admin-audit"] });
     },
-    onError: (e) => message.error(getErrMsg(e, "Không thể tạo tài khoản.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể tạo tài khoản."))),
   });
 
   const updateUserMut = useMutation({
     mutationFn: ({ id, ...body }: { id: string; is_active?: boolean; vai_tro?: string }) =>
       apiClient.patch(`/admin/users/${id}`, body),
     onSuccess: () => {
-      message.success("Đã cập nhật tài khoản.");
+      message.success(t("Đã cập nhật tài khoản."));
       void qc.invalidateQueries({ queryKey: ["admin-users"] });
       void qc.invalidateQueries({ queryKey: ["admin-audit"] });
     },
-    onError: (e) => message.error(getErrMsg(e, "Không thể cập nhật tài khoản.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể cập nhật tài khoản."))),
   });
 
   const addPolicyMut = useMutation({
     mutationFn: (vals: CasbinPolicyItem) => apiClient.post("/admin/casbin-policies", vals),
     onSuccess: () => {
-      message.success("Đã thêm quy tắc phân quyền.");
+      message.success(t("Đã thêm quy tắc phân quyền."));
       void qc.invalidateQueries({ queryKey: ["admin-policies"] });
       void qc.invalidateQueries({ queryKey: ["admin-audit"] });
     },
-    onError: (e) => message.error(getErrMsg(e, "Không thể thêm quy tắc phân quyền.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể thêm quy tắc phân quyền."))),
   });
 
   const removePolicyMut = useMutation({
     mutationFn: (vals: CasbinPolicyItem) =>
       apiClient.delete("/admin/casbin-policies", { data: vals }),
     onSuccess: () => {
-      message.success("Đã xóa quy tắc phân quyền.");
+      message.success(t("Đã xóa quy tắc phân quyền."));
       void qc.invalidateQueries({ queryKey: ["admin-policies"] });
       void qc.invalidateQueries({ queryKey: ["admin-audit"] });
     },
-    onError: (e) => message.error(getErrMsg(e, "Không thể xóa quy tắc phân quyền.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể xóa quy tắc phân quyền."))),
   });
 
   const saveSettingsMut = useMutation({
@@ -113,12 +108,12 @@ export function useAdminData() {
       return apiClient.patch("/admin/settings", { settings: payload });
     },
     onSuccess: () => {
-      message.success("Đã lưu cấu hình hệ thống.");
+      message.success(t("Đã lưu cấu hình hệ thống."));
       void qc.invalidateQueries({ queryKey: ["admin-settings"] });
       void qc.invalidateQueries({ queryKey: ["system-config"] });
       void qc.invalidateQueries({ queryKey: ["admin-audit"] });
     },
-    onError: (e) => message.error(getErrMsg(e, "Không thể lưu cấu hình hệ thống.")),
+    onError: (e) => message.error(getApiErrorMessage(e, t("Không thể lưu cấu hình hệ thống."))),
   });
 
   return {

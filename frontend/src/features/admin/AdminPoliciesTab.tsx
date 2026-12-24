@@ -1,3 +1,4 @@
+import { t } from "../../app/preferences";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { Button, Form, Input, Modal, Popconfirm, Select, Table, Tag } from "antd";
@@ -24,7 +25,7 @@ export function AdminPoliciesTab({ policiesQuery, addPolicyMut, removePolicyMut 
         onClick={() => setPolicyModalOpen(true)}
         style={{ marginBottom: 12 }}
       >
-        Thêm quy tắc phân quyền
+        {t("Thêm quy tắc phân quyền")}
       </Button>
       <Table<CasbinPolicyItem>
         rowKey={(r) => `${r.sub}-${r.obj}-${r.act}`}
@@ -32,19 +33,19 @@ export function AdminPoliciesTab({ policiesQuery, addPolicyMut, removePolicyMut 
         dataSource={policiesQuery.data ?? []}
         columns={[
           {
-            title: "Vai trò",
+            title: t("Vai trò"),
             dataIndex: "sub",
             render: (v: string) => {
               const info = ROLE_LABELS[v];
               return <Tag color={info?.color}>{info?.text ?? v}</Tag>;
             },
           },
-          { title: "Đường dẫn API", dataIndex: "obj" },
-          { title: "Phương thức", dataIndex: "act" },
+          { title: t("Đường dẫn API"), dataIndex: "obj" },
+          { title: t("Phương thức"), dataIndex: "act" },
           {
-            title: "Xóa",
+            title: t("Xóa"),
             render: (_, r) => (
-              <Popconfirm title="Xóa quy tắc này?" onConfirm={() => removePolicyMut.mutate(r)}>
+              <Popconfirm title={t("Xóa quy tắc này?")} onConfirm={() => removePolicyMut.mutate(r)}>
                 <Button size="small" danger icon={<DeleteOutlined />} />
               </Popconfirm>
             ),
@@ -53,7 +54,7 @@ export function AdminPoliciesTab({ policiesQuery, addPolicyMut, removePolicyMut 
       />
 
       <Modal
-        title="Thêm quy tắc phân quyền"
+        title={t("Thêm quy tắc phân quyền")}
         open={policyModalOpen}
         onCancel={() => setPolicyModalOpen(false)}
         onOk={() => policyForm.submit()}
@@ -71,7 +72,7 @@ export function AdminPoliciesTab({ policiesQuery, addPolicyMut, removePolicyMut 
             })
           }
         >
-          <Form.Item label="Vai trò" name="sub" rules={[{ required: true }]}>
+          <Form.Item label={t("Vai trò")} name="sub" rules={[{ required: true }]}>
             <Select
               options={[
                 { value: "TO_TRUONG", label: ROLE_LABELS.TO_TRUONG.text },
@@ -80,10 +81,10 @@ export function AdminPoliciesTab({ policiesQuery, addPolicyMut, removePolicyMut 
               ]}
             />
           </Form.Item>
-          <Form.Item label="Đường dẫn API" name="obj" rules={[{ required: true }]}>
+          <Form.Item label={t("Đường dẫn API")} name="obj" rules={[{ required: true }]}>
             <Input placeholder="/api/v1/ho-khau/*" />
           </Form.Item>
-          <Form.Item label="Phương thức" name="act" rules={[{ required: true }]}>
+          <Form.Item label={t("Phương thức")} name="act" rules={[{ required: true }]}>
             <Select
               options={[
                 { value: "GET", label: "GET" },
