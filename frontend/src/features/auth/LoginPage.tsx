@@ -1,5 +1,5 @@
-import { LockOutlined, UserOutlined } from "@ant-design/icons";
-import { Alert, Button, Card, Form, Input, Typography } from "antd";
+import { LockOutlined, MailOutlined, MoonFilled } from "@ant-design/icons";
+import { Alert, Button, Form, Input, Typography } from "antd";
 
 import { useSystemConfig } from "../../shared/api/systemConfig";
 import "./LoginPage.css";
@@ -10,27 +10,44 @@ export function LoginPage() {
   const { errorMsg, submitting, submitLogin } = useLoginAction();
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "#f0f5ff",
-      }}
-    >
-      <Card className="bm-login-card">
-        <Typography.Title level={3} className="bm-login-title">
-          {sysCfg.building_name}
-        </Typography.Title>
-        <Typography.Paragraph type="secondary" style={{ textAlign: "center", marginBottom: 20 }}>
-          {sysCfg.app_subtitle}
+    <main className="bm-login">
+      <section className="bm-night">
+        <div className="bm-brand"><MoonFilled />{sysCfg.building_name}</div>
+        <p>{sysCfg.app_subtitle}</p>
+        <svg viewBox="0 0 600 480" aria-hidden="true">
+          <circle cx="398" cy="155" r="106" fill="#fff4d1" />
+          {[76, 128, 62, 174, 109, 154, 102, 126].map((height, i) => (
+            <rect key={i} x={i * 77} y={480 - height} width="76" height={height} fill="#477ba5" />
+          ))}
+          {[-48, 102, 272, 443].map((x, i) => (
+            <g key={x} transform={`translate(${x} ${[229, 107, 286, 197][i]})`}>
+              <path d="M0 0h112v380H0z" fill="#183e61" />
+              <path d="M112 0l42 17v380h-42z" fill="#102c48" />
+              <path d="M12 0v-10h73V0M26 -10v-24" stroke="#183e61" strokeWidth="3" fill="#183e61" />
+              {Array.from({ length: 12 }, (_, row) => (
+                <g key={row} transform={`translate(0 ${row * 32})`}>
+                  {[9, 34, 63, 88].map((left, j) => (
+                    <rect key={left} x={left} y="8" width="15" height="17"
+                      fill={(row * 7 + j * 3 + i * row) % 11 < 3 ? "#ffcf88" : "#345f85"} />
+                  ))}
+                  <path d="M-3 25h116v5H-3z" fill="#668dab" />
+                  <path d="M113 25l43 16v5l-43 -16z" fill="#295173" />
+                </g>
+              ))}
+            </g>
+          ))}
+        </svg>
+      </section>
+      <section className="bm-login-panel">
+        <Typography.Title level={1}>Đăng nhập</Typography.Title>
+        <Typography.Paragraph type="secondary">
+          Sử dụng tài khoản nội bộ của bạn.
         </Typography.Paragraph>
         {errorMsg && (
           <Alert type="error" message={errorMsg} showIcon style={{ marginBottom: 16 }} />
         )}
         <Form<LoginFormValues>
-          layout="vertical"
+          layout="vertical" size="large" requiredMark={false}
           onFinish={(v) => void submitLogin(v)}
           className="bm-login-form"
         >
@@ -40,7 +57,7 @@ export function LoginPage() {
             rules={[{ required: true, message: "Vui lòng nhập email." }]}
           >
             <Input
-              prefix={<UserOutlined />}
+              autoComplete="username" inputMode="email" prefix={<MailOutlined />}
               placeholder={sysCfg.login_email_placeholder}
             />
           </Form.Item>
@@ -49,13 +66,13 @@ export function LoginPage() {
             name="password"
             rules={[{ required: true, message: "Vui lòng nhập mật khẩu." }]}
           >
-            <Input.Password prefix={<LockOutlined />} placeholder="••••••••" />
+            <Input.Password autoComplete="current-password" prefix={<LockOutlined />} placeholder="••••••••" />
           </Form.Item>
           <Button type="primary" htmlType="submit" block size="large" loading={submitting}>
             Đăng nhập
           </Button>
         </Form>
-      </Card>
-    </div>
+      </section>
+    </main>
   );
 }

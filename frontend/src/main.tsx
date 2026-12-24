@@ -17,8 +17,25 @@ createRoot(document.getElementById("root")!).render(
     <ConfigProvider
       locale={viVN}
       theme={{
+        components: {
+          Layout: { siderBg: "#112e49", headerBg: "#fff" },
+          Menu: {
+            darkItemBg: "#112e49",
+            darkItemColor: "#d3e3f1",
+            darkItemSelectedBg: "#205d91",
+            darkItemHoverBg: "#193f60",
+            itemHeight: 46,
+          },
+          Table: { headerBg: "#eff4f8", headerColor: "#304963", rowHoverBg: "#f2f8ff" },
+          Button: { primaryShadow: "none", fontWeight: 600 },
+        },
         token: {
-          colorPrimary: "#1f4e79",
+          borderRadius: 8,
+          controlHeight: 38,
+          controlHeightLG: 46,
+          colorBgLayout: "#f3f6fa",
+          colorBorder: "#bdcbd9",
+          colorPrimary: "#155da0",
           colorError: "#c81e1e",
           colorText: "#0f172a",
           colorTextSecondary: "#475569",

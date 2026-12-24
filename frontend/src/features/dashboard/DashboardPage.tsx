@@ -1,4 +1,4 @@
-import { Alert, Button, Statistic, Table, Typography } from "antd";
+import { Alert, Button, Progress, Skeleton, Statistic, Table, Typography } from "antd";
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../app/authContext";
@@ -28,10 +28,13 @@ export function DashboardPage() {
   const activeUsers = adminUsersQuery.data?.filter((u) => u.is_active).length ?? 0;
   const totalAuditLogs = adminAuditQuery.data?.total ?? 0;
 
+  const queries = isAdmin ? [adminUsersQuery, adminAuditQuery] : [isKeToan ? billingStatsQuery : demoQuery];
+  const failed = queries.filter((query) => query.isError);
+
   return (
     <div>
       <Typography.Title level={1} className="bm-page-title">
-        Tổng quan Hệ thống
+        {isAdmin ? "Tổng quan hệ thống" : isKeToan ? "Tổng quan thu phí" : "Tổng quan dân cư"}
       </Typography.Title>
       {healthQuery.isError && (
         <Alert
@@ -42,7 +45,12 @@ export function DashboardPage() {
         />
       )}
 
-      {isAdmin ? (
+      {failed.length ? (
+        <Alert type="error" showIcon message="Không tải được số liệu tổng quan."
+          action={<Button onClick={() => failed.forEach((query) => void query.refetch())}>Thử lại</Button>} />
+      ) : queries.some((query) => query.isPending) ? (
+        <Skeleton active />
+      ) : isAdmin ? (
         <div className="bm-kpi-grid">
           <div className="bm-kpi-item">
             <Statistic title="Tổng tài khoản nội bộ" value={totalUsers} />
@@ -55,7 +63,7 @@ export function DashboardPage() {
           </div>
           <div className="bm-kpi-item" style={{ display: "flex", alignItems: "center" }}>
             <Button type="primary" onClick={() => navigate("/quan-tri")}>
-              Mở trang Quản trị Hệ thống
+              Mở trang quản trị
             </Button>
           </div>
         </div>
@@ -91,6 +99,10 @@ export function DashboardPage() {
                 isKeToan ? `${b?.collection_rate_pct ?? 0}%` : d?.expiring_soon_temp ?? 0
               }
             />
+            {isKeToan && b && (
+              <Progress percent={Number(b.collection_rate_pct)} showInfo={false}
+                strokeColor="#087b70" aria-label="Tỷ lệ đã thu" />
+            )}
           </div>
         </div>
       )}
@@ -130,21 +142,21 @@ export function DashboardPage() {
       )}
 
       {isKeToan && b && (
-        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 24, marginTop: 24 }}>
+        <div className="bm-billing-grid">
           <div>
             <Typography.Title level={2} style={{ fontSize: 16 }}>
-              Tình hình thu phí theo Đợt
+              Tình hình thu phí theo đợt
             </Typography.Title>
             <Table
-              size="small"
+              size="small" scroll={{ x: "max-content" }}
               rowKey="dot_thu_id"
               pagination={false}
               dataSource={b.by_period}
               columns={[
                 { title: "Đợt thu", dataIndex: "ten_dot" },
-                { title: "Phải thu", dataIndex: "phai_thu", render: formatVND },
-                { title: "Đã thu", dataIndex: "da_thu", render: formatVND },
-                { title: "Còn lại", dataIndex: "con_lai", render: formatVND },
+                { title: "Phải thu", dataIndex: "phai_thu", align: "right", render: formatVND },
+                { title: "Đã thu", dataIndex: "da_thu", align: "right", render: formatVND },
+                { title: "Còn lại", dataIndex: "con_lai", align: "right", render: formatVND },
               ]}
             />
           </div>
@@ -153,13 +165,13 @@ export function DashboardPage() {
               Hộ còn nợ nhiều nhất
             </Typography.Title>
             <Table
-              size="small"
+              size="small" scroll={{ x: "max-content" }}
               rowKey="ho_khau_id"
               pagination={false}
               dataSource={b.top_debtors}
               columns={[
                 { title: "Căn hộ", dataIndex: "ma_can_ho" },
-                { title: "Còn nợ", dataIndex: "con_lai", render: formatVND },
+                { title: "Còn nợ", dataIndex: "con_lai", align: "right", render: formatVND },
               ]}
             />
           </div>

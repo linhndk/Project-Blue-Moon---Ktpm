@@ -1,23 +1,53 @@
-.bm-login-card {
-  width: 420px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+.bm-login {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 46% 1fr;
+  background: white;
 }
 
-.bm-login-card .ant-card-body {
-  padding: 28px 32px;
+.bm-night {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(32px, 6vw, 96px);
+  padding-bottom: min(36vw, 55vh);
+  background: linear-gradient(#102d4a 15%, #255685 60%, #91c2dc);
+  color: white;
 }
 
-.bm-login-title {
-  text-align: center;
-  color: #1f4e79;
-  margin-top: 0;
-  margin-bottom: 24px;
-  letter-spacing: -0.02em;
+.bm-night .bm-brand { padding: 0; font-size: 21px; }
+.bm-night p {
+  margin: 3rem 0 0;
+  font-size: clamp(30px, 3.1vw, 56px);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -.035em;
+  text-wrap: balance;
 }
 
-.bm-login-form .ant-form-item-label > label {
-  color: #334155;
-  font-weight: 500;
+.bm-night svg[viewBox="0 0 600 480"] {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: -1;
+  max-height: min(36vw, 55vh);
+}
+
+.bm-login-panel {
+  width: min(400px, 84%);
+  margin: auto;
+  padding: 40px 0;
+}
+.bm-login-panel h1.ant-typography { font-size: 32px; margin: 0 0 8px; }
+.bm-login-form { margin-top: 32px; }
+.bm-login-form .ant-form-item-label > label { font-weight: 600; }
+.bm-login-form .ant-input-prefix { margin-right: 10px; color: #536e86; }
+
+@media (max-width: 760px) {
+  .bm-login { display: block; }
+  .bm-night { padding: 28px 24px; }
+  .bm-night p { font-size: 17px; margin-top: 12px; }
+  .bm-night > svg { display: none; }
 }
